@@ -1492,7 +1492,9 @@ html {
   width: min(94vw, 640px);
   max-height: 88vh;
   overflow-y: auto;
-  background: #fffdf9;
+  /* Christmas artwork background, softened so the copy stays readable. */
+  background: linear-gradient(rgba(255, 253, 249, 0.86), rgba(255, 253, 249, 0.86)),
+    url('/images/announcments/image_20261130_080837-xmas-popup-background.jpg') center / cover no-repeat;
   border: 1px solid rgba(111, 90, 63, 0.2);
   border-radius: 22px;
   padding: clamp(1.6rem, 4vw, 2.6rem);
