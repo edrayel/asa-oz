@@ -141,6 +141,37 @@
     </div>
   </div>
   {% endif %}
+  {% if settings.get('christmas_deals_enabled', '0') == '1' %}
+  {% set xmas = christmas_config() %}
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+  <div class="xmas-modal" id="xmasModal" role="dialog" aria-modal="true" aria-label="Christmas deals">
+    <div class="xmas-backdrop" id="xmasBackdrop"></div>
+    <div class="xmas-card">
+      <button class="xmas-close" id="xmasClose" type="button" aria-label="Close">&times;</button>
+      <p class="xmas-eyebrow">The Christmas Season</p>
+      <h2 class="xmas-title">Deals at the Asa-OZ Store</h2>
+      <p class="xmas-lede">Celebrate the season with offers across the store — and save more the more you shop.</p>
+      <div class="xmas-categories">
+        {% for cat in xmas.categories %}
+        <div class="xmas-cat{% if loop.index == 2 %} xmas-cat-wide{% endif %}">
+          <h3>{{ cat.name }}</h3>
+          <p>{{ cat.desc }}</p>
+          {% if loop.index == 2 and xmas.preorder_tiers %}
+          <table class="xmas-tiers">
+            <tbody>
+              {% for t in xmas.preorder_tiers %}
+              <tr><td>{{ t.min }}{% if t.max %}&ndash;{{ t.max }}{% else %}+{% endif %} items</td><td>{{ t.discount }}% off</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <a class="xmas-cta" href="{{ url_for('store') }}">Shop the Store</a>
+    </div>
+  </div>
+  {% endif %}
   {% block overlays %}{% endblock %}
   {% endblock %}
 
@@ -183,6 +214,13 @@
   (function(){
     var popup = document.getElementById('sitePopup');
     if (!popup) return;
+    // Don't stack the site popup on top of the Christmas deals modal.
+    var xmas = document.getElementById('xmasModal');
+    if (xmas) {
+      var xd = false;
+      try { xd = localStorage.getItem('asaoz_xmas_dismissed') === '1'; } catch (e) {}
+      if (!xd) return;
+    }
     var s = window.ASA_SETTINGS || {};
     var dismissed = false;
     try { dismissed = localStorage.getItem('asaoz_popup_dismissed') === '1'; } catch (e) {}
@@ -199,6 +237,33 @@
     if (backdrop) backdrop.addEventListener('click', close);
     if (btn) btn.addEventListener('click', close);
     setTimeout(function(){ popup.classList.add('is-open'); }, delay);
+  })();
+  </script>
+  {% endif %}
+  {% if settings.get('christmas_deals_enabled', '0') == '1' %}
+  <script src="{{ url_for('static', filename='js/confetti.js') }}" defer></script>
+  <script>
+  (function(){
+    var modal = document.getElementById('xmasModal');
+    if (!modal) return;
+    var dismissed = false;
+    try { dismissed = localStorage.getItem('asaoz_xmas_dismissed') === '1'; } catch (e) {}
+    function open(){
+      if (dismissed) return;
+      modal.classList.add('is-open');
+      var canvas = document.getElementById('confettiCanvas');
+      if (canvas && window.AsaConfetti) { try { window.AsaConfetti.burst(canvas, { count: 150 }); } catch(e){} }
+    }
+    function close(){
+      modal.classList.remove('is-open');
+      try { localStorage.setItem('asaoz_xmas_dismissed', '1'); } catch (e) {}
+    }
+    var closeBtn = document.getElementById('xmasClose');
+    var backdrop = document.getElementById('xmasBackdrop');
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (backdrop) backdrop.addEventListener('click', close);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+    setTimeout(open, 1200);
   })();
   </script>
   {% endif %}

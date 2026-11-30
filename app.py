@@ -130,6 +130,8 @@ def _qr_svg(url, dark="#2b2118", light="#ffffff"):
 
 # Templates call this to embed a QR code (returns trusted, generated SVG).
 app.jinja_env.globals["qr_svg"] = _qr_svg
+# Templates call this to render the CMS-managed Christmas deals modal.
+app.jinja_env.globals["christmas_config"] = lambda: _christmas_config()
 
 
 ENDPOINT_PAGE = {
@@ -203,6 +205,50 @@ def cart_count():
 
 def cart_total():
     return sum(p["price"] * p["qty"] for p in cart_contents())
+
+
+def _christmas_config():
+    """Parse the CMS-managed Christmas deals config (categories + tiers)."""
+    raw = db.get_settings().get("christmas_deals_config", "")
+    default = json.loads(db.DEFAULT_SETTINGS["christmas_deals_config"])
+    if not raw:
+        return default
+    try:
+        cfg = json.loads(raw)
+        if not isinstance(cfg, dict):
+            return default
+        cfg.setdefault("categories", default["categories"])
+        cfg.setdefault("preorder_tiers", default["preorder_tiers"])
+        cfg.setdefault("preorder_enabled", default.get("preorder_enabled", "1"))
+        return cfg
+    except (ValueError, KeyError):
+        return default
+
+
+def cart_preorder_discount():
+    """Pre-order discount in currency, based on total quantity (CMS tiers)."""
+    cfg = _christmas_config()
+    if cfg.get("preorder_enabled", "1") != "1":
+        return 0.0
+    qty = cart_count()
+    if qty <= 0:
+        return 0.0
+    pct = 0
+    for tier in cfg.get("preorder_tiers", []):
+        try:
+            lo = int(tier.get("min", 1))
+            hi = tier.get("max")
+            hi = int(hi) if hi not in (None, "", "null") else None
+            if qty >= lo and (hi is None or qty <= hi):
+                pct = float(tier.get("discount", 0))
+        except (TypeError, ValueError):
+            continue
+    return round(cart_total() * pct / 100.0, 2)
+
+
+def cart_grand_total():
+    """Cart total after the pre-order discount."""
+    return round(cart_total() - cart_preorder_discount(), 2)
 
 
 def save_cart(cart_dict):
@@ -960,6 +1006,8 @@ def cart_drawer(checkout_email="", error=""):
         cart_items=cart_contents(),
         cart_count=cart_count(),
         cart_total=cart_total(),
+        cart_discount=cart_preorder_discount(),
+        cart_grand_total=cart_grand_total(),
         checkout_email=checkout_email,
         error=error,
     )
@@ -1014,7 +1062,8 @@ def checkout():
     items = cart_contents()
     if not items:
         abort(400)
-    total = cart_total()
+    total = cart_grand_total()
+    discount = cart_preorder_discount()
 
     email = (request.form.get("email") or "").strip()
     if not email or "@" not in email:
@@ -1052,6 +1101,17 @@ def checkout():
         _send_order_confirm(order_id, items, total, email)
         session["order_id"] = order_id
         return redirect(url_for("checkout_success", order_id=order_id, token=_order_token(order_id)))
+
+    # Pre-order discount as a negative line so Stripe charges the grand total.
+    if discount > 0:
+        line_items.append({
+            "price_data": {
+                "currency": "eur",
+                "product_data": {"name": "Pre-order discount"},
+                "unit_amount": -int(round(discount * 100)),
+            },
+            "quantity": 1,
+        })
 
     # Priced items go to Stripe, so payment is not complete yet. No confirmation
     # is sent here: mailing "order confirmed" for an unpaid cart would be wrong.
@@ -2079,7 +2139,7 @@ def admin_settings():
         boolean_keys = [k for k in db.DEFAULT_SETTINGS.keys()
                         if k not in ("popup_image", "popup_delay",
                                      "announcement_text", "announcement_shopify_url",
-                                     "announcement_etsy_url")]
+                                     "announcement_etsy_url", "christmas_deals_config")]
         mapping = {k: ("1" if k in request.form else "0") for k in boolean_keys}
         mapping["popup_image"] = (request.form.get("popup_image", "") or "").strip() \
             or db.DEFAULT_SETTINGS.get("popup_image", "")
@@ -2094,6 +2154,8 @@ def admin_settings():
         except (TypeError, ValueError):
             delay = float(db.DEFAULT_SETTINGS.get("popup_delay", "2"))
         mapping["popup_delay"] = str(max(0.5, min(delay, 10)))
+        mapping["christmas_deals_config"] = (request.form.get("christmas_deals_config", "") or "").strip() \
+            or db.DEFAULT_SETTINGS.get("christmas_deals_config", "{}")
         db.set_settings(mapping)
         db.prune_settings(db.DEFAULT_SETTINGS.keys())
         flash("Settings saved.")

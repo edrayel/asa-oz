@@ -24,7 +24,11 @@
   {% endif %}
 </div>
 <div class="cart-footer">
-  <div class="cart-total"><span>Total</span><span id="cartTotal">€{{ cart_total }}</span></div>
+  <div class="cart-total"><span>Subtotal</span><span id="cartSubtotal">€{{ cart_total }}</span></div>
+  {% if cart_discount and cart_discount > 0 %}
+  <div class="cart-total cart-discount"><span>Pre-order discount</span><span id="cartDiscount">−€{{ cart_discount }}</span></div>
+  {% endif %}
+  <div class="cart-total cart-grand"><span>Total</span><span id="cartTotal">€{{ cart_grand_total }}</span></div>
   <form method="post" action="{{ url_for('checkout') }}">
     {{ csrf_input() }}
     {% if error %}<p role="alert" style="margin:0 0 0.7rem; font-size:0.85rem; color:#b5482c;">{{ error }}</p>{% endif %}

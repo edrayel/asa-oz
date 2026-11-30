@@ -283,6 +283,13 @@ DEFAULT_SETTINGS = {
     "announcement_text": "The Asa-OZ store is now also on Shopify and Etsy.",
     "announcement_shopify_url": "https://wfgpv1-s8.myshopify.com",
     "announcement_etsy_url": "https://www.etsy.com/shop/AsaOZ",
+    # Christmas deals. "1" shows a confetti + deals modal advertising the
+    # December season (Flash Sales, Pre-Orders, Christmas Specials, Bundles).
+    "christmas_deals_enabled": "1",
+    # CMS-managed Christmas deals content + pre-order discount tiers (JSON).
+    # Categories drive the modal; preorder_tiers drive the cart discount by
+    # total quantity. Editable from /admin/settings.
+    "christmas_deals_config": '{"categories":[{"name":"Flash Sales","desc":"Limited-time drops at sharp prices. When the timer ends, they are gone."},{"name":"Pre-Orders","desc":"Reserve ahead and save from 5% up. The bigger the order, the deeper the discount."},{"name":"Christmas Specials","desc":"Seasonal editions and gift-ready sets, made for the holidays."},{"name":"Bundle & Save","desc":"Pair favourites and pay less. Buy together, save together."}],"preorder_enabled":"1","preorder_tiers":[{"min":1,"max":2,"discount":5},{"min":3,"max":4,"discount":10},{"min":5,"max":9,"discount":15},{"min":10,"max":null,"discount":20}]}',
 }
 
 DEFAULT_LISTENING_PROGRAMS = [
