@@ -666,6 +666,103 @@ html {
 }
 .announcement-bar .announcement-close:hover { opacity: 1; }
 
+/* ---------- Flash sale banner (under announcement bar) ---------- */
+.flash-banner {
+  position: relative;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  background: linear-gradient(90deg, #b5482c 0%, #d4622e 45%, #e8a33d 100%);
+  color: #fff;
+  padding: 0.6rem clamp(0.9rem, 3vw, 1.6rem);
+  text-align: center;
+  box-shadow: 0 6px 24px -10px rgba(181, 72, 44, 0.6);
+}
+.flash-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.flash-eyebrow {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: #2b2118;
+  color: #f5d76e;
+  padding: 0.28rem 0.7rem;
+  border-radius: 100px;
+}
+.flash-title {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+.flash-countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.flash-countdown .fc-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.4rem;
+  padding: 0.3rem 0.4rem;
+  background: #2b2118;
+  border-radius: 10px;
+}
+.flash-countdown .fc-unit .n {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #f5d76e;
+  font-variant-numeric: tabular-nums;
+  animation: flashPulse 1s ease-in-out infinite;
+}
+.flash-countdown .fc-unit .u {
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.85);
+  margin-top: 0.1rem;
+}
+.flash-countdown .fc-sep {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: rgba(255,255,255,0.9);
+}
+.flash-cta {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2b2118;
+  background: #fff;
+  border-radius: 100px;
+  padding: 0.5rem 1.2rem;
+  text-decoration: none;
+  transition: background 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.flash-cta:hover { background: #f5d76e; transform: translateY(-1px); }
+@keyframes flashPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash-countdown .fc-unit .n { animation: none; }
+}
+@media (max-width: 560px) {
+  .flash-countdown .fc-unit { min-width: 2rem; }
+  .flash-countdown .fc-unit .n { font-size: 1.25rem; }
+}
+
 /* ---------- Scan-to-order floating modal (global, bottom-right) ---------- */
 .scan-modal {
   position: fixed;

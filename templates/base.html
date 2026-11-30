@@ -93,6 +93,25 @@
   </aside>
   {% endif %}
 
+  {% if settings.get('christmas_deals_enabled', '0') == '1' %}
+  <div class="flash-banner" id="flashBanner" role="region" aria-label="Flash sale">
+    <div class="flash-copy">
+      <span class="flash-eyebrow">Flash Sale</span>
+      <span class="flash-title">Ends in</span>
+    </div>
+    <div class="flash-countdown" id="flashCountdown" role="timer" aria-label="Flash sale countdown">
+      <span class="fc-unit"><span class="n" id="fcD">--</span><span class="u">days</span></span>
+      <span class="fc-sep">:</span>
+      <span class="fc-unit"><span class="n" id="fcH">--</span><span class="u">hrs</span></span>
+      <span class="fc-sep">:</span>
+      <span class="fc-unit"><span class="n" id="fcM">--</span><span class="u">min</span></span>
+      <span class="fc-sep">:</span>
+      <span class="fc-unit"><span class="n" id="fcS">--</span><span class="u">sec</span></span>
+    </div>
+    <a class="flash-cta" href="{{ url_for('store') }}">Shop now</a>
+  </div>
+  {% endif %}
+
   {% block shell %}
   {% include "partials/header.html" %}
   <div class="shell">
@@ -218,6 +237,26 @@
       bar.parentNode.removeChild(bar);
       try { localStorage.setItem('asaoz_announcement_dismissed', '1'); } catch (e) {}
     });
+  })();
+  </script>
+  {% endif %}
+  {% if settings.get('christmas_deals_enabled', '0') == '1' %}
+  <script>
+  (function(){
+    var cd = document.getElementById('flashCountdown');
+    if (!cd) return;
+    var target = Date.UTC(2026, 11, 1, 0, 0, 0);
+    function set(id, v){ var el=document.getElementById(id); if(el) el.innerText = (v<10?'0':'')+v; }
+    function tick(){
+      var diff = target - Date.now();
+      if (diff < 0) diff = 0;
+      set('fcD', Math.floor(diff/86400000));
+      set('fcH', Math.floor((diff%86400000)/3600000));
+      set('fcM', Math.floor((diff%3600000)/60000));
+      set('fcS', Math.floor((diff%60000)/1000));
+    }
+    tick();
+    setInterval(tick, 1000);
   })();
   </script>
   {% endif %}
