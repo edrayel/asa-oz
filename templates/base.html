@@ -156,6 +156,14 @@
         <div class="xmas-cat{% if loop.index == 2 %} xmas-cat-wide{% endif %}">
           <h3>{{ cat.name }}</h3>
           <p>{{ cat.desc }}</p>
+          {% if loop.index == 1 %}
+          <div class="xmas-countdown" id="xmasCountdown" role="timer" aria-label="Flash sale countdown">
+            <span class="cd-unit"><span class="n" id="cdD">--</span><span class="u">Days</span></span>
+            <span class="cd-unit"><span class="n" id="cdH">--</span><span class="u">Hrs</span></span>
+            <span class="cd-unit"><span class="n" id="cdM">--</span><span class="u">Min</span></span>
+            <span class="cd-unit"><span class="n" id="cdS">--</span><span class="u">Sec</span></span>
+          </div>
+          {% endif %}
           {% if loop.index == 2 and xmas.preorder_tiers %}
           <table class="xmas-tiers">
             <tbody>
@@ -168,7 +176,11 @@
         </div>
         {% endfor %}
       </div>
-      <a class="xmas-cta" href="{{ url_for('store') }}">Shop the Store</a>
+      <div class="xmas-cta-row">
+        <a class="xmas-cta" href="{{ url_for('store') }}">Shop the Store</a>
+        {% if settings.get('announcement_shopify_url') %}<a class="xmas-cta xmas-cta-outline" href="{{ settings.get('announcement_shopify_url') }}" target="_blank" rel="noopener">Shopify</a>{% endif %}
+        {% if settings.get('announcement_etsy_url') %}<a class="xmas-cta xmas-cta-outline" href="{{ settings.get('announcement_etsy_url') }}" target="_blank" rel="noopener">Etsy</a>{% endif %}
+      </div>
     </div>
   </div>
   {% endif %}
@@ -258,6 +270,22 @@
       modal.classList.remove('is-open');
       try { localStorage.setItem('asaoz_xmas_dismissed', '1'); } catch (e) {}
     }
+    // Flash-sale countdown to 1 Dec 2026, 00:00:00 GMT+0.
+    var target = Date.UTC(2026, 11, 1, 0, 0, 0);
+    function tick(){
+      var cd = document.getElementById('xmasCountdown');
+      if (!cd) return;
+      var diff = target - Date.now();
+      if (diff < 0) diff = 0;
+      var d = Math.floor(diff / 86400000);
+      var h = Math.floor((diff % 86400000) / 3600000);
+      var m = Math.floor((diff % 3600000) / 60000);
+      var s = Math.floor((diff % 60000) / 1000);
+      var set = function(id, v){ var el=document.getElementById(id); if(el) el.innerText = (v<10?'0':'')+v; };
+      set('cdD', d); set('cdH', h); set('cdM', m); set('cdS', s);
+    }
+    tick();
+    setInterval(tick, 1000);
     var closeBtn = document.getElementById('xmasClose');
     var backdrop = document.getElementById('xmasBackdrop');
     if (closeBtn) closeBtn.addEventListener('click', close);
