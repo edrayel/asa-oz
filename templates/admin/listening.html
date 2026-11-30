@@ -1,0 +1,48 @@
+{% extends "admin/app.html" %}
+{% block title %}Listening Room - Asa-OZ Admin{% endblock %}
+{% block page_title %}Listening Room{% endblock %}
+{% block page_actions %}<a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Back</a>{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Add a program</h2>
+  <form method="POST" action="{{ url_for('admin_listening') }}">
+    {{ csrf_input() }}
+    <div class="field"><label for="title">Title</label><input id="title" name="title" required /></div>
+    <div class="field"><label for="description">Description</label><input id="description" name="description" /></div>
+    <div class="field"><label for="url">Playlist URL</label><input id="url" name="url" placeholder="https://open.spotify.com/..." /></div>
+    <div class="field"><label for="sort">Sort</label><input id="sort" name="sort" type="number" value="0" /></div>
+    <button class="btn" type="submit">Add</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Programs</h2>
+  <table>
+    <thead><tr><th>Title</th><th>URL</th><th>Active</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for p in programs %}
+      <tr>
+        <td>{{ p['title'] }}</td>
+        <td>{{ p['url'] }}</td>
+        <td>{{ 'Yes' if p['active'] else 'No' }}</td>
+        <td>
+          <form method="POST" style="display:inline;">
+            {{ csrf_input() }}
+            <input type="hidden" name="action" value="toggle" />
+            <input type="hidden" name="program_id" value="{{ p['id'] }}" />
+            <input type="hidden" name="active" value="{{ '0' if p['active'] else '1' }}" />
+            <button class="btn btn-ghost" type="submit">{{ 'Disable' if p['active'] else 'Enable' }}</button>
+          </form>
+          <form method="POST" style="display:inline;">
+            {{ csrf_input() }}
+            <input type="hidden" name="action" value="delete" />
+            <input type="hidden" name="program_id" value="{{ p['id'] }}" />
+            <button class="btn btn-ghost" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

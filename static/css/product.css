@@ -310,6 +310,17 @@
       transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
     }
     .store-card .add-btn:hover { background: var(--espresso); color: var(--paper); border-color: var(--espresso); }
+    .view-link {
+      display: inline-block;
+      margin-top: 0.7rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cafe-ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .view-link:hover { color: var(--espresso); }
 
     @media (max-width: 860px) {
       .store-grid { grid-template-columns: repeat(2, 1fr); }
@@ -404,6 +415,24 @@
     }
     .product-add-btn:hover { background: var(--sage-deep); transform: translateY(-1px); }
     .product-add-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .product-qr {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding: 1rem 1.2rem;
+      background: var(--cream);
+      border: 1px solid rgba(111,90,63,0.22);
+      border-radius: 16px;
+    }
+    .product-qr-code { flex: none; line-height: 0; }
+    .product-qr-code svg { width: 92px; height: 92px; }
+    .product-qr-hint {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
     @media (max-width: 860px) {
       .product-detail { grid-template-columns: 1fr; gap: 1.6rem; }
       .product-add-btn { width: 100%; }

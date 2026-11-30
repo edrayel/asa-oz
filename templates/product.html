@@ -16,6 +16,12 @@
               <input type="hidden" name="id" value="{{ product.id }}" />
               <button type="submit" class="product-add-btn">Add to cart</button>
             </form>
+            {% if product.type in ['virtual', 'digital', 'guide', 'download'] %}
+            <div class="product-qr">
+              <div class="product-qr-code">{{ qr_svg(base_url + url_for('product', product_id=product.id)) }}</div>
+              <p class="product-qr-hint">Scan to open this {{ product.type }} product on your phone and order in seconds.</p>
+            </div>
+            {% endif %}
           </div>
         </div>
       </section>

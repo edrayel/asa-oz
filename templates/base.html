@@ -35,7 +35,9 @@
       "https://x.com/asa-oz",
       "https://tiktok.com/@asa-oz",
       "https://youtube.com/@asa-oz",
-      "https://linkedin.com/company/asa-oz"
+      "https://linkedin.com/company/asa-oz",
+      settings.get('announcement_shopify_url', ''),
+      settings.get('announcement_etsy_url', '')
     ]
   } | tojson }}
   </script>
@@ -80,6 +82,17 @@
 
   {% block pre_shell %}{% endblock %}
 
+  {% if settings.get('announcement_enabled', '0') == '1' and settings.get('announcement_text') %}
+  <aside class="announcement-bar" id="announcementBar" role="region" aria-label="Store announcement">
+    <p class="announcement-text">{{ settings.get('announcement_text') }}</p>
+    <nav class="announcement-links" aria-label="Also available on">
+      {% if settings.get('announcement_shopify_url') %}<a class="announcement-link" href="{{ settings.get('announcement_shopify_url') }}" target="_blank" rel="noopener">Shopify</a>{% endif %}
+      {% if settings.get('announcement_etsy_url') %}<a class="announcement-link" href="{{ settings.get('announcement_etsy_url') }}" target="_blank" rel="noopener">Etsy</a>{% endif %}
+    </nav>
+    <button class="announcement-close" id="announcementClose" type="button" aria-label="Dismiss announcement">&times;</button>
+  </aside>
+  {% endif %}
+
   {% block shell %}
   {% include "partials/header.html" %}
   <div class="shell">
@@ -91,6 +104,17 @@
   </div>
 
   <button class="back-to-top" id="backToTop" aria-label="Back to top" type="button">&#8593;</button>
+
+  {% if settings.get('show_store', '0') == '1' %}
+  <aside class="scan-modal" id="scanModal" role="dialog" aria-label="Scan to order">
+    <button class="scan-modal-close" id="scanModalClose" type="button" aria-label="Dismiss scan to order">&times;</button>
+    <div class="scan-modal-code">{{ qr_svg(base_url + url_for('store')) }}</div>
+    <div class="scan-modal-copy">
+      <h2>Scan to order</h2>
+      <p>Point your camera at the code to open the store on your phone and check out in seconds. Digital downloads are delivered instantly.</p>
+    </div>
+  </aside>
+  {% endif %}
 
   {% if settings.get('show_store', '0') == '1' %}
   {% include "partials/cart_overlay.html" %}
@@ -122,16 +146,54 @@
 
   <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/autogrow.js') }}" defer></script>
+  {% if settings.get('show_store', '0') == '1' %}
+  <script>
+  (function(){
+    var modal = document.getElementById('scanModal');
+    if (!modal) return;
+    var dismissed = false;
+    try { dismissed = localStorage.getItem('asaoz_scan_dismissed') === '1'; } catch (e) {}
+    if (dismissed) { modal.parentNode.removeChild(modal); return; }
+    var btn = document.getElementById('scanModalClose');
+    if (btn) btn.addEventListener('click', function(){
+      modal.parentNode.removeChild(modal);
+      try { localStorage.setItem('asaoz_scan_dismissed', '1'); } catch (e) {}
+    });
+  })();
+  </script>
+  {% endif %}
+  {% if settings.get('announcement_enabled', '0') == '1' and settings.get('announcement_text') %}
+  <script>
+  (function(){
+    var bar = document.getElementById('announcementBar');
+    if (!bar) return;
+    var dismissed = false;
+    try { dismissed = localStorage.getItem('asaoz_announcement_dismissed') === '1'; } catch (e) {}
+    if (dismissed) { bar.parentNode.removeChild(bar); return; }
+    var btn = document.getElementById('announcementClose');
+    if (btn) btn.addEventListener('click', function(){
+      bar.parentNode.removeChild(bar);
+      try { localStorage.setItem('asaoz_announcement_dismissed', '1'); } catch (e) {}
+    });
+  })();
+  </script>
+  {% endif %}
   {% if settings.get('popup_enabled', '0') == '1' and settings.get('popup_image') %}
   <script>
   (function(){
     var popup = document.getElementById('sitePopup');
     if (!popup) return;
     var s = window.ASA_SETTINGS || {};
+    var dismissed = false;
+    try { dismissed = localStorage.getItem('asaoz_popup_dismissed') === '1'; } catch (e) {}
+    if (dismissed) return;
     var delay = parseFloat(s.popup_delay || '2') * 1000;
     if (isNaN(delay)) delay = 2000;
     delay = Math.max(500, Math.min(delay, 10000));
-    function close(){ popup.classList.remove('is-open'); }
+    function close(){
+      popup.classList.remove('is-open');
+      try { localStorage.setItem('asaoz_popup_dismissed', '1'); } catch (e) {}
+    }
     var backdrop = document.getElementById('sitePopupBackdrop');
     var btn = document.getElementById('sitePopupClose');
     if (backdrop) backdrop.addEventListener('click', close);

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sudoku Leaderboard | Asa-OZ{% endblock %}
+{% block main %}
+<section class="store-hero">
+  <p class="eyebrow reveal">Members' lounge</p>
+  <h1 class="reveal">Leaderboard</h1>
+  <p class="lede reveal">The quiet competition.</p>
+</section>
+<section class="page-section">
+  <div class="contact-card reveal">
+    {% if rows %}
+    <ol>
+      {% for row in rows %}
+      <li><strong>{{ row['player_name'] }}</strong> — {{ row['score'] }} points, {{ row['seconds'] }}s, {{ row['created_at'] }}</li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p>No scores yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

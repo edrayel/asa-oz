@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Members' Lounge | Asa-OZ{% endblock %}
+{% block main %}
+<section class="store-hero">
+  <p class="eyebrow reveal">Members' lounge</p>
+  <h1 class="reveal">You are in.</h1>
+  <p class="lede reveal">Your code is active. More features will appear here as the club grows.</p>
+</section>
+<section class="page-section">
+  <div class="contact-card reveal">
+    <p><strong>Unlocked:</strong> {{ product }}</p>
+    <p>Games, stories and member extras will live here.</p>
+    <p><a class="btn" href="{{ url_for('sudoku_game') }}">Play today's Sudoku</a></p>
+    <p><a class="btn" href="{{ url_for('listening') }}">Open the Listening Room</a></p>
+  </div>
+</section>
+{% endblock %}

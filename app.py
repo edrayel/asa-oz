@@ -26,6 +26,8 @@ from urllib.parse import quote
 
 import stripe
 import itsdangerous
+import games
+import segno
 from markupsafe import Markup
 from flask import (
     Flask, Response, abort, flash, jsonify, redirect, render_template, request, session, send_from_directory, url_for,
@@ -106,6 +108,28 @@ def _b64(value):
 
 # Templates use this to keep the phone number out of the raw markup.
 app.jinja_env.filters["b64"] = _b64
+
+
+def _qr_svg(url, dark="#2b2118", light="#ffffff"):
+    """Render a QR code for ``url`` as inline SVG markup.
+
+    Used by the store and product templates to give a "scan to order" code that
+    deep-links to a product on a phone. Pure Python (segno), no native deps, so
+    it works in the slim Docker image and prints cleanly on a scan-to-order card.
+    """
+    if not url:
+        return Markup("")
+    qr = segno.make(str(url), error="m")
+    svg = qr.svg_inline(scale=6, border=1, dark=dark, light=light)
+    # segno emits width/height but no viewBox, so CSS-scaling the SVG clips the
+    # modules. Inject a matching viewBox so the code scales to any box cleanly.
+    w, h = qr.symbol_size(scale=6, border=1)
+    svg = re.sub(r"<svg\b(?![^>]*viewBox)", f'<svg viewBox="0 0 {w} {h}"', svg, count=1)
+    return Markup(svg)
+
+
+# Templates call this to embed a QR code (returns trusted, generated SVG).
+app.jinja_env.globals["qr_svg"] = _qr_svg
 
 
 ENDPOINT_PAGE = {
@@ -2053,10 +2077,18 @@ def _form_indexes(form, prefix):
 def admin_settings():
     if request.method == "POST":
         boolean_keys = [k for k in db.DEFAULT_SETTINGS.keys()
-                        if k not in ("popup_image", "popup_delay")]
+                        if k not in ("popup_image", "popup_delay",
+                                     "announcement_text", "announcement_shopify_url",
+                                     "announcement_etsy_url")]
         mapping = {k: ("1" if k in request.form else "0") for k in boolean_keys}
         mapping["popup_image"] = (request.form.get("popup_image", "") or "").strip() \
             or db.DEFAULT_SETTINGS.get("popup_image", "")
+        mapping["announcement_text"] = (request.form.get("announcement_text", "") or "").strip() \
+            or db.DEFAULT_SETTINGS.get("announcement_text", "")
+        mapping["announcement_shopify_url"] = (request.form.get("announcement_shopify_url", "") or "").strip() \
+            or db.DEFAULT_SETTINGS.get("announcement_shopify_url", "")
+        mapping["announcement_etsy_url"] = (request.form.get("announcement_etsy_url", "") or "").strip() \
+            or db.DEFAULT_SETTINGS.get("announcement_etsy_url", "")
         try:
             delay = float(request.form.get("popup_delay", db.DEFAULT_SETTINGS.get("popup_delay", "2")))
         except (TypeError, ValueError):
@@ -2912,6 +2944,134 @@ def invite_accept(token):
             return redirect(url_for("index"))
         return redirect(url_for("admin_dashboard"))
     return render_template("invite_accept.html", user=user)
+
+
+@app.route("/redeem", methods=["GET", "POST"])
+@csrf.require_csrf
+def redeem():
+    if request.method == "POST":
+        product = db.redeem_code(request.form.get("code", ""))
+        if product:
+            session["asa_redeemed"] = True
+            session["asa_redeemed_product"] = product
+            session.modified = True
+            return redirect(url_for("lounge"))
+        return render_template("redeem.html", error="That code is not valid or has already been used.")
+    return render_template("redeem.html")
+
+
+@app.route("/lounge")
+def lounge():
+    if not session.get("asa_redeemed"):
+        return redirect(url_for("redeem"))
+    return render_template("lounge.html", product=session.get("asa_redeemed_product", ""))
+
+
+@app.route("/admin/redemption-codes", methods=["GET", "POST"])
+@admin_required
+@csrf.require_csrf
+def admin_redemption_codes():
+    codes = []
+    if request.method == "POST":
+        product = (request.form.get("product", "") or "").strip() or "lounge"
+        try:
+            count = int(request.form.get("count", "1"))
+        except (TypeError, ValueError):
+            count = 1
+        order_id = (request.form.get("order_id", "") or "").strip()
+        codes = db.generate_redemption_codes(product, count, order_id)
+    return render_template(
+        "admin/redemption_codes.html",
+        codes=codes,
+        rows=db.list_redemption_codes(),
+        stats=db.redemption_code_stats(),
+    )
+
+
+@app.route("/games/sudoku")
+def sudoku_game():
+    if not session.get("asa_redeemed"):
+        return redirect(url_for("redeem"))
+    seed = _dt.now().date().isoformat()
+    puzzle, solution = games.generate_sudoku(seed, clues=36)
+    session["sudoku_puzzle"] = puzzle
+    session["sudoku_solution"] = solution
+    session["sudoku_seed"] = seed
+    session.modified = True
+    return render_template(
+        "games/sudoku.html",
+        puzzle=puzzle,
+        leaderboard=db.list_game_scores("sudoku", 10),
+    )
+
+
+@app.route("/games/sudoku/leaderboard")
+def sudoku_leaderboard():
+    if not session.get("asa_redeemed"):
+        return redirect(url_for("redeem"))
+    return render_template("games/leaderboard.html", rows=db.list_game_scores("sudoku", 50))
+
+
+@app.route("/games/sudoku/score", methods=["POST"])
+@csrf.require_csrf
+def sudoku_score():
+    if not session.get("asa_redeemed"):
+        return redirect(url_for("redeem"))
+    solution = session.get("sudoku_solution", "")
+    board = request.form.get("board_value", "")
+    if solution and board == solution:
+        score = games.score_for(request.form.get("seconds", "0"), request.form.get("mistakes", "0"))
+        row = db.add_game_score(
+            "sudoku",
+            request.form.get("player_name", ""),
+            score,
+            request.form.get("seconds", "0"),
+            request.form.get("mistakes", "0"),
+        )
+        return redirect(url_for("sudoku_share", score_id=row["id"]))
+    return render_template(
+        "games/sudoku.html",
+        puzzle=session.get("sudoku_puzzle", ""),
+        leaderboard=db.list_game_scores("sudoku", 10),
+        error="The puzzle is not complete yet.",
+    )
+
+
+@app.route("/games/sudoku/share/<int:score_id>")
+def sudoku_share(score_id):
+    row = db.get_game_score(score_id)
+    if not row:
+        abort(404)
+    return render_template("games/share.html", row=row)
+
+
+@app.route("/listening")
+def listening():
+    if not session.get("asa_redeemed"):
+        return redirect(url_for("redeem"))
+    return render_template("listening.html", programs=db.list_listening_programs(active_only=True))
+
+
+@app.route("/admin/listening", methods=["GET", "POST"])
+@admin_required
+@csrf.require_csrf
+def admin_listening():
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        program_id = request.form.get("program_id", "")
+        if action == "delete" and program_id:
+            db.delete_listening_program(program_id)
+        elif action == "toggle" and program_id:
+            db.set_listening_program_active(program_id, request.form.get("active") == "1")
+        else:
+            db.add_listening_program(
+                request.form.get("title", ""),
+                request.form.get("description", ""),
+                request.form.get("url", ""),
+                request.form.get("sort", "0"),
+            )
+        return redirect(url_for("admin_listening"))
+    return render_template("admin/listening.html", programs=db.list_listening_programs())
 
 
 with app.app_context():

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Listening Room | Asa-OZ{% endblock %}
+{% block main %}
+<section class="store-hero">
+  <p class="eyebrow reveal">Members' lounge</p>
+  <h1 class="reveal">Listening Room</h1>
+  <p class="lede reveal">Curated listening for culture nights, market days and the long way home. Links open in your music app.</p>
+</section>
+<section class="page-section">
+  <div class="contact-card reveal">
+    {% if programs %}
+    <div class="listening-list">
+      {% for p in programs %}
+      <article class="listening-card">
+        <div>
+          <h3>{{ p['title'] }}</h3>
+          <p>{{ p['description'] }}</p>
+        </div>
+        <a class="btn" href="{{ p['url'] }}" target="_blank" rel="noopener">Open playlist</a>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>The Listening Room is being tuned. Check back soon.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Redeem | Asa-OZ{% endblock %}
+{% block main %}
+<section class="store-hero">
+  <p class="eyebrow reveal">Members</p>
+  <h1 class="reveal">Redeem your code</h1>
+  <p class="lede reveal">Enter the code from your Etsy purchase to unlock the members' lounge.</p>
+</section>
+<section class="page-section">
+  <div class="contact-card reveal">
+    {% if error %}<p style="color:#b5482c;">{{ error }}</p>{% endif %}
+    <form method="POST" action="{{ url_for('redeem') }}">
+      {{ csrf_input() }}
+      <div class="field">
+        <label for="code">Redemption code</label>
+        <input id="code" name="code" autocomplete="off" required placeholder="ASAOZ-XXXX-XXXX" />
+      </div>
+      <button class="btn" type="submit">Redeem</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

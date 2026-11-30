@@ -70,6 +70,8 @@ ALWAYS_ALLOWED = {
 
 ROUTE_PERMISSIONS = {
     "admin_products": "shop.products",
+    "admin_redemption_codes": "shop.products",
+    "admin_listening": "content.pages",
     "admin_products_new": "shop.products",
     "admin_product_update": "shop.products",
     "admin_product_delete": "shop.products",

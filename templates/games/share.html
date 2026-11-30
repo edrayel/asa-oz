@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sudoku Score | Asa-OZ{% endblock %}
+{% block head %}
+<meta property="og:title" content="I scored {{ row['score'] }} on Asa-OZ Sudoku" />
+<meta property="og:description" content="A quiet puzzle for a curious mind. Can you beat my score?" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="{{ url_for('sudoku_share', score_id=row['id'], _external=True) }}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="I scored {{ row['score'] }} on Asa-OZ Sudoku" />
+<meta name="twitter:description" content="Can you beat my score?" />
+{% endblock %}
+{% block main %}
+<section class="store-hero">
+  <p class="eyebrow reveal">Members' lounge</p>
+  <h1 class="reveal">{{ row['player_name'] }} scored {{ row['score'] }}</h1>
+  <p class="lede reveal">{{ row['seconds'] }} seconds. Can you beat it?</p>
+</section>
+<section class="page-section">
+  <div class="contact-card reveal">
+    <p>Share this page or take a screenshot of your score.</p>
+    <p><a class="btn" href="{{ url_for('sudoku_game') }}">Play today's Sudoku</a></p>
+  </div>
+</section>
+{% endblock %}

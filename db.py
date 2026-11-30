@@ -32,6 +32,34 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS redemption_codes (
+  code TEXT PRIMARY KEY,
+  product TEXT NOT NULL DEFAULT '',
+  order_id TEXT NOT NULL DEFAULT '',
+  used INTEGER NOT NULL DEFAULT 0,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS game_scores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  game TEXT NOT NULL DEFAULT 'sudoku',
+  player_name TEXT NOT NULL DEFAULT '',
+  score INTEGER NOT NULL DEFAULT 0,
+  seconds INTEGER NOT NULL DEFAULT 0,
+  mistakes INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS listening_programs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT '',
+  sort INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1
+);
+
 CREATE TABLE IF NOT EXISTS feedback_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   category TEXT NOT NULL DEFAULT '',
@@ -213,17 +241,16 @@ CREATE TABLE IF NOT EXISTS email_log (
 """
 
 DEFAULT_SETTINGS = {
-    # Prices are not final, so they are hidden unless an admin turns them on.
-    # "1" exposes the numeric price on the store, product pages, the home
-    # teaser and the "Things to take with you" section. "0" hides the price
-    # element entirely. Applies to every fresh database, including production.
-    "show_prices": "0",
+    # Prices are shown on the store, product pages, the home teaser and the
+    # "Things to take with you" section. "0" hides the price element entirely.
+    # Applies to every fresh database, including production.
+    "show_prices": "1",
     "show_signup": "1",
     "show_supporting": "1",
     "show_faq_section": "1",
-    # Store is hidden until the shop is ready. "1" shows the store section, the
-    # Store link and the store pages. Applies to every fresh database.
-    "show_store": "0",
+    # Store is open. "1" shows the store section, the Store link and the store
+    # pages. Applies to every fresh database.
+    "show_store": "1",
     "simple_mode": "0",
     "show_not_this": "0",
     "show_testimonials": "0",
@@ -249,7 +276,21 @@ DEFAULT_SETTINGS = {
     "popup_enabled": "1",
     "popup_image": "/images/social-posts/thanksgiving-post-asaoz-20261126.jpg",
     "popup_delay": "2",
+    # Site-wide announcement bar. "1" shows a dismissible strip above the header
+    # announcing the store is also on Shopify and Etsy. The text and the two
+    # storefront URLs are editable here (these are text/URL keys, not toggles).
+    "announcement_enabled": "1",
+    "announcement_text": "The Asa-OZ store is now also on Shopify and Etsy.",
+    "announcement_shopify_url": "https://wfgpv1-s8.myshopify.com",
+    "announcement_etsy_url": "https://www.etsy.com/shop/AsaOZ",
 }
+
+DEFAULT_LISTENING_PROGRAMS = [
+    {"title": "Culture Night", "description": "Food, music and stories from home and away.", "url": "https://open.spotify.com/", "sort": 0},
+    {"title": "Market Day", "description": "A bright listening walk through the market.", "url": "https://open.spotify.com/", "sort": 1},
+    {"title": "The Long Way Home", "description": "Slow, reflective music for the journey back.", "url": "https://open.spotify.com/", "sort": 2},
+    {"title": "Sunday Reset", "description": "A gentle hour to breathe and begin again.", "url": "https://open.spotify.com/", "sort": 3},
+]
 
 DEFAULT_PRODUCTS = [
     {"id": "journal", "name": "Travel Journal", "type": "physical", "price": 24,
@@ -425,6 +466,14 @@ def init_db():
             "INSERT INTO products (id, name, type, price, img, desc, sort) "
             "VALUES (:id, :name, :type, :price, :img, :desc, :sort)",
             [{**p, "sort": i} for i, p in enumerate(DEFAULT_PRODUCTS)],
+        )
+
+    listening_seed = conn.execute("SELECT COUNT(*) AS c FROM listening_programs").fetchone()["c"]
+    if listening_seed == 0:
+        conn.executemany(
+            "INSERT INTO listening_programs (title, description, url, sort) "
+            "VALUES (:title, :description, :url, :sort)",
+            DEFAULT_LISTENING_PROGRAMS,
         )
 
     # The founder story is a page the about section links to, so it is seeded
@@ -1184,6 +1233,154 @@ def list_contacts():
 def new_token():
     """Opaque single-purpose token for confirm / unsubscribe links."""
     return secrets.token_urlsafe(24)
+
+
+# ---------- Redemption Codes ----------
+
+_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def _new_redemption_code():
+    body = "".join(secrets.choice(_CODE_ALPHABET) for _ in range(8))
+    return "ASAOZ-%s-%s" % (body[:4], body[4:])
+
+
+def generate_redemption_codes(product, count=1, order_id=""):
+    """Create unique one-time redemption codes for a product."""
+    count = max(1, min(int(count or 1), 500))
+    conn = get_conn()
+    created = []
+    while len(created) < count:
+        code = _new_redemption_code()
+        try:
+            conn.execute(
+                "INSERT INTO redemption_codes (code, product, order_id) VALUES (?, ?, ?)",
+                (code, product, order_id),
+            )
+            created.append(code)
+        except sqlite3.IntegrityError:
+            continue
+    conn.commit()
+    conn.close()
+    return created
+
+
+def redeem_code(code):
+    """Atomically mark a code used and return its product, or None."""
+    code = (code or "").strip().upper()
+    if not code:
+        return None
+    conn = get_conn()
+    row = conn.execute(
+        "UPDATE redemption_codes SET used = 1, used_at = datetime('now') "
+        "WHERE code = ? AND used = 0",
+        (code,),
+    )
+    if row.rowcount == 0:
+        conn.close()
+        return None
+    result = conn.execute(
+        "SELECT product FROM redemption_codes WHERE code = ?", (code,)
+    ).fetchone()
+    conn.commit()
+    conn.close()
+    return result["product"] if result else None
+
+
+def list_redemption_codes(limit=100):
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT * FROM redemption_codes ORDER BY created_at DESC LIMIT ?",
+        (max(1, min(int(limit or 100), 500)),),
+    ).fetchall()
+    conn.close()
+    return rows
+
+
+def redemption_code_stats():
+    conn = get_conn()
+    row = conn.execute(
+        "SELECT COUNT(*) AS total, "
+        "SUM(CASE WHEN used = 1 THEN 1 ELSE 0 END) AS used "
+        "FROM redemption_codes"
+    ).fetchone()
+    conn.close()
+    return {"total": row["total"] or 0, "used": row["used"] or 0}
+
+
+# ---------- Game Scores ----------
+
+def add_game_score(game, player_name, score, seconds=0, mistakes=0):
+    conn = get_conn()
+    cur = conn.execute(
+        "INSERT INTO game_scores (game, player_name, score, seconds, mistakes) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (game, (player_name or "").strip()[:40] or "Anonymous", int(score), int(seconds), int(mistakes)),
+    )
+    conn.commit()
+    row = conn.execute(
+        "SELECT * FROM game_scores WHERE id = ?", (cur.lastrowid,)
+    ).fetchone()
+    conn.close()
+    return row
+
+
+def list_game_scores(game="sudoku", limit=20):
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT * FROM game_scores WHERE game = ? ORDER BY score DESC, seconds ASC LIMIT ?",
+        (game, max(1, min(int(limit or 20), 100))),
+    ).fetchall()
+    conn.close()
+    return rows
+
+
+def get_game_score(score_id):
+    conn = get_conn()
+    row = conn.execute(
+        "SELECT * FROM game_scores WHERE id = ?", (int(score_id),)
+    ).fetchone()
+    conn.close()
+    return row
+
+
+# ---------- Listening Room ----------
+
+def list_listening_programs(active_only=False):
+    conn = get_conn()
+    sql = "SELECT * FROM listening_programs"
+    if active_only:
+        sql += " WHERE active = 1"
+    sql += " ORDER BY sort ASC, id ASC"
+    rows = conn.execute(sql).fetchall()
+    conn.close()
+    return rows
+
+
+def add_listening_program(title, description="", url="", sort=0):
+    conn = get_conn()
+    cur = conn.execute(
+        "INSERT INTO listening_programs (title, description, url, sort) VALUES (?, ?, ?, ?)",
+        ((title or "").strip(), (description or "").strip(), (url or "").strip(), int(sort or 0)),
+    )
+    conn.commit()
+    row = conn.execute("SELECT * FROM listening_programs WHERE id = ?", (cur.lastrowid,)).fetchone()
+    conn.close()
+    return row
+
+
+def set_listening_program_active(program_id, active):
+    conn = get_conn()
+    conn.execute("UPDATE listening_programs SET active = ? WHERE id = ?", (1 if active else 0, int(program_id)))
+    conn.commit()
+    conn.close()
+
+
+def delete_listening_program(program_id):
+    conn = get_conn()
+    conn.execute("DELETE FROM listening_programs WHERE id = ?", (int(program_id),))
+    conn.commit()
+    conn.close()
 
 
 def subscribe_journey(email, name="", journey_stage="interest", source=""):

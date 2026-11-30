@@ -95,6 +95,26 @@
     </div>
 
     <div class="card">
+      <h2>Announcement bar</h2>
+      <div class="control-row">
+        <div class="control-label">Show announcement bar<small>A dismissible strip above the header announcing the store is also on Shopify and Etsy</small></div>
+        <input type="checkbox" name="announcement_enabled" value="1" {% if settings.get('announcement_enabled', '0') == '1' %}checked{% endif %} />
+      </div>
+      <div class="control-row">
+        <div class="control-label">Announcement text<small>The sentence shown in the bar</small></div>
+        <input type="text" name="announcement_text" value="{{ settings.get('announcement_text', '') }}" style="width:100%;max-width:520px;" />
+      </div>
+      <div class="control-row">
+        <div class="control-label">Shopify URL<small>Storefront link the bar points to</small></div>
+        <input type="text" name="announcement_shopify_url" value="{{ settings.get('announcement_shopify_url', '') }}" style="width:100%;max-width:420px;" />
+      </div>
+      <div class="control-row">
+        <div class="control-label">Etsy URL<small>Etsy shop link the bar points to</small></div>
+        <input type="text" name="announcement_etsy_url" value="{{ settings.get('announcement_etsy_url', '') }}" style="width:100%;max-width:420px;" />
+      </div>
+    </div>
+
+    <div class="card">
       <button class="btn" type="submit">Save settings</button>
     </div>
   </form>

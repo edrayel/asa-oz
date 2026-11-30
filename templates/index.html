@@ -3,18 +3,6 @@
 {% block title %}Asa-OZ | Travel with your people{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">{% endblock %}
 
-{% block pre_shell %}
-<div class="countdown-bar" id="countdownBar" role="status" aria-label="Time until launch">
-  <span class="cd-label">{{ cms.countdown.prefix }} <span id="cdHuman">%%</span> {{ cms.countdown.mid }} <b id="cdDate">{{ cms.countdown.date }}</b></span>
-  <span class="cd-units" id="cdUnits" aria-hidden="true">
-    <span class="cd-unit"><span class="n" id="cdD">--</span><span class="u">Days</span></span>
-    <span class="cd-unit"><span class="n" id="cdH">--</span><span class="u">Hrs</span></span>
-    <span class="cd-unit"><span class="n" id="cdM">--</span><span class="u">Min</span></span>
-    <span class="cd-unit"><span class="n" id="cdS">--</span><span class="u">Sec</span></span>
-  </span>
-</div>
-{% endblock %}
-
 {% block main %}
       <section class="hero">
         <div class="hero-content">

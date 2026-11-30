@@ -1,0 +1,49 @@
+{% extends "admin/app.html" %}
+{% block title %}Redemption Codes - Asa-OZ Admin{% endblock %}
+{% block page_title %}Redemption Codes{% endblock %}
+{% block page_actions %}<a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Back</a>{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Generate codes</h2>
+  <form method="POST" action="{{ url_for('admin_redemption_codes') }}">
+    {{ csrf_input() }}
+    <div class="field">
+      <label for="product">Product</label>
+      <input id="product" name="product" value="lounge" />
+    </div>
+    <div class="field">
+      <label for="count">Count</label>
+      <input id="count" name="count" type="number" min="1" max="500" value="1" />
+    </div>
+    <div class="field">
+      <label for="order_id">Order ID (optional)</label>
+      <input id="order_id" name="order_id" />
+    </div>
+    <button class="btn" type="submit">Generate</button>
+  </form>
+  {% if codes %}
+  <h3>New codes</h3>
+  <pre style="white-space:pre-wrap;">{{ codes | join('\n') }}</pre>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Stats</h2>
+  <p>{{ stats.total }} total, {{ stats.used }} used.</p>
+  <h3>Recent codes</h3>
+  <table>
+    <thead><tr><th>Code</th><th>Product</th><th>Order</th><th>Used</th><th>Created</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row['code'] }}</td>
+        <td>{{ row['product'] }}</td>
+        <td>{{ row['order_id'] }}</td>
+        <td>{{ 'Yes' if row['used'] else 'No' }}</td>
+        <td>{{ row['created_at'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

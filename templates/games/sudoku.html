@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Sudoku | Asa-OZ{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/games.css') }}">{% endblock %}
+{% block main %}
+<section class="store-hero">
+  <p class="eyebrow reveal">Members' lounge</p>
+  <h1 class="reveal">Daily Sudoku</h1>
+  <p class="lede reveal">A quiet puzzle for a curious mind. Finish it, then share your score.</p>
+</section>
+<section class="page-section">
+  <div class="game-wrap reveal">
+    {% if error %}<p style="color:#b5482c;">{{ error }}</p>{% endif %}
+    <form id="sudokuForm" method="POST" action="{{ url_for('sudoku_score') }}">
+      {{ csrf_input() }}
+      <input type="hidden" name="seconds" id="seconds" />
+      <input type="hidden" name="mistakes" id="mistakes" value="0" />
+      <div class="sudoku-board">
+        {% for r in range(9) %}{% for c in range(9) %}
+          {% set v = puzzle[r * 9 + c] %}
+          <input class="sudoku-cell{% if v != '0' %} given{% endif %}" name="board" maxlength="1" inputmode="numeric" value="{{ v if v != '0' else '' }}" {% if v != '0' %}readonly{% endif %} data-row="{{ r }}" data-col="{{ c }}" />
+        {% endfor %}{% endfor %}
+      </div>
+      <div class="game-meta"><span id="timer">00:00</span></div>
+      <div class="field">
+        <label for="player_name">Your name</label>
+        <input id="player_name" name="player_name" maxlength="40" placeholder="How you want to appear" />
+      </div>
+      <button class="btn" type="submit">Submit score</button>
+    </form>
+  </div>
+</section>
+<section class="page-section">
+  <div class="contact-card reveal">
+    <h3>Leaderboard</h3>
+    {% if leaderboard %}
+    <ol>
+      {% for row in leaderboard %}
+      <li><strong>{{ row['player_name'] }}</strong> — {{ row['score'] }} points, {{ row['seconds'] }}s</li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p>No scores yet. Be the first.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var cells = Array.prototype.slice.call(document.querySelectorAll('.sudoku-cell'));
+  var seconds = 0, started = false, timer = document.getElementById('timer');
+  var secondsInput = document.getElementById('seconds');
+  setInterval(function(){
+    if (!started) return;
+    seconds++;
+    timer.textContent = String(Math.floor(seconds/60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0');
+  }, 1000);
+  cells.forEach(function(cell, idx){
+    cell.addEventListener('input', function(){
+      if (!started) { started = true; }
+      cell.value = cell.value.replace(/[^1-9]/g,'').slice(0,1);
+      if (cell.value && idx < cells.length - 1) cells[idx+1].focus();
+    });
+  });
+  document.getElementById('sudokuForm').addEventListener('submit', function(){
+    secondsInput.value = seconds;
+    var board = cells.map(function(c){ return c.value || '0'; }).join('');
+    var hidden = document.createElement('input');
+    hidden.type = 'hidden'; hidden.name = 'board_value'; hidden.value = board;
+    this.appendChild(hidden);
+  });
+})();
+</script>
+{% endblock %}

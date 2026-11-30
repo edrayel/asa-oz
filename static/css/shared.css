@@ -541,9 +541,9 @@ html {
   z-index: 40;
   left: clamp(0.8rem, 3vw, 1.6rem);
   right: clamp(0.8rem, 3vw, 1.6rem);
-  /* Set by site.js to the height of the header plus a gap, so the bar never
-     covers the brand or the menu button. */
-  top: var(--consent-top, clamp(0.8rem, 3vw, 1.6rem));
+  /* Anchored to the bottom of the viewport so it never covers the brand or
+     the menu button. */
+  bottom: clamp(0.8rem, 3vw, 1.6rem);
   max-width: 720px;
   margin: 0 auto;
   background: rgba(250, 245, 236, 0.97);
@@ -555,7 +555,7 @@ html {
   display: flex;
   align-items: flex-start;
   gap: 1.1rem;
-  transform: translateY(-140%);
+  transform: translateY(140%);
   transition: transform 0.6s var(--ease);
 }
 .cookie-bar.show { transform: none; }
@@ -611,6 +611,123 @@ html {
 }
 .cookie-bar .ck-accept:hover { background: var(--sage-deep); }
 .cookie-bar.is-hidden { display: none; }
+
+/* ---------- Announcement Bar (store on Shopify & Etsy) ---------- */
+.announcement-bar {
+  position: relative;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1.1rem;
+  flex-wrap: wrap;
+  background: var(--espresso);
+  color: var(--paper);
+  padding: 0.6rem clamp(2.4rem, 6vw, 3.4rem) 0.6rem clamp(0.9rem, 3vw, 1.6rem);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.announcement-bar .announcement-text { margin: 0; }
+.announcement-bar .announcement-links {
+  display: inline-flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.announcement-bar .announcement-link {
+  display: inline-block;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--espresso);
+  background: var(--paper);
+  border-radius: 100px;
+  padding: 0.32rem 0.85rem;
+  text-decoration: none;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.announcement-bar .announcement-link:hover { background: var(--sage); color: var(--paper); }
+.announcement-bar .announcement-close {
+  position: absolute;
+  top: 50%;
+  right: clamp(0.5rem, 2vw, 1rem);
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--paper);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  opacity: 0.8;
+  transition: opacity 0.3s var(--ease);
+}
+.announcement-bar .announcement-close:hover { opacity: 1; }
+
+/* ---------- Scan-to-order floating modal (global, bottom-right) ---------- */
+.scan-modal {
+  position: fixed;
+  z-index: 41;
+  right: clamp(0.8rem, 3vw, 1.6rem);
+  bottom: clamp(0.8rem, 3vw, 1.6rem);
+  width: min(20rem, calc(100vw - 1.6rem));
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.1rem;
+  background: rgba(250, 245, 236, 0.97);
+  border: 1px solid rgba(111, 90, 63, 0.28);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px -28px rgba(43, 33, 24, 0.5);
+  backdrop-filter: blur(12px);
+}
+.scan-modal .scan-modal-code {
+  flex: none;
+  line-height: 0;
+  background: #fff;
+  padding: 0.4rem;
+  border-radius: 12px;
+}
+.scan-modal .scan-modal-code svg {
+  display: block;
+  width: 92px;
+  height: 92px;
+}
+.scan-modal .scan-modal-copy { min-width: 0; }
+.scan-modal .scan-modal-copy h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.15rem;
+  color: var(--espresso);
+  margin-bottom: 0.3rem;
+}
+.scan-modal .scan-modal-copy p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.scan-modal .scan-modal-close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  opacity: 0.7;
+  transition: opacity 0.3s var(--ease);
+}
+.scan-modal .scan-modal-close:hover { opacity: 1; }
+@media (max-width: 480px) {
+  .scan-modal { width: auto; left: clamp(0.8rem, 3vw, 1.6rem); }
+  .scan-modal .scan-modal-copy { flex: 1; }
+}
 
 /* ---------- Booking Modal (global, used on all pages) ---------- */
 .booking-overlay {
@@ -1343,3 +1460,125 @@ html {
   padding: 0;
   transform: translateY(3px);
 }
+
+/* ---------- Public lounge, redeem and games shared shell ---------- */
+.eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--cafe-ink);
+  margin-top: clamp(1.4rem, 3vw, 2.2rem);
+  margin-bottom: 0;
+}
+.store-hero {
+  position: relative;
+  z-index: 2;
+  padding: clamp(2.2rem, 6vh, 4rem) 0 clamp(1rem, 3vh, 2rem);
+}
+.store-hero h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--espresso);
+  max-width: 18ch;
+}
+.store-hero .lede {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
+  max-width: 52ch;
+  color: var(--ink);
+}
+.page-section {
+  position: relative;
+  z-index: 2;
+  padding: clamp(2.5rem, 6vh, 4.5rem) 0;
+  border-top: 1px solid rgba(111, 90, 63, 0.18);
+}
+.contact-card {
+  background: var(--paper);
+  border: 1px solid rgba(111, 90, 63, 0.18);
+  border-radius: 18px;
+  padding: 1.6rem 1.8rem;
+}
+.contact-card h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.2rem;
+  color: var(--espresso);
+  margin-bottom: 0.8rem;
+}
+.contact-card p { font-size: 0.92rem; margin: 0.45rem 0; color: var(--ink); line-height: 1.6; }
+.contact-card a { color: var(--sage-deep); text-decoration: none; }
+.contact-card a:hover { text-decoration: underline; }
+.contact-card ul { margin: 0.5rem 0 0; padding-left: 1.2rem; display: grid; gap: 1rem; }
+.contact-card li { font-size: 0.92rem; color: var(--ink); line-height: 1.6; }
+.field { display: grid; gap: 0.4rem; margin: 0.8rem 0; }
+.field label {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.field input,
+.field textarea {
+  border: 1px solid rgba(111, 90, 63, 0.25);
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  background: var(--paper);
+  color: var(--ink);
+  width: 100%;
+  box-sizing: border-box;
+}
+.field input:focus,
+.field textarea:focus { outline: 2px solid var(--sage-deep); outline-offset: 2px; }
+.btn {
+  display: inline-block;
+  border: 1px solid var(--espresso);
+  background: var(--espresso);
+  color: var(--paper);
+  padding: 0.7rem 1.25rem;
+  border-radius: 100px;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.btn:hover { background: var(--cafe); border-color: var(--cafe); }
+.btn:focus-visible { outline: 2px solid var(--sage-deep); outline-offset: 3px; }
+.contact-card a.btn { color: var(--paper); }
+.contact-card a.btn:hover { color: var(--paper); text-decoration: none; }
+.listening-list { display: grid; gap: 0.9rem; margin-top: 1rem; }
+.listening-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(111, 90, 63, 0.16);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.listening-card h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.05rem;
+  color: var(--espresso);
+  margin: 0 0 0.25rem;
+}
+.listening-card p { margin: 0; font-size: 0.9rem; color: var(--ink); line-height: 1.5; }
+.listening-card .btn { flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .listening-card { flex-direction: column; align-items: flex-start; }
+  .listening-card .btn { width: 100%; text-align: center; }
+}
+.listening-list, .listening-card, .listening-card h3 { list-style: none; }
+.listening-card h3::before { content: none; }

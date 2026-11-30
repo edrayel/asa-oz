@@ -1,0 +1,42 @@
+.game-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  background: #fffdf8;
+  border: 1px solid rgba(111, 90, 63, 0.18);
+  border-radius: 18px;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+.sudoku-board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 2px;
+  background: rgba(111, 90, 63, 0.25);
+  border: 2px solid rgba(111, 90, 63, 0.35);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.sudoku-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  font-size: clamp(1rem, 4vw, 1.35rem);
+  font-family: var(--sans);
+  background: #fffdf8;
+  color: var(--espresso, #2b2118);
+  padding: 0;
+}
+.sudoku-cell.given {
+  background: #f3ead9;
+  font-weight: 600;
+}
+.sudoku-cell:focus {
+  outline: 2px solid var(--sage, #6f7d5a);
+  outline-offset: -2px;
+}
+.game-meta {
+  margin-top: 0.75rem;
+  color: var(--muted, #8c7d6d);
+  font-variant-numeric: tabular-nums;
+}
