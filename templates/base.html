@@ -153,7 +153,7 @@
       <p class="xmas-lede">Celebrate the season with offers across the store — and save more the more you shop.</p>
       <div class="xmas-categories">
         {% for cat in xmas.categories %}
-        <div class="xmas-cat{% if loop.index == 2 %} xmas-cat-wide{% endif %}">
+        <div class="xmas-cat{% if loop.index <= 2 %} xmas-cat-wide{% endif %}">
           <h3>{{ cat.name }}</h3>
           <p>{{ cat.desc }}</p>
           {% if loop.index == 1 %}
