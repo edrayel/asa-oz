@@ -1615,32 +1615,32 @@ html {
 }
 .xmas-countdown {
   display: flex;
-  gap: 0.5rem;
-  justify-content: flex-start;
+  gap: 0.6rem;
+  justify-content: space-between;
   margin-top: 0.7rem;
 }
 .xmas-countdown .cd-unit {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 2.6rem;
-  padding: 0.4rem 0.3rem;
+  padding: 0.7rem 0.4rem;
   background: var(--espresso);
   color: var(--paper);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 .xmas-countdown .cd-unit .n {
-  font-size: 1.1rem;
+  font-size: 1.7rem;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .xmas-countdown .cd-unit .u {
-  font-size: 0.58rem;
-  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  opacity: 0.8;
-  margin-top: 0.15rem;
+  opacity: 0.85;
+  margin-top: 0.2rem;
 }
 @media (max-width: 560px) {
   .xmas-categories { grid-template-columns: 1fr; }
