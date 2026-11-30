@@ -1492,8 +1492,8 @@ html {
   width: min(94vw, 640px);
   max-height: 88vh;
   overflow-y: auto;
-  /* Christmas artwork background, softened so the copy stays readable. */
-  background: linear-gradient(rgba(255, 253, 249, 0.86), rgba(255, 253, 249, 0.86)),
+  /* Christmas artwork background, lightly softened so the copy stays readable. */
+  background: linear-gradient(rgba(255, 253, 249, 0.55), rgba(255, 253, 249, 0.55)),
     url('/images/announcments/image_20261130_080837-xmas-popup-background.jpg') center / cover no-repeat;
   border: 1px solid rgba(111, 90, 63, 0.2);
   border-radius: 22px;
@@ -1521,6 +1521,7 @@ html {
   text-transform: uppercase;
   color: var(--cafe-ink);
   margin: 0 0 0.4rem;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
 }
 .xmas-title {
   font-family: var(--serif);
@@ -1528,6 +1529,7 @@ html {
   font-size: clamp(1.6rem, 4vw, 2.4rem);
   color: var(--espresso);
   margin: 0 0 0.6rem;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.75);
 }
 .xmas-lede {
   margin: 0 auto 1.4rem;
@@ -1535,6 +1537,7 @@ html {
   color: var(--ink);
   font-size: 0.95rem;
   line-height: 1.55;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
 }
 .xmas-categories {
   display: grid;
