@@ -97,7 +97,8 @@
   <div class="flash-banner" id="flashBanner" role="region" aria-label="Flash sale">
     <div class="flash-copy">
       <span class="flash-eyebrow">Flash Sale</span>
-      <span class="flash-title">Ends in</span>
+      <span class="flash-title">Starts in</span>
+      <span class="flash-end">1 Dec &ndash; 31 Dec 2026</span>
     </div>
     <div class="flash-countdown" id="flashCountdown" role="timer" aria-label="Flash sale countdown">
       <span class="fc-unit"><span class="n" id="fcD">--</span><span class="u">days</span></span>
@@ -176,6 +177,7 @@
           <h3>{{ cat.name }}</h3>
           <p>{{ cat.desc }}</p>
           {% if loop.index == 1 %}
+          <p class="xmas-dates">Starts 1 Dec &middot; Ends 31 Dec 2026</p>
           <div class="xmas-countdown" id="xmasCountdown" role="timer" aria-label="Flash sale countdown">
             <span class="cd-unit"><span class="n" id="cdD">--</span><span class="u">Days</span></span>
             <span class="cd-unit"><span class="n" id="cdH">--</span><span class="u">Hrs</span></span>

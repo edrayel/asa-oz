@@ -703,6 +703,12 @@ html {
   font-size: 0.9rem;
   letter-spacing: 0.04em;
 }
+.flash-end {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.9);
+}
 .flash-countdown {
   display: flex;
   align-items: center;
@@ -1715,6 +1721,14 @@ html {
   gap: 0.6rem;
   justify-content: space-between;
   margin-top: 0.7rem;
+}
+.xmas-dates {
+  margin: 0.4rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cafe-ink);
 }
 .xmas-countdown .cd-unit {
   flex: 1;
