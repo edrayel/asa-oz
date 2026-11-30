@@ -1,8 +1,12 @@
+![](cover-1.jpg)
+
 # The Quiet Traveler
 
 ### A Guide to Cultural Journeys and Belonging
 
 *Asa-OZ — Explore. Experience. Connect.*
+
+<div style=\"page-break-after: always;\"></div>
 
 ---
 

@@ -1,8 +1,12 @@
+![](cover-3.jpg)
+
 # Stories from the Road
 
 ### Tales of Culture and Connection
 
 *Asa-OZ — Explore. Experience. Connect.*
+
+<div style=\"page-break-after: always;\"></div>
 
 ---
 

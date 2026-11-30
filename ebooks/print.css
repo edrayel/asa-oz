@@ -1,10 +1,10 @@
 @page { size: A4; margin: 24mm 22mm; }
 body { font-family: Georgia, "DejaVu Serif", serif; font-size: 13.5pt; line-height: 1.85; color: #2b2118; }
-h1 { font-size: 30pt; font-weight: normal; color: #2b2118; margin: 0 0 0.3em; }
-h3 { font-size: 15pt; font-weight: normal; color: #a67b5b; margin: 0 0 1.2em; font-style: italic; }
+img { max-width: 76%; height: auto; display: block; margin: 0 auto 1.2em; }
+h1 { font-size: 30pt; font-weight: normal; color: #2b2118; margin: 0.2em 0 0.2em; text-align: center; }
+h3 { font-size: 15pt; font-weight: normal; color: #a67b5b; margin: 0 0 1.2em; font-style: italic; text-align: center; }
 h2 { font-size: 18pt; font-weight: normal; color: #2b2118; margin: 0 0 0.8em; padding-bottom: 0.2em; border-bottom: 1px solid #d4c9b8; page-break-before: always; }
 h2:first-of-type { page-break-before: avoid; }
-h3:not(:first-of-type) { page-break-before: always; }
 p { margin: 0 0 1.1em; }
 hr { border: none; border-top: 1px solid #d4c9b8; margin: 1.6em 0; }
 em { color: #a67b5b; }
