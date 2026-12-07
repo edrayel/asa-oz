@@ -42,6 +42,10 @@ import notify
 import photos
 import nh3
 import roles
+try:
+    from api import api as api_blueprint
+except Exception:
+    api_blueprint = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ADSENSE_PUBLISHER_ID = os.environ.get("ADSENSE_PUBLISHER_ID", "").strip()
@@ -57,6 +61,8 @@ if not SECRET_KEY:
     )
 
 app = Flask(__name__)
+if api_blueprint is not None:
+    app.register_blueprint(api_blueprint)
 app.secret_key = SECRET_KEY
 # Surface INFO-level app logs (boot diagnostics, "email sent" / "email failed").
 # Without this the stdlib default hides them, since nothing else configures

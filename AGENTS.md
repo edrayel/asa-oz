@@ -87,6 +87,14 @@ gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 120 app:app
   (the key comes from `CAPTCHA_HMAC_KEY`, or is derived from `SECRET_KEY`),
   and the `captcha_enabled` setting switches it off. Signed-in members are
   exempt.
+- **Management API + MCP.** The site exposes a JSON REST API at `/api/v1`
+  authenticated by the single env key `ASAOZ_API_KEY` (fail-closed: unset means
+  disabled/503). It mirrors the entire admin surface (content, users, orders,
+  media, settings, restore) and audits every mutation. An OpenAPI 3.1 spec is
+  served at `/api/v1/openapi.json`. A stdio MCP server lives in
+  `asaoz_mcp/asaoz_mcp/server.py` and wraps the REST API; configure it in
+  `.mcp.json` (disabled by default) with `ASAOZ_BASE_URL` and `ASAOZ_API_KEY`.
+  Content edits are versioned (revert via `/api/v1/.../versions`).
 - **Member accounts.** A `member` is a public-site account: sign in at
   `/account`, share a story, add a testimonial, leave feedback, and see their
   own orders. Signup creates the account in the `invited` state only; the

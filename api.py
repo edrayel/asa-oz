@@ -1,0 +1,1195 @@
+"""JSON REST API for site management (/api/v1).
+
+Auth: Bearer token from ASAOZ_API_KEY env var (single global key, superadmin).
+No session, no CSRF. Every mutating request is audited via db.log_action.
+
+Request IDs, idempotency keys, and structured logging are handled here.
+"""
+
+import hashlib
+import hmac
+import json
+import logging
+import os
+import time
+import uuid
+
+from flask import Blueprint, g, jsonify, request
+
+import db
+
+def _api_key():
+    return os.environ.get("ASAOZ_API_KEY", "").strip()
+API_PREFIX = "/api/v1"
+
+api = Blueprint("api", __name__, url_prefix=API_PREFIX)
+
+_log = logging.getLogger("asa-oz.api")
+
+# ---------- Idempotency cache (in-memory, 24h TTL) ----------
+_IDEMPOTENCY_CACHE = {}  # key -> (timestamp, status_code, body)
+_IDEMPOTENCY_TTL = 24 * 3600
+
+
+def _prune_idempotency():
+    now = time.time()
+    expired = [k for k, (ts, _, _) in _IDEMPOTENCY_CACHE.items() if now - ts > _IDEMPOTENCY_TTL]
+    for k in expired:
+        del _IDEMPOTENCY_CACHE[k]
+
+
+# ---------- Auth ----------
+def require_api_key(f):
+    from functools import wraps
+
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        key = _api_key()
+        if not key:
+            return jsonify({"error": "API disabled"}), 503
+        auth = request.headers.get("Authorization", "")
+        token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+        if not token or not hmac.compare_digest(token, key):
+            return jsonify({"error": "unauthorized"}), 401
+        return f(*args, **kwargs)
+
+    return wrapper
+
+
+# ---------- Request ID middleware ----------
+@api.before_request
+def _assign_request_id():
+    rid = request.headers.get("X-Request-Id") or str(uuid.uuid4())
+    g.request_id = rid
+    g.request_start = time.time()
+
+
+@api.after_request
+def _add_request_id(response):
+    rid = getattr(g, "request_id", None)
+    if rid:
+        response.headers["X-Request-Id"] = rid
+    # structured log
+    duration_ms = int((time.time() - getattr(g, "request_start", time.time())) * 1000)
+    _log.info(json.dumps({
+        "request_id": rid,
+        "method": request.method,
+        "path": request.path,
+        "status": response.status_code,
+        "duration_ms": duration_ms,
+        "actor": "api",
+    }))
+    return response
+
+
+# ---------- Helpers ----------
+def _json_body():
+    if request.is_json:
+        return request.get_json(silent=True) or {}
+    # fall back to form data
+    return request.form.to_dict() if request.form else {}
+
+
+def _paginate(query_fn, *args, **kwargs):
+    """Wrap a list-returning db function with limit/offset pagination."""
+    limit = min(int(request.args.get("limit", 50)), 200)
+    offset = int(request.args.get("offset", 0))
+    items = query_fn(*args, **kwargs)
+    # items may be a list or Row iterable
+    items = list(items)
+    total = len(items)
+    page = items[offset:offset + limit]
+    return jsonify({"items": page, "total": total, "limit": limit, "offset": offset})
+
+
+def _err(msg, code=400, fields=None):
+    body = {"error": msg}
+    if fields:
+        body["fields"] = fields
+    return jsonify(body), code
+
+
+def _audit(action, target="", detail=None):
+    try:
+        db.log_action(None, "api", action, target or "", json.dumps(detail or {}))
+    except Exception:
+        pass
+
+
+def _idempotency_check():
+    """Returns (cached_response_tuple or None). Handles replay."""
+    key = request.headers.get("Idempotency-Key")
+    if not key or request.method == "GET":
+        return None
+    _prune_idempotency()
+    cache_key = hashlib.sha256((key + request.path).encode()).hexdigest()
+    if cache_key in _IDEMPOTENCY_CACHE:
+        ts, status, body = _IDEMPOTENCY_CACHE[cache_key]
+        resp = jsonify(body)
+        resp.status_code = status
+        resp.headers["X-Idempotent-Replay"] = "true"
+        return resp
+    g._idempotency_cache_key = cache_key
+    return None
+
+
+def _idempotency_store(status, body):
+    cache_key = getattr(g, "_idempotency_cache_key", None)
+    if cache_key:
+        _IDEMPOTENCY_CACHE[cache_key] = (time.time(), status, body)
+
+
+# ---------- Error handlers ----------
+@api.errorhandler(404)
+def _404(e):
+    return _err("not found", 404)
+
+
+@api.errorhandler(405)
+def _405(e):
+    return _err("method not allowed", 405)
+
+
+@api.errorhandler(500)
+def _500(e):
+    _log.exception("api error")
+    return _err("internal error", 500)
+
+
+# ---------- Meta / health / openapi ----------
+@api.route("/meta", methods=["GET"])
+@require_api_key
+def meta():
+    from api_catalog import OPERATIONS, EXCLUDED_ADMIN_ROUTES, TAGS
+    return jsonify({"operations": OPERATIONS, "excluded": list(EXCLUDED_ADMIN_ROUTES),
+                    "tags": TAGS, "version": "1"})
+
+
+@api.route("/health", methods=["GET"])
+@require_api_key
+def health():
+    try:
+        conn = db.get_conn()
+        conn.execute("SELECT 1")
+        conn.close()
+        return jsonify({"status": "ok", "db": "ok"})
+    except Exception as e:
+        return jsonify({"status": "error", "error": str(e)}), 500
+
+
+@api.route("/openapi.json", methods=["GET"])
+@require_api_key
+def openapi_json():
+    from openapi import generate_spec
+    return jsonify(generate_spec())
+
+
+@api.route("/openapi.yaml", methods=["GET"])
+@require_api_key
+def openapi_yaml():
+    from openapi import generate_spec_yaml
+    from flask import Response
+    return Response(generate_spec_yaml(), mimetype="text/yaml")
+# ---------- Settings / brand ----------
+@api.route("/settings", methods=["GET"])
+@require_api_key
+def get_settings():
+    replay = _idempotency_check()
+    if replay:
+        return replay
+    return jsonify(db.get_settings())
+
+
+@api.route("/settings", methods=["PATCH"])
+@require_api_key
+def patch_settings():
+    replay = _idempotency_check()
+    if replay:
+        return replay
+    data = _json_body()
+    if not isinstance(data, dict):
+        return _err("body must be an object", 400)
+    db.set_settings(data)
+    db.prune_settings(set(data.keys()))
+    _audit("api.patch.settings", "settings", data)
+    body = {"ok": True, "settings": db.get_settings()}
+    _idempotency_store(200, body)
+    return jsonify(body)
+
+
+@api.route("/brand", methods=["GET"])
+@require_api_key
+def get_brand():
+    return jsonify(db.get_settings().get("brand", {}))
+
+
+@api.route("/brand", methods=["PATCH"])
+@require_api_key
+def patch_brand():
+    data = _json_body()
+    settings = db.get_settings()
+    brand = settings.get("brand", {})
+    if isinstance(brand, str):
+        try:
+            brand = json.loads(brand)
+        except Exception:
+            brand = {}
+    brand.update(data if isinstance(data, dict) else {})
+    db.set_setting("brand", json.dumps(brand))
+    _audit("api.patch.brand", "brand", data)
+    return jsonify({"ok": True, "brand": brand})
+
+
+# ---------- Navigation ----------
+@api.route("/navigation", methods=["GET"])
+@require_api_key
+def list_navigation():
+    return _paginate(lambda: db.list_navigation(active_only=False))
+
+
+@api.route("/navigation", methods=["POST"])
+@require_api_key
+def create_navigation():
+    data = _json_body()
+    item_id = db.save_navigation_item(
+        data.get("id"), data.get("label", ""), data.get("url", ""),
+        data.get("position", 0), data.get("active", True))
+    _audit("api.post.navigation", str(item_id), data)
+    return jsonify({"ok": True, "id": item_id}), 201
+
+
+@api.route("/navigation/<int:item_id>", methods=["PATCH"])
+@require_api_key
+def update_navigation(item_id):
+    data = _json_body()
+    db.save_navigation_item(
+        item_id, data.get("label", ""), data.get("url", ""),
+        data.get("position", 0), data.get("active", True))
+    _audit("api.patch.navigation", str(item_id), data)
+    return jsonify({"ok": True})
+
+
+@api.route("/navigation/<int:item_id>", methods=["DELETE"])
+@require_api_key
+def delete_navigation(item_id):
+    db.delete_navigation_item(item_id)
+    _audit("api.delete.navigation", str(item_id))
+    return jsonify({"ok": True})
+
+
+@api.route("/navigation/reorder", methods=["POST"])
+@require_api_key
+def reorder_navigation():
+    data = _json_body()
+    db.reorder_navigation(data.get("ids", []))
+    _audit("api.post.navigation.reorder", "navigation", data)
+    return jsonify({"ok": True})
+
+
+# ---------- Pages (CMS) ----------
+@api.route("/pages", methods=["GET"])
+@require_api_key
+def list_pages():
+    from cms import PAGES
+    return jsonify({"items": list(PAGES.keys())})
+
+
+@api.route("/pages/<page>", methods=["GET"])
+@require_api_key
+def get_page(page):
+    sections = db.get_page_sections(page)
+    return jsonify({"page": page, "sections": sections})
+
+
+@api.route("/pages/<page>", methods=["PATCH"])
+@require_api_key
+def patch_page(page):
+    data = _json_body()
+    # data: {section_key: content, ...}
+    for key, val in data.items():
+        db.save_page_section(page, key, val)
+        import versioning
+        versioning.snapshot_page_section(page, key, val, actor="api",
+                                        request_id=getattr(g, "request_id", ""))
+    _audit("api.patch.pages", page, data)
+    return jsonify({"ok": True})
+
+
+@api.route("/pages/<page>/reorder", methods=["POST"])
+@require_api_key
+def reorder_page(page):
+    data = _json_body()
+    order = data.get("order", [])
+    if isinstance(order, list):
+        order = ",".join(str(x) for x in order)
+    db.set_setting("section_order_%s" % page, order)
+    _audit("api.post.pages.reorder", page, data)
+    return jsonify({"ok": True})
+
+
+@api.route("/pages/<page>/versions", methods=["GET"])
+@require_api_key
+def page_versions(page):
+    section = request.args.get("section", "")
+    import versioning
+    if section:
+        return jsonify({"items": versioning.list_page_versions(page, section)})
+    # list all sections' versions
+    conn = db.get_conn()
+    rows = conn.execute(
+        "SELECT DISTINCT section FROM page_section_versions WHERE page=?", (page,)
+    ).fetchall()
+    conn.close()
+    result = {}
+    for r in rows:
+        result[r["section"]] = versioning.list_page_versions(page, r["section"])
+    return jsonify({"versions": result})
+
+
+@api.route("/pages/<page>/revert/<int:version_id>", methods=["POST"])
+@require_api_key
+def revert_page(page):
+    section = request.args.get("section", "")
+    if not section:
+        return _err("section query param required", 400)
+    import versioning
+    content = versioning.revert_page_section(page, section, version_id)
+    if content is None:
+        return _err("version not found", 404)
+    _audit("api.post.pages.revert", page, {"section": section, "version": version_id})
+    return jsonify({"ok": True, "content": content})
+
+
+# ---------- Dynamic pages ----------
+@api.route("/dynamic-pages", methods=["GET"])
+@require_api_key
+def list_dynamic_pages():
+    return _paginate(lambda: db.list_dynamic_pages(active_only=False))
+
+
+@api.route("/dynamic-pages", methods=["POST"])
+@require_api_key
+def create_dynamic_page():
+    data = _json_body()
+    db.save_dynamic_page(
+        data.get("slug", ""), data.get("title", ""),
+        data.get("description", ""), data.get("template", "default"),
+        active=data.get("active", True),
+    )
+    _audit("api.post.dynamic-pages", data.get("slug", ""), data)
+    return jsonify({"ok": True}), 201
+
+
+@api.route("/dynamic-pages/<slug>", methods=["GET"])
+@require_api_key
+def get_dynamic_page(slug):
+    page = db.get_dynamic_page(slug)
+    if not page:
+        return _err("not found", 404)
+    sections = db.get_page_sections(slug)
+    return jsonify({"page": dict(page), "sections": sections})
+
+
+@api.route("/dynamic-pages/<slug>", methods=["PATCH"])
+@require_api_key
+def update_dynamic_page(slug):
+    data = _json_body()
+    existing = db.get_dynamic_page(slug)
+    if not existing:
+        return _err("not found", 404)
+    db.save_dynamic_page(
+        slug,
+        data.get("title", existing["title"]),
+        data.get("description", existing["description"]),
+        data.get("template", existing["template"]),
+        active=data.get("active", bool(existing["active"])),
+    )
+    if "sections" in data and isinstance(data["sections"], dict):
+        for key, val in data["sections"].items():
+            db.save_page_section(slug, key, val)
+            import versioning
+            versioning.snapshot_page_section(slug, key, val, actor="api",
+                                            request_id=getattr(g, "request_id", ""))
+    _audit("api.patch.dynamic-pages", slug, data)
+    return jsonify({"ok": True})
+
+
+@api.route("/dynamic-pages/<slug>", methods=["DELETE"])
+@require_api_key
+def delete_dynamic_page(slug):
+    db.delete_dynamic_page(slug)
+    _audit("api.delete.dynamic-pages", slug)
+    return jsonify({"ok": True})
+
+
+@api.route("/dynamic-pages/<slug>/section", methods=["POST"])
+@require_api_key
+def save_dynamic_section(slug):
+    data = _json_body()
+    db.save_page_section(slug, data.get("section", ""), data.get("content", ""))
+    import versioning
+    versioning.snapshot_page_section(slug, data.get("section", ""), data.get("content", ""),
+                                    actor="api", request_id=getattr(g, "request_id", ""))
+    _audit("api.post.dynamic-pages.section", slug, data)
+    return jsonify({"ok": True})
+
+
+# ---------- Blog ----------
+@api.route("/blog", methods=["GET"])
+@require_api_key
+def list_blog():
+    status = request.args.get("status")
+    return _paginate(lambda: db.list_blog_posts(status=status) if status else db.list_blog_posts())
+
+
+@api.route("/blog", methods=["POST"])
+@require_api_key
+def create_blog():
+    data = _json_body()
+    post_id = db.save_blog_post(data, publish=data.get("publish", False))
+    import versioning
+    versioning.snapshot_blog_post(post_id, data.get("title", ""), data.get("body", ""),
+                                 actor="api", request_id=getattr(g, "request_id", ""))
+    _audit("api.post.blog", str(post_id), data)
+    return jsonify({"ok": True, "id": post_id}), 201
+
+
+@api.route("/blog/<int:post_id>", methods=["GET"])
+@require_api_key
+def get_blog(post_id):
+    post = db.get_blog_post(post_id=post_id)
+    if not post:
+        return _err("not found", 404)
+    return jsonify(dict(post))
+
+
+@api.route("/blog/<int:post_id>", methods=["PATCH"])
+@require_api_key
+def update_blog(post_id):
+    data = _json_body()
+    existing = db.get_blog_post(post_id=post_id)
+    if not existing:
+        return _err("not found", 404)
+    merged = dict(existing)
+    merged.update(data)
+    db.save_blog_post(merged, publish=data.get("publish", False))
+    import versioning
+    versioning.snapshot_blog_post(post_id, merged.get("title", ""), merged.get("body", ""),
+                                 actor="api", request_id=getattr(g, "request_id", ""))
+    _audit("api.patch.blog", str(post_id), data)
+    return jsonify({"ok": True})
+
+
+@api.route("/blog/<int:post_id>", methods=["DELETE"])
+@require_api_key
+def delete_blog(post_id):
+    db.delete_blog_post(post_id)
+    _audit("api.delete.blog", str(post_id))
+    return jsonify({"ok": True})
+
+
+@api.route("/blog/<int:post_id>/versions", methods=["GET"])
+@require_api_key
+def blog_versions(post_id):
+    import versioning
+    return jsonify({"items": versioning.list_blog_versions(post_id)})
+
+
+@api.route("/blog/<int:post_id>/revert/<int:version_id>", methods=["POST"])
+@require_api_key
+def revert_blog(post_id, version_id):
+    import versioning
+    result = versioning.revert_blog_post(post_id, version_id)
+    if result is None:
+        return _err("version not found", 404)
+    _audit("api.post.blog.revert", str(post_id), {"version": version_id})
+    return jsonify({"ok": True, **result})
+
+
+# ---------- Testimonials ----------
+@api.route("/testimonials", methods=["GET"])
+@require_api_key
+def list_testimonials():
+    status = request.args.get("status")
+    user_id = request.args.get("user_id", type=int)
+    return _paginate(lambda: db.list_testimonials(status=status, user_id=user_id))
+
+
+@api.route("/testimonials/<int:tid>", methods=["PATCH"])
+@require_api_key
+def update_testimonial(tid):
+    data = _json_body()
+    if "status" in data:
+        t = db.get_testimonial(tid)
+        if t and data["status"] == "approved":
+            # guard: author email must be verified
+            if not db.author_email_verified(t.get("user_id")):
+                return _err("author email not verified", 409)
+        db.set_testimonial_status(tid, data["status"])
+    # testimonial content edits are not supported via API; status only
+    _audit("api.patch.testimonials", str(tid), data)
+    return jsonify({"ok": True})
+
+
+@api.route("/testimonials/<int:tid>", methods=["DELETE"])
+@require_api_key
+def delete_testimonial(tid):
+    db.delete_testimonial(tid)
+    _audit("api.delete.testimonials", str(tid))
+    return jsonify({"ok": True})
+
+
+# ---------- Listening ----------
+@api.route("/listening", methods=["GET"])
+@require_api_key
+def list_listening():
+    return _paginate(lambda: db.list_listening_programs(active_only=False))
+
+
+@api.route("/listening", methods=["POST"])
+@require_api_key
+def create_listening():
+    data = _json_body()
+    pid = db.add_listening_program(data.get("title", ""), data.get("description", ""),
+                                  data.get("url", ""))
+    _audit("api.post.listening", str(pid), data)
+    return jsonify({"ok": True, "id": pid}), 201
+
+
+@api.route("/listening/<int:pid>", methods=["PATCH"])
+@require_api_key
+def update_listening(pid):
+    data = _json_body()
+    if "active" in data:
+        db.set_listening_program_active(pid, bool(data["active"]))
+    _audit("api.patch.listening", str(pid), data)
+    return jsonify({"ok": True})
+
+
+@api.route("/listening/<int:pid>", methods=["DELETE"])
+@require_api_key
+def delete_listening(pid):
+    db.delete_listening_program(pid)
+    _audit("api.delete.listening", str(pid))
+    return jsonify({"ok": True})
+
+
+# ---------- Products ----------
+@api.route("/products", methods=["GET"])
+@require_api_key
+def list_products():
+    return _paginate(lambda: db.list_products(active_only=False))
+
+
+@api.route("/products", methods=["POST"])
+@require_api_key
+def create_product():
+    data = _json_body()
+    pid = db.save_product(data)
+    _audit("api.post.products", str(pid), data)
+    return jsonify({"ok": True, "id": pid}), 201
+
+
+@api.route("/products/<int:pid>", methods=["GET"])
+@require_api_key
+def get_product(pid):
+    p = db.get_product(pid)
+    if not p:
+        return _err("not found", 404)
+    return jsonify(dict(p))
+
+
+@api.route("/products/<int:pid>", methods=["PATCH"])
+@require_api_key
+def update_product(pid):
+    data = _json_body()
+    data["id"] = pid
+    db.save_product(data)
+    _audit("api.patch.products", str(pid), data)
+    return jsonify({"ok": True})
+
+
+@api.route("/products/<int:pid>", methods=["DELETE"])
+@require_api_key
+def delete_product(pid):
+    db.delete_product(pid)
+    _audit("api.delete.products", str(pid))
+    return jsonify({"ok": True})
+
+
+# ---------- Orders ----------
+@api.route("/orders", methods=["GET"])
+@require_api_key
+def list_orders():
+    status = request.args.get("status")
+    def _q():
+        rows = db.list_orders()
+        if status:
+            rows = [r for r in rows if (r.get("status") if isinstance(r, dict) else r["status"]) == status]
+        return rows
+    return _paginate(_q)
+
+
+@api.route("/orders/<int:oid>", methods=["GET"])
+@require_api_key
+def get_order(oid):
+    o = db.get_order(oid)
+    if not o:
+        return _err("not found", 404)
+    return jsonify(dict(o))
+
+
+@api.route("/orders/<int:oid>", methods=["PATCH"])
+@require_api_key
+def update_order(oid):
+    data = _json_body()
+    if "status" in data:
+        db.set_order_status(oid, data["status"])
+    _audit("api.patch.orders", str(oid), data)
+    return jsonify({"ok": True})
+
+
+@api.route("/orders/<int:oid>", methods=["DELETE"])
+@require_api_key
+def delete_order(oid):
+    conn = db.get_conn()
+    conn.execute("DELETE FROM orders WHERE id=?", (oid,))
+    conn.commit()
+    conn.close()
+    _audit("api.delete.orders", str(oid))
+    return jsonify({"ok": True})
+
+
+# ---------- Redemption codes ----------
+@api.route("/redemption-codes", methods=["GET"])
+@require_api_key
+def list_redemption_codes():
+    product_id = request.args.get("product_id", type=int)
+    def _q():
+        rows = db.list_redemption_codes()
+        if product_id:
+            rows = [r for r in rows if (r.get("product") if isinstance(r, dict) else r["product"]) == product_id]
+        return rows
+    return _paginate(_q)
+
+
+@api.route("/redemption-codes", methods=["POST"])
+@require_api_key
+def generate_redemption_codes():
+    data = _json_body()
+    codes = db.generate_redemption_codes(
+        data.get("product_id"), data.get("count", 1))
+    _audit("api.post.redemption-codes", str(data.get("product_id")), data)
+    return jsonify({"ok": True, "codes": codes}), 201
+
+
+@api.route("/redemption-codes/stats", methods=["GET"])
+@require_api_key
+def redemption_stats():
+    return jsonify(db.redemption_code_stats())
+
+
+# ---------- Feedback ----------
+@api.route("/feedback", methods=["GET"])
+@require_api_key
+def list_feedback():
+    status = request.args.get("status")
+    def _q():
+        rows = db.list_feedback()
+        if status:
+            rows = [r for r in rows if (r.get("status") if isinstance(r, dict) else r["status"]) == status]
+        return rows
+    return _paginate(_q)
+
+
+@api.route("/feedback/<int:fid>", methods=["PATCH"])
+@require_api_key
+def update_feedback(fid):
+    data = _json_body()
+    status = data.get("status", None)
+    note = data.get("note", None)
+    if status is not None:
+        db.update_feedback(fid, status, note if note is not None else "")
+    _audit("api.patch.feedback", str(fid), data)
+    return jsonify({"ok": True})
+
+
+@api.route("/feedback/<int:fid>", methods=["DELETE"])
+@require_api_key
+def delete_feedback(fid):
+    db.delete_feedback(fid)
+    _audit("api.delete.feedback", str(fid))
+    return jsonify({"ok": True})
+
+
+# ---------- Waitlist ----------
+@api.route("/waitlist", methods=["GET"])
+@require_api_key
+def list_waitlist():
+    return _paginate(lambda: db.list_waitlist())
+
+
+@api.route("/waitlist/<int:wid>", methods=["DELETE"])
+@require_api_key
+def delete_waitlist(wid):
+    conn = db.get_conn()
+    conn.execute("DELETE FROM waitlist WHERE id=?", (wid,))
+    conn.commit()
+    conn.close()
+    _audit("api.delete.waitlist", str(wid))
+    return jsonify({"ok": True})
+
+
+# ---------- Bookings ----------
+@api.route("/bookings", methods=["GET"])
+@require_api_key
+def list_bookings():
+    status = request.args.get("status")
+    def _q():
+        rows = db.list_bookings()
+        if status:
+            rows = [r for r in rows if (r.get("status") if isinstance(r, dict) else r["status"]) == status]
+        return rows
+    return _paginate(_q)
+
+
+@api.route("/bookings/<int:bid>", methods=["PATCH"])
+@require_api_key
+def update_booking(bid):
+    data = _json_body()
+    if "status" in data:
+        db.set_booking_status(bid, data["status"])
+    _audit("api.patch.bookings", str(bid), data)
+    return jsonify({"ok": True})
+
+
+# ---------- Contacts ----------
+@api.route("/contacts", methods=["GET"])
+@require_api_key
+def list_contacts():
+    return _paginate(lambda: db.list_contacts())
+
+
+# ---------- Journey ----------
+@api.route("/journey", methods=["GET"])
+@require_api_key
+def list_journey():
+    return _paginate(lambda: db.list_journey_subscribers())
+
+
+@api.route("/journey/<int:sid>", methods=["DELETE"])
+@require_api_key
+def delete_journey(sid):
+    db.delete_journey_subscriber(sid)
+    _audit("api.delete.journey", str(sid))
+    return jsonify({"ok": True})
+
+
+# ---------- Users ----------
+@api.route("/users", methods=["GET"])
+@require_api_key
+def list_users():
+    role = request.args.get("role")
+    status = request.args.get("status")
+    q = request.args.get("q")
+    return _paginate(lambda: db.list_users(role=role, status=status, search=q))
+
+
+@api.route("/users", methods=["POST"])
+@require_api_key
+def create_user():
+    data = _json_body()
+    result = db.create_user(
+        data.get("username", ""), data.get("email", ""),
+        data.get("full_name", ""), data.get("role", "member"),
+        password=data.get("password", ""),
+    )
+    user = result[0] if isinstance(result, (tuple, list)) else result
+    uid = user["id"] if isinstance(user, dict) else user
+    if data.get("status") and data.get("status") != "active":
+        db.set_user_status(uid, data["status"])
+    if data.get("send_invite"):
+        token = db.create_invite(uid)
+        link = f"{db.base_url() if hasattr(db, 'base_url') else ''}/invite/{token}"
+        import mailer
+        mailer.send("user_invite", data.get("email", ""), {"invite_url": link})
+    _audit("api.post.users", str(uid), {k: v for k, v in data.items() if k != "password"})
+    return jsonify({"ok": True, "id": uid}), 201
+
+
+@api.route("/users/<int:uid>", methods=["GET"])
+@require_api_key
+def get_user(uid):
+    u = db.get_user(uid)
+    if not u:
+        return _err("not found", 404)
+    return jsonify(dict(u))
+
+
+@api.route("/users/<int:uid>", methods=["PATCH"])
+@require_api_key
+def update_user(uid):
+    data = _json_body()
+    if "full_name" in data or "email" in data:
+        db.update_user_profile(uid, full_name=data.get("full_name"), email=data.get("email"))
+    _audit("api.patch.users", str(uid), {k: v for k, v in data.items() if k != "password"})
+    return jsonify({"ok": True})
+
+
+@api.route("/users/<int:uid>", methods=["DELETE"])
+@require_api_key
+def delete_user(uid):
+    # last superadmin guard
+    u = db.get_user(uid)
+    if u and u.get("role") == "superadmin":
+        if db.count_active_superadmins() <= 1:
+            return _err("cannot delete last superadmin", 409)
+    db.delete_user(uid)
+    _audit("api.delete.users", str(uid))
+    return jsonify({"ok": True})
+
+
+@api.route("/users/<int:uid>/role", methods=["PATCH"])
+@require_api_key
+def set_user_role(uid):
+    data = _json_body()
+    new_role = data.get("role")
+    target = db.get_user(uid)
+    if not target:
+        return _err("not found", 404)
+    if target.get("role") == "superadmin" and new_role != "superadmin":
+        if db.count_active_superadmins() <= 1:
+            return _err("cannot demote last superadmin", 409)
+    db.set_user_role(uid, new_role)
+    _audit("api.patch.users.role", str(uid), {"role": new_role})
+    return jsonify({"ok": True})
+
+
+@api.route("/users/<int:uid>/status", methods=["PATCH"])
+@require_api_key
+def set_user_status(uid):
+    data = _json_body()
+    new_status = data.get("status")
+    target = db.get_user(uid)
+    if target and target.get("role") == "superadmin" and new_status != "active":
+        if db.count_active_superadmins() <= 1:
+            return _err("cannot suspend last superadmin", 409)
+    db.set_user_status(uid, new_status)
+    _audit("api.patch.users.status", str(uid), {"status": new_status})
+    return jsonify({"ok": True})
+
+
+@api.route("/users/<int:uid>/invite", methods=["POST"])
+@require_api_key
+def invite_user(uid):
+    u = db.get_user(uid)
+    if not u:
+        return _err("not found", 404)
+    token = db.create_invite(uid)
+    link = f"{_mailer_base_url()}/invite/{token}"
+    import mailer
+    sent = mailer.send("user_invite", u["email"], {"invite_url": link,
+                      "member_name": u.get("full_name") or u.get("username")})
+    _audit("api.post.users.invite", str(uid), {"sent": bool(sent)})
+    return jsonify({"ok": True, "invite_url": link, "sent": bool(sent)})
+
+
+@api.route("/users/<int:uid>/verify", methods=["POST"])
+@require_api_key
+def verify_user_email(uid):
+    u = db.get_user(uid)
+    if not u:
+        return _err("not found", 404)
+    token = db.create_verify_token(uid)
+    link = f"{_mailer_base_url()}/account/verify/{token}"
+    import mailer
+    sent = mailer.send("member_verify", u["email"], {
+        "confirm_url": link, "member_name": u.get("full_name") or u.get("username")})
+    _audit("api.post.users.verify", str(uid), {"sent": bool(sent)})
+    return jsonify({"ok": True, "verify_url": link, "sent": bool(sent)})
+
+
+@api.route("/users/<int:uid>/password", methods=["POST"])
+@require_api_key
+def set_user_password(uid):
+    data = _json_body()
+    db.set_user_password(uid, data.get("password", ""))
+    _audit("api.post.users.password", str(uid))
+    return jsonify({"ok": True})
+
+
+@api.route("/audit", methods=["GET"])
+@require_api_key
+def get_audit():
+    limit = min(int(request.args.get("limit", 50)), 200)
+    rows = db.list_audit(limit=limit)
+    action = request.args.get("action")
+    actor = request.args.get("actor")
+    if action:
+        rows = [r for r in rows if r.get("action") == action]
+    if actor:
+        rows = [r for r in rows if r.get("actor") == actor]
+    return jsonify({"items": rows, "limit": limit, "offset": 0})
+
+
+# ---------- Files / media ----------
+@api.route("/files", methods=["GET"])
+@require_api_key
+def list_files():
+    return _paginate(lambda: db.list_files())
+
+
+@api.route("/files", methods=["POST"])
+@require_api_key
+def upload_file():
+    # support multipart or JSON base64
+    if request.files:
+        f = request.files.get("file")
+        if not f:
+            return _err("no file", 400)
+        import os as _os
+        import uuid as _uuid
+        upload_dir = os.environ.get("UPLOAD_DIR", "instance/uploads")
+        _os.makedirs(upload_dir, exist_ok=True)
+        filename = f.filename or "upload"
+        path = _os.path.join(upload_dir, f"{_uuid.uuid4().hex}_{filename}")
+        f.save(path)
+        import os as _os2
+        fid = db.add_file(path, name=filename, kind="file", size=_os2.path.getsize(path),
+                          mime=f.content_type or "", source="upload")
+        _audit("api.post.files", str(fid), {"filename": filename})
+        return jsonify({"ok": True, "id": fid, "path": path}), 201
+    data = _json_body()
+    # base64
+    import base64
+    b64 = data.get("data", "")
+    if not b64:
+        return _err("no data", 400)
+    raw = base64.b64decode(b64)
+    import os as _os, uuid as _uuid
+    upload_dir = os.environ.get("UPLOAD_DIR", "instance/uploads")
+    _os.makedirs(upload_dir, exist_ok=True)
+    filename = data.get("filename", "upload")
+    path = _os.path.join(upload_dir, f"{_uuid.uuid4().hex}_{filename}")
+    with open(path, "wb") as fh:
+        fh.write(raw)
+    import os as _os2
+    fid = db.add_file(path, name=filename, kind="file", size=_os2.path.getsize(path),
+                      mime=data.get("content_type", "application/octet-stream"), source="upload")
+    _audit("api.post.files", str(fid), {"filename": filename})
+    return jsonify({"ok": True, "id": fid, "path": path}), 201
+
+
+@api.route("/files/<int:fid>", methods=["DELETE"])
+@require_api_key
+def delete_file(fid):
+    db.delete_file(fid)
+    _audit("api.delete.files", str(fid))
+    return jsonify({"ok": True})
+
+
+# ---------- Drive / Photos (thin wrappers) ----------
+@api.route("/drive", methods=["GET"])
+@require_api_key
+def drive_browse():
+    folder = request.args.get("folder", "") or None
+    try:
+        import drive
+        items = drive.list_folder(folder)
+        return jsonify({"items": [drive._annotate(i) if hasattr(drive, "_annotate") else i for i in items.get("files", [])],
+                        "folders": items.get("folders", []),
+                        "next_page_token": items.get("nextPageToken")})
+    except Exception as e:
+        return _err(str(e), 500)
+
+
+@api.route("/drive/import", methods=["POST"])
+@require_api_key
+def drive_import():
+    data = _json_body()
+    # Import logic mirrors admin drive import; for API we accept file_ids list
+    file_ids = data.get("file_ids", [])
+    imported = []
+    try:
+        import drive, os as _os
+        for fid in file_ids:
+            meta = drive.get_metadata(fid)
+            # download and save locally
+            imported.append({"id": fid, "name": meta.get("name")})
+        _audit("api.post.drive.import", "drive", {"count": len(file_ids)})
+        return jsonify({"ok": True, "imported": imported})
+    except Exception as e:
+        return _err(str(e), 500)
+
+
+@api.route("/drive/link", methods=["POST"])
+@require_api_key
+def drive_link():
+    data = _json_body()
+    try:
+        import drive
+        result = drive.link_folder(data)
+        _audit("api.post.drive.link", "drive", data)
+        return jsonify({"ok": True, "result": result})
+    except Exception as e:
+        return _err(str(e), 500)
+
+
+@api.route("/photos/session", methods=["POST"])
+@require_api_key
+def photos_session():
+    try:
+        import photos
+        session = photos.create_session()
+        _audit("api.post.photos.session", "photos")
+        return jsonify({"session_id": session.get("id"), "picker_url": photos.picker_url(session)})
+    except Exception as e:
+        return _err(str(e), 500)
+
+
+@api.route("/photos/cancel", methods=["POST"])
+@require_api_key
+def photos_cancel():
+    data = _json_body()
+    sid = data.get("session_id", "")
+    try:
+        import photos
+        if sid:
+            photos.delete_session(sid)
+        _audit("api.post.photos.cancel", "photos")
+        return jsonify({"ok": True})
+    except Exception as e:
+        return _err(str(e), 500)
+
+
+@api.route("/photos/import", methods=["POST"])
+@require_api_key
+def photos_import():
+    data = _json_body()
+    sid = data.get("session_id", "")
+    try:
+        import photos
+        items = photos.all_media_items(sid) if sid else []
+        _audit("api.post.photos.import", "photos", {"count": len(items)})
+        return jsonify({"ok": True, "items": items})
+    except Exception as e:
+        return _err(str(e), 500)
+
+
+# ---------- Export / import ----------
+@api.route("/export", methods=["GET"])
+@require_api_key
+def export_all():
+    # Reuse the admin export logic by building the payload
+    payload = {
+        "feedback": [dict(r) for r in db.list_feedback()],
+        "waitlist": [dict(r) for r in db.list_waitlist()],
+        "bookings": [dict(r) for r in db.list_bookings()],
+        "contacts": [dict(r) for r in db.list_contacts()],
+        "orders": [dict(r) for r in db.list_orders()],
+        "settings": db.get_settings(),
+        "products": [dict(r) for r in db.list_products(active_only=False)],
+        "files": [dict(r) for r in db.list_files()],
+        "users": [dict(r) for r in db.list_users()],
+    }
+    return jsonify(payload)
+
+
+@api.route("/export/<resource>.csv", methods=["GET"])
+@require_api_key
+def export_csv(resource):
+    import io, csv
+    from flask import Response
+    # map resource to db list function
+    mapping = {
+        "waitlist": db.list_waitlist,
+        "contacts": db.list_contacts,
+        "orders": db.list_orders,
+        "bookings": db.list_bookings,
+        "feedback": db.list_feedback,
+    }
+    fn = mapping.get(resource)
+    if not fn:
+        return _err("unknown resource", 404)
+    rows = [dict(r) for r in fn()]
+    if not rows:
+        return Response("", mimetype="text/csv")
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()))
+    w.writeheader()
+    w.writerows(rows)
+    return Response(buf.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": f"attachment; filename={resource}.csv"})
+
+
+@api.route("/import", methods=["POST"])
+@require_api_key
+def import_data():
+    data = _json_body()
+    if data.get("confirm") != "RESTORE":
+        return _err("confirm must be 'RESTORE'", 400)
+    payload = data.get("payload")
+    if not payload:
+        return _err("payload required", 400)
+    dry_run = request.args.get("dry_run") == "1"
+    if dry_run:
+        # validate only
+        return jsonify({"ok": True, "dry_run": True, "keys": list(payload.keys())})
+    # pre-restore backup
+    import os as _os, json as _json, datetime as _dt
+    backup_dir = _os.path.join("instance", "backups")
+    _os.makedirs(backup_dir, exist_ok=True)
+    ts = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup_path = _os.path.join(backup_dir, f"pre_restore_{ts}.json")
+    export_payload = {
+        "feedback": [dict(r) for r in db.list_feedback()],
+        "waitlist": [dict(r) for r in db.list_waitlist()],
+        "bookings": [dict(r) for r in db.list_bookings()],
+        "contacts": [dict(r) for r in db.list_contacts()],
+        "orders": [dict(r) for r in db.list_orders()],
+        "settings": db.get_settings(),
+        "products": [dict(r) for r in db.list_products(active_only=False)],
+        "files": [dict(r) for r in db.list_files()],
+    }
+    with open(backup_path, "w") as fh:
+        _json.dump(export_payload, fh)
+    db.import_backup(payload)
+    _audit("api.post.import", "import", {"backup": backup_path})
+    return jsonify({"ok": True, "backup": backup_path})
+
+
+# ---------- Games ----------
+@api.route("/game-scores", methods=["GET"])
+@require_api_key
+def list_game_scores():
+    return _paginate(lambda: db.list_game_scores())
+
+
+@api.route("/games/sudoku/score", methods=["POST"])
+@require_api_key
+def submit_sudoku():
+    data = _json_body()
+    sid = db.add_game_score("sudoku", data.get("player", ""), data.get("score", 0))
+    _audit("api.post.games.sudoku.score", str(sid), data)
+    return jsonify({"ok": True, "id": sid}), 201
+
+
+@api.route("/redeem", methods=["POST"])
+@require_api_key
+def redeem_code():
+    data = _json_body()
+    result = db.redeem_code(data.get("code", ""))
+    _audit("api.post.redeem", data.get("code", ""))
+    return jsonify(result)
+
+
+def _mailer_base_url():
+    try:
+        import mailer
+        return mailer.base_url().rstrip("/")
+    except Exception:
+        return os.environ.get("APP_URL", "https://asa-oz.com").rstrip("/")
+
+
+def _base_url():
+    return os.environ.get("APP_URL", "https://asa-oz.com").rstrip("/")

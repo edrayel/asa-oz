@@ -256,7 +256,15 @@ Sources (verified against these, not written from memory):
 | `PYTHON_VERSION` | `3.12` | Pins the interpreter; the image is already `python:3.12-slim`. |
 | `FLASK_ENV` | `production` | Set in the production `.env`. |
 
-### 2.4 Google AdSense (only after AdSense approval)
+### 2.4 Management API and MCP
+
+| Var | Purpose |
+|---|---|
+| `ASAOZ_API_KEY` | Bearer token for `/api/v1`. If unset, the API is disabled (503). Generate with `openssl rand -hex 32`. Store in `.env` (mode 600). |
+
+The MCP server (`asaoz_mcp/asaoz_mcp/server.py`) also needs `ASAOZ_BASE_URL` (default `https://asa-oz.com`) and `ASAOZ_API_KEY`. Configure it in `.mcp.json` (disabled by default). Secrets are referenced via the user-level Kilo config pointing at a `600`-mode key file; never commit the key.
+
+### 2.5 Google AdSense (only after AdSense approval)
 
 | Var | Purpose |
 |---|---|

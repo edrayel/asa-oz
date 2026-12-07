@@ -3,7 +3,9 @@
     "ssh-connect": {
       "type": "local",
       "timeout": 30000,
-      "command": ["<path-to-ssh-connect-binary>"],
+      "command": [
+        "<path-to-ssh-connect-binary>"
+      ],
       "environment": {
         "SSH_HOST": "<vps-host>",
         "SSH_USER": "<ssh-user>",
@@ -19,6 +21,20 @@
       "headers": {
         "Authorization": "Bearer <github-personal-access-token>"
       }
+    },
+    "asaoz": {
+      "type": "local",
+      "timeout": 30000,
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "asaoz_mcp.asaoz_mcp.server"
+      ],
+      "environment": {
+        "ASAOZ_BASE_URL": "https://asa-oz.com",
+        "ASAOZ_API_KEY": "<your-api-key>"
+      },
+      "enabled": false
     }
   }
 }
