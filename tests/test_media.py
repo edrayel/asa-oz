@@ -27,7 +27,7 @@ os.environ["APP_ENV"] = "test"
 # The suite must never send mail. These are read from the ambient shell
 # environment, and without this the "email configured" path is live.
 for _key in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "ADMIN_EMAIL", "FROM_EMAIL",
-             "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS", "STRIPE_SECRET_KEY"):
+             "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS"):
     os.environ.pop(_key, None)
 
 import app as application  # noqa: E402  (import must follow the env setup)

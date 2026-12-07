@@ -1,3 +1,4 @@
+{% if captcha_on() %}{{ captcha_script() }}{% endif %}
 <div class="booking-overlay" id="bookingOverlay" role="dialog" aria-modal="true" aria-label="Book a discovery call">
   <div class="booking-modal">
     <div class="booking-header">
@@ -41,6 +42,7 @@
           <button type="button" class="booking-btn booking-btn-secondary" id="bookingCancel">{{ cms_booking.cancel }}</button>
           <button type="submit" class="booking-btn booking-btn-primary">{{ cms_booking.submit }}</button>
         </div>
+        {{ captcha_field() }}
       </form>
     </div>
   </div>

@@ -35,7 +35,7 @@ gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 120 app:app
 | Deploy | VPS (`Dockerfile`, `docker-compose.yml`, Traefik) |
 | Mail | Zoho Mail over SMTP |
 | Media | Google Drive as the admin media library |
-| Payments | Stripe |
+| Payments | None — orders are recorded as enquiries |
 | Sanitising | nh3 |
 
 ## Architecture
@@ -89,9 +89,11 @@ gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 120 app:app
   exempt.
 - **Member accounts.** A `member` is a public-site account: sign in at
   `/account`, share a story, add a testimonial, leave feedback, and see their
-  own orders. Orders are matched by account id, and by email only once the
-  address is confirmed, so nobody can claim another person's order by signing
-  up with their address. The member area is in `templates/account/`, the
-  permission matrix in `roles.py`, and the data in `db.py`.
+  own orders. Signup creates the account in the `invited` state only; the
+  emailed confirmation link activates it (and signs the member in). Orders
+  are matched by account id, and by email only once the address is confirmed,
+  so nobody can claim another person's order by signing up with their address.
+  The member area is in `templates/account/`, the permission matrix in
+  `roles.py`, and the data in `db.py`.
 - **Kilo is the agent runtime here; OpenCode is retired.** Project config is `kilo.json` (repo root) and `.kilo/`; MCP servers live in the user-level `~/.config/kilo/kilo.jsonc`. Anything committed must carry placeholders only — real credentials stay in `~/.config/opencode/keys/` (mode `600`), referenced as `"{file:~/.config/opencode/keys/<name>"}`.
 - `app.py` is large — grep for the symbol rather than dumping it into context.

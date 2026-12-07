@@ -19,7 +19,7 @@ os.environ["APP_URL"] = "http://localhost:5000"
 os.environ["APP_ENV"] = "test"
 
 for _key in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "ADMIN_EMAIL", "FROM_EMAIL",
-             "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS", "STRIPE_SECRET_KEY"):
+             "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS"):
     os.environ.pop(_key, None)
 
 import app as application  # noqa: E402  (import must follow the env setup)

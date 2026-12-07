@@ -20,7 +20,7 @@ os.environ["APP_ENV"] = "test"
 os.environ["MAIL_SYNC"] = "1"
 
 for _key in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "ADMIN_EMAIL", "FROM_EMAIL",
-             "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS", "STRIPE_SECRET_KEY"):
+             "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS"):
     os.environ.pop(_key, None)
 
 import app as application  # noqa: E402  (import must follow the env setup)
@@ -105,7 +105,8 @@ class RoleMatrix(unittest.TestCase):
 
     def test_unknown_route_is_superadmin_only(self):
         self.assertEqual(roles.permission_for("admin_not_a_real_route"), roles.SUPERADMIN_ONLY)
-        self.assertEqual(roles.permission_for("admin_dashboard"), None)
+        # The dashboard has its own permission instead of "any signed-in user".
+        self.assertEqual(roles.permission_for("admin_dashboard"), "system.dashboard")
 
 
 class AdminAccess(unittest.TestCase):

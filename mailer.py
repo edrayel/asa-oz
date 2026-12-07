@@ -99,9 +99,9 @@ CANONICAL_URL = "https://asa-oz.com"
 def base_url():
     """Canonical public base URL, used for every absolute link the app emits.
 
-    That covers emailed confirm and unsubscribe links, the logo, Stripe return
-    URLs, OG tags and the sitemap. Override with APP_URL (a local run can point
-    it at http://localhost:5000).
+    That covers emailed confirm and unsubscribe links, the logo, OG tags and
+    the sitemap. Override with APP_URL (a local run can point it at
+    http://localhost:5000).
 
     The default is the live domain on purpose. Render's RENDER_EXTERNAL_URL
     resolves to the *.onrender.com host, and that must never end up in a mailed

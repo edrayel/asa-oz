@@ -20,7 +20,7 @@ os.environ["APP_ENV"] = "test"
 os.environ["MAIL_SYNC"] = "1"
 
 for _key in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "ADMIN_EMAIL", "FROM_EMAIL",
-             "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS", "STRIPE_SECRET_KEY"):
+             "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS"):
     os.environ.pop(_key, None)
 
 import app as application  # noqa: E402  (import must follow the env setup)
@@ -61,6 +61,14 @@ def signup(client, email="member@example.com", name="Mem Ber", password=PASSWORD
     })
 
 
+def signup_and_verify(client, **kwargs):
+    signup(client, **kwargs)
+    user = database.get_user_by_email("member@example.com")
+    token = database.create_verify_token(user["id"])
+    response = client.get("/account/verify/%s" % token)
+    assert response.status_code == 200
+
+
 def logout(client):
     token = csrf_token(client, "/account")
     return client.post("/account/logout", data={"_csrf": token})
@@ -79,21 +87,21 @@ class MemberSignup(unittest.TestCase):
         clean_members()
         self.client = flask_app.test_client()
 
-    def test_signup_creates_an_active_member(self):
+    def test_signup_creates_an_invited_member(self):
         response = signup(self.client)
         self.assertEqual(response.status_code, 302)
         user = database.get_user_by_email("member@example.com")
         self.assertIsNotNone(user)
         self.assertEqual(user["role"], roles.MEMBER)
-        self.assertEqual(user["status"], "active")
+        self.assertEqual(user["status"], "invited")
         self.assertTrue(user["password_hash"])
         self.assertFalse(user["email_verified_at"])
 
-    def test_signup_signs_the_member_in(self):
+    def test_signup_does_not_sign_the_member_in(self):
         signup(self.client)
         response = self.client.get("/account")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("Mem Ber", response.get_data(as_text=True))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/account/login", response.headers["Location"])
 
     def test_a_short_password_is_refused(self):
         response = signup(self.client, password="short")
@@ -125,7 +133,7 @@ class MemberSignIn(unittest.TestCase):
     def setUp(self):
         clean_members()
         self.client = flask_app.test_client()
-        signup(self.client)
+        signup_and_verify(self.client)
         logout(self.client)
 
     def test_sign_in_with_the_email(self):
@@ -155,7 +163,7 @@ class MemberOrders(unittest.TestCase):
     def setUp(self):
         clean_members()
         self.client = flask_app.test_client()
-        signup(self.client)
+        signup_and_verify(self.client)
 
     def test_an_order_placed_while_signed_in_is_theirs(self):
         user = database.get_user_by_email("member@example.com")
@@ -172,13 +180,10 @@ class MemberOrders(unittest.TestCase):
         self.assertNotIn("Somebody else's", html)
 
     def test_an_order_on_their_email_appears_once_the_address_is_confirmed(self):
+        # The setUp signs the member in only after the address was confirmed,
+        # so an order placed with the member's address is matched.
         database.add_order([{"id": "p", "name": "Earlier order", "price": 100, "qty": 1}],
                            100, customer_email="member@example.com")
-        html = self.client.get("/account/orders").get_data(as_text=True)
-        self.assertNotIn("Earlier order", html)
-
-        user = database.get_user_by_email("member@example.com")
-        database.set_user_email_verified(user["id"])
         html = self.client.get("/account/orders").get_data(as_text=True)
         self.assertIn("Earlier order", html)
 
@@ -187,7 +192,9 @@ class MemberOrders(unittest.TestCase):
         token = database.create_verify_token(user["id"])
         response = self.client.get("/account/verify/%s" % token)
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(database.get_user(user["id"])["email_verified_at"])
+        user = database.get_user(user["id"])
+        self.assertTrue(user["email_verified_at"])
+        self.assertEqual(user["status"], "active")
 
     def test_an_unknown_verification_token_is_refused(self):
         response = self.client.get("/account/verify/not-a-token")
@@ -198,7 +205,7 @@ class MemberContent(unittest.TestCase):
     def setUp(self):
         clean_members()
         self.client = flask_app.test_client()
-        signup(self.client)
+        signup_and_verify(self.client)
         self.user = database.get_user_by_email("member@example.com")
 
     def test_feedback_is_linked_to_the_account(self):

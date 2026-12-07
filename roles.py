@@ -48,7 +48,7 @@ MEDIA = {"media.files", "media.drive", "media.photos"}
 SHOP = {"shop.products", "shop.orders"}
 AUDIENCE = {"audience.feedback", "audience.waitlist", "audience.journey", "audience.bookings", "audience.contacts",
            "audience.testimonials"}
-SYSTEM = {"system.emails", "system.settings", "system.restore", "system.export", "system.users"}
+SYSTEM = {"system.emails", "system.settings", "system.restore", "system.export", "system.users", "system.dashboard"}
 
 ALL_PERMISSIONS = CONTENT | MEDIA | SHOP | AUDIENCE | SYSTEM | {SUPERADMIN_ONLY}
 
@@ -64,7 +64,6 @@ ROLE_PERMISSIONS = {
 ALWAYS_ALLOWED = {
     "admin_login",
     "admin_logout",
-    "admin_dashboard",
     "admin_password",
 }
 
@@ -102,6 +101,7 @@ ROUTE_PERMISSIONS = {
     "admin_journey_delete": "audience.journey",
     "admin_orders": "shop.orders",
     "admin_order_status": "shop.orders",
+    "admin_dashboard": "system.dashboard",
     "admin_pages": "content.pages",
     "admin_page": "content.pages",
     "admin_page_reorder": "content.pages",
@@ -155,7 +155,7 @@ def permissions_for(role):
 
 def has_permission(role, permission):
     if not permission:
-        return True
+        return False
     return permission in permissions_for(role)
 
 
@@ -178,14 +178,15 @@ def may_assign(actor_role, target_role):
     return rank(target_role) <= rank(actor_role)
 
 
-def may_manage(actor_role, target_role, target_id=None, actor_id=None):
+def may_manage(actor_role, target_role):
     """May a user with ``actor_role`` edit the account that has ``target_role``?
 
-    You may always edit yourself (but never your own role), and you may
-    edit anybody strictly below your own rank.
+    An account may only be edited when its role is strictly below the
+    actor's own rank. Editing your own account is not allowed; the callers
+    that operate on a specific target already block self-edits.
     """
-    if target_id is not None and actor_id is not None and target_id == actor_id:
-        return True
+    if not is_role(target_role):
+        return False
     return rank(target_role) < rank(actor_role)
 
 

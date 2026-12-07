@@ -977,7 +977,7 @@ PAGES = {
                     _lt("err_date", "Date error message", default="Please choose a date."),
                     _lt("err_time", "Time error message", default="Please choose a time."),
                     _lt("confirm_title", "Confirmation title", default="You’re in"),
-                    _ta("confirm_body", "Confirmation body (use {email} for the contact address)", default='We’ll be in touch within 24 hours to confirm your discovery call. If you need to reach us sooner, please email <a href="mailto:{email}" style="color:var(--sage-deep);text-decoration:underline;text-underline-offset:2px;">{email}</a>.'),
+                    _ta("confirm_body", "Confirmation body (use {email} for the contact address)", default="We’ll be in touch within 24 hours to confirm your discovery call. If you need to reach us sooner, please email {email}."),
                     _lt("confirm_close", "Confirmation close button", default="Close"),
                 ],
             },

@@ -34,7 +34,7 @@ def main() -> int:
     os.environ["UPLOAD_DIR"] = str(pathlib.Path(args.uploads).resolve())
     os.environ["APP_URL"] = "http://127.0.0.1:5055"
     for key in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "ADMIN_EMAIL", "FROM_EMAIL",
-                "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS", "STRIPE_SECRET_KEY"):
+                "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS"):
         os.environ.pop(key, None)
 
     import db

@@ -186,6 +186,12 @@
         form.querySelectorAll('.booking-field').forEach(function (f) { validateField(f); });
       });
       form.addEventListener('submit', function (e) {
+        // If a captcha is attached, let the captcha driver solve it first
+        // (same pattern as wireAjaxForm) and only submit on the real attempt.
+        var widget = form.querySelector('altcha-widget');
+        if (widget && form.dataset.captchaVerified !== '1') {
+          return;
+        }
         e.preventDefault();
         var fields = form.querySelectorAll('.booking-field');
         var valid = true;

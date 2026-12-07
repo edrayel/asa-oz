@@ -52,14 +52,7 @@ operation; see § 11.4.
 All other vars are optional. If a var is missing, the corresponding
 feature degrades gracefully (no email sent, no payment, no Drive, no ads).
 
-### 2.1 Payments (Stripe)
-
-| Var | Purpose |
-|---|---|
-| `STRIPE_SECRET_KEY` | Stripe API secret. If unset, checkout records orders as `enquiry` instead of opening a Stripe Checkout session. |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret. Reserved for future server-side fulfilment. |
-
-### 2.2 Email (Zoho Mail)
+### 2.1 Email (Zoho Mail)
 
 If any of these are unset, every notification (booking / contact / feedback
 / waitlist / order) is silently skipped — the form still saves to the DB.
@@ -138,15 +131,10 @@ on that first confirmation, and carries `List-Unsubscribe` plus
 
 Two things to know:
 
-- With a Stripe key configured, a paid order is deliberately **not** confirmed
-  by email at checkout, because payment is not complete at that point. A
-  receipt belongs on a payment webhook, which is still to be built. Orders
-  recorded as enquiries (the default when Stripe is unset) are confirmed
-  immediately.
 - `MAIL_SYNC=1` makes sends synchronous. It exists for tests; leave it unset
   in production or every form POST waits on SMTP.
 
-### 2.3 Google Drive and Google Photos (admin media library)
+### 2.2 Google Drive and Google Photos (admin media library)
 
 Both integrations act as the Google account that granted consent, each from a
 refresh token. Drive can browse, import and link; Photos can only import.
@@ -257,18 +245,18 @@ Sources (verified against these, not written from memory):
 - [Google Photos APIs: authorization scopes](https://developers.google.com/photos/overview/authorization)
 - [Using OAuth 2.0 to Access Google APIs](https://developers.google.com/identity/protocols/oauth2)
 
-### 2.4 App
+### 2.3 App
 
 | Var | Default | Purpose |
 |---|---|---|
-| `APP_URL` | `https://asa-oz.com` | Canonical public site URL. Drives emailed confirm and unsubscribe links, the email logo, Stripe return URLs, OG tags and the sitemap. Set it in the production `.env`. A local run can set `APP_URL=http://localhost:5000` to get clickable local links. |
+| `APP_URL` | `https://asa-oz.com` | Canonical public site URL. Drives emailed confirm and unsubscribe links, the email logo, OG tags and the sitemap. Set it in the production `.env`. A local run can set `APP_URL=http://localhost:5000` to get clickable local links. |
 | `DATABASE` | `instance/asaoz.sqlite3` | SQLite file path. |
 | `UPLOAD_DIR` | `instance/uploads/` | File-upload directory. |
 | `MAX_UPLOAD_MB` | `20` | Max upload size in MB. Enforced at the Werkzeug level (413 on oversize). |
 | `PYTHON_VERSION` | `3.12` | Pins the interpreter; the image is already `python:3.12-slim`. |
 | `FLASK_ENV` | `production` | Set in the production `.env`. |
 
-### 2.5 Google AdSense (only after AdSense approval)
+### 2.4 Google AdSense (only after AdSense approval)
 
 | Var | Purpose |
 |---|---|
@@ -455,8 +443,6 @@ SECRET_KEY=$(openssl rand -hex 32) .venv/bin/python run.py
       changed at `/admin/password`
 - [ ] `APP_URL` is `https://asa-oz.com` so emailed links and OG tags use the
       live domain
-- [ ] `STRIPE_SECRET_KEY` set if you want to take real payments
-      (otherwise the site runs in enquiry-only mode)
 - [ ] `SMTP_*` set with Zoho Mail credentials (use an app password if 2FA
       is enabled on the Zoho account)
 - [ ] `authorize_google.py` run once, with `GOOGLE_DRIVE_CREDENTIALS` (and

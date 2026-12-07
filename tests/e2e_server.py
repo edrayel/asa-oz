@@ -60,7 +60,7 @@ def main() -> int:
     os.environ["FLASK_SKIP_DOTENV"] = "1"
     # No mail, no Drive, no Photos: keep the run hermetic.
     for key in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "ADMIN_EMAIL", "FROM_EMAIL",
-                "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS", "STRIPE_SECRET_KEY"):
+                "GOOGLE_DRIVE_CREDENTIALS", "GOOGLE_PHOTOS_CREDENTIALS"):
         os.environ.pop(key, None)
 
     from app import app  # noqa: E402  (import after the env is set)

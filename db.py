@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS feedback_items (
   text TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'new',
   note TEXT NOT NULL DEFAULT '',
+  user_id INTEGER,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -115,7 +116,7 @@ CREATE TABLE IF NOT EXISTS orders (
   items TEXT NOT NULL DEFAULT '[]',
   total INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'enquiry',
-  stripe_session_id TEXT NOT NULL DEFAULT '',
+  user_id INTEGER,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -224,6 +225,7 @@ CREATE TABLE IF NOT EXISTS blog_posts (
   image TEXT NOT NULL DEFAULT '',
   category TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'draft',
+  user_id INTEGER,
   published_at TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -381,7 +383,6 @@ def get_conn():
     # mailer worker) from failing each other with "database is locked".
     conn = sqlite3.connect(DATABASE, timeout=15, factory=_Connection)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 15000")
     return conn
 
@@ -414,12 +415,19 @@ def init_db():
 
     # Migrate: member accounts. These columns tie a story, a piece of feedback,
     # an order and a testimonial to the account that sent them.
+    # (user_id columns for blog_posts, feedback_items and orders are part of
+    # the schema above.)
     _ensure_column(conn, "users", "email_verified_at", "TEXT")
     _ensure_column(conn, "users", "verify_token", "TEXT")
     _ensure_column(conn, "users", "verify_expires_at", "TEXT")
-    _ensure_column(conn, "blog_posts", "user_id", "INTEGER")
-    _ensure_column(conn, "feedback_items", "user_id", "INTEGER")
-    _ensure_column(conn, "orders", "user_id", "INTEGER")
+
+    # Stripe is gone: strip the legacy column from databases created before.
+    order_cols = {r["name"] for r in conn.execute("PRAGMA table_info(orders)")}
+    if "stripe_session_id" in order_cols:
+        try:
+            conn.execute("ALTER TABLE orders DROP COLUMN stripe_session_id")
+        except sqlite3.OperationalError:
+            pass
 
     # Migrate: double opt-in state for existing newsletter lists. Rows that
     # predate this feature are treated as confirmed, since they signed up when
@@ -457,6 +465,17 @@ def init_db():
     conn.execute(
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_files_photos_id "
         "ON files(photos_id) WHERE photos_id != ''"
+    )
+    # Waitlist: one row per address, case-insensitively (the insert path also
+    # checks, but the index is what makes that safe under two concurrent
+    # requests).
+    conn.execute(
+        "DELETE FROM waitlist WHERE id NOT IN "
+        "(SELECT MIN(id) FROM waitlist GROUP BY lower(email))"
+    )
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_email "
+        "ON waitlist(lower(email))"
     )
 
     # Every subscriber needs a token so marketing mail can carry an unsubscribe
@@ -723,16 +742,23 @@ def set_user_status(user_id, status):
 
 def update_user_profile(user_id, full_name="", email=None):
     conn = get_conn()
-    if email:
-        conn.execute(
-            "UPDATE users SET full_name = ?, email = ?, updated_at = datetime('now') WHERE id = ?",
-            (full_name or "", email, user_id),
-        )
-    else:
-        conn.execute(
-            "UPDATE users SET full_name = ?, updated_at = datetime('now') WHERE id = ?",
-            (full_name or "", user_id),
-        )
+    sets = []
+    params = []
+    if full_name is not None:
+        sets.append("full_name = ?")
+        params.append(full_name)
+    if email is not None:
+        sets.append("email = ?")
+        params.append(email)
+    if not sets:
+        conn.close()
+        return
+    sets.append("updated_at = datetime('now')")
+    params.append(user_id)
+    conn.execute(
+        "UPDATE users SET %s WHERE id = ?" % ", ".join(sets),
+        params,
+    )
     conn.commit()
     conn.close()
 
@@ -825,14 +851,18 @@ def list_audit(limit=50):
 # ---------- Member accounts ----------
 
 def create_member(email, full_name="", password="", username=""):
-    """Create a public-site account. Returns (user, verify_token)."""
+    """Create a public-site account in the invited state.
+
+    The address must be confirmed via the emailed link before the account
+    becomes active and can be used. Returns (user, verify_token).
+    """
     email = (email or "").strip().lower()
     full_name = (full_name or "").strip()
     if not username:
         base = (email.split("@")[0] or "member").replace(".", "-").replace("_", "-")
         base = "".join(ch for ch in base if ch.isalnum() or ch in "-")[:24] or "member"
         username = base
-        suffix = 1
+        suffix = 0
         while username_taken(username):
             suffix += 1
             username = "%s-%d" % (base, suffix)
@@ -842,7 +872,7 @@ def create_member(email, full_name="", password="", username=""):
         """INSERT INTO users
              (username, email, full_name, role, status, password_hash, verify_token,
               verify_expires_at, created_at, updated_at)
-           VALUES (?, ?, ?, 'member', 'active', ?, ?, ?, datetime('now'), datetime('now'))""",
+           VALUES (?, ?, ?, 'member', 'invited', ?, ?, ?, datetime('now'), datetime('now'))""",
         (username, email, full_name, generate_password_hash(password), token,
          _invite_expiry(7)),
     )
@@ -857,10 +887,23 @@ def get_user_by_verify_token(token):
         return None
     conn = get_conn()
     row = conn.execute(
-        "SELECT * FROM users WHERE verify_token = ? AND verify_token IS NOT NULL", (token,)
+        "SELECT * FROM users WHERE verify_token = ? AND verify_token IS NOT NULL "
+        "AND status IN ('active', 'invited')", (token,)
     ).fetchone()
     conn.close()
     return dict(row) if row else None
+
+
+def verify_token_expired(user):
+    """Has the member's verify token passed its expiry?"""
+    if not user or not user.get("verify_expires_at"):
+        return False
+    import datetime as _dt
+    try:
+        expiry = _dt.datetime.strptime(user["verify_expires_at"], "%Y-%m-%d %H:%M:%S")
+    except (TypeError, ValueError):
+        return False
+    return expiry < _dt.datetime.now()
 
 
 def set_user_email_verified(user_id):
@@ -1170,7 +1213,10 @@ def delete_feedback(feedback_id):
 
 def add_waitlist(email, source=""):
     conn = get_conn()
-    exists = conn.execute("SELECT 1 FROM waitlist WHERE email = ?", (email,)).fetchone()
+    email = (email or "").strip().lower()
+    exists = conn.execute(
+        "SELECT 1 FROM waitlist WHERE lower(email) = lower(?)", (email,)
+    ).fetchone()
     if exists:
         conn.close()
         return False
@@ -1530,7 +1576,7 @@ BACKUP_TABLES = {
     "contacts": ("contacts", [
         "id", "name", "email", "message", "created_at"]),
     "orders": ("orders", [
-        "id", "customer_email", "items", "total", "status", "stripe_session_id", "created_at"]),
+        "id", "customer_email", "items", "total", "status", "user_id", "created_at"]),
     "journey_subscribers": ("journey_subscribers", [
         "id", "email", "name", "journey_stage", "source", "status", "token",
         "confirmed_at", "unsubscribed_at", "created_at"]),
@@ -1631,23 +1677,16 @@ def import_backup(payload):
 
 # ---------- Orders ----------
 
-def add_order(items, total, customer_email="", status="enquiry", stripe_session_id="", user_id=0):
+def add_order(items, total, customer_email="", status="enquiry", user_id=0):
     conn = get_conn()
     cur = conn.execute(
-        """INSERT INTO orders (items, total, customer_email, status, stripe_session_id, user_id)
-           VALUES (?, ?, ?, ?, ?, ?)""",
-        (json.dumps(items), total, customer_email, status, stripe_session_id, user_id or 0),
+        """INSERT INTO orders (items, total, customer_email, status, user_id)
+           VALUES (?, ?, ?, ?, ?)""",
+        (json.dumps(items), total, customer_email, status, user_id or 0),
     )
     conn.commit()
     conn.close()
     return cur.lastrowid
-
-
-def set_order_stripe_session(order_id, session_id):
-    conn = get_conn()
-    conn.execute("UPDATE orders SET stripe_session_id = ? WHERE id = ?", (session_id, order_id))
-    conn.commit()
-    conn.close()
 
 
 def list_orders_for_user(user_id, email=None, include_email=False):
@@ -1659,10 +1698,12 @@ def list_orders_for_user(user_id, email=None, include_email=False):
     else's address and read their orders.
     """
     conn = get_conn()
-    if include_email and email:
+    user = get_user(user_id) if user_id else None
+    verified = email_verified(user) if user else False
+    if include_email and verified and email:
         rows = conn.execute(
             """SELECT * FROM orders
-                WHERE user_id = ? OR (customer_email = ? AND customer_email != '')
+                WHERE user_id = ? OR (lower(customer_email) = lower(?) AND customer_email != '')
                 ORDER BY id DESC""",
             (user_id, email),
         ).fetchall()
@@ -1787,30 +1828,6 @@ def list_page_section_keys():
     return [(r["page"], r["section"]) for r in rows]
 
 
-# ---------- Admin ----------
-
-def verify_admin(username, password):
-    conn = get_conn()
-    row = conn.execute(
-        "SELECT * FROM admins WHERE id = 1 AND username = ?", (username,)
-    ).fetchone()
-    conn.close()
-    if not row:
-        return False
-    return check_password_hash(row["password_hash"], password)
-
-
-def set_admin_password(username, password):
-    conn = get_conn()
-    conn.execute(
-        "INSERT INTO admins (id, username, password_hash) VALUES (1, ?, ?) "
-        "ON CONFLICT(id) DO UPDATE SET username=excluded.username, password_hash=excluded.password_hash",
-        (username, generate_password_hash(password)),
-    )
-    conn.commit()
-    conn.close()
-
-
 # ---------- Dynamic pages ----------
 
 def list_dynamic_pages(active_only=False):
@@ -1832,14 +1849,13 @@ def save_dynamic_page(slug, title, description="", template="default", active=Tr
     conn = get_conn()
     conn.execute(
         """INSERT INTO dynamic_pages (slug, title, description, template, active, created_at, updated_at)
-           VALUES (?, ?, ?, ?, 1, datetime('now'), datetime('now'))
+           VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))
            ON CONFLICT(slug) DO UPDATE SET
              title=excluded.title, description=excluded.description,
              template=excluded.template, active=excluded.active,
              updated_at=datetime('now')""",
-        (slug, title, description, template),
+        (slug, title, description, template, 1 if active else 0),
     )
-    conn.execute("UPDATE dynamic_pages SET active = ? WHERE slug = ?", (1 if active else 0, slug))
     conn.commit()
     conn.close()
 

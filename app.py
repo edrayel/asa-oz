@@ -6,8 +6,7 @@ privacy/contact/admin) into a server-rendered, dynamic app:
   * Header/footer/cart/booking chrome moved into Jinja partials.
   * Full-page CSS/JS preserved from the originals (static/css/<page>.css).
   * HTMX for cart operations, forms, filters and the admin panel.
-  * Stripe Checkout when STRIPE_SECRET_KEY is configured; otherwise orders are
-    recorded as enquiries.
+  * Checkout records orders as enquiries (there is no payment integration).
 """
 import json
 import logging
@@ -24,7 +23,6 @@ from datetime import datetime as _dt
 from functools import wraps
 from urllib.parse import quote
 
-import stripe
 import itsdangerous
 import games
 import segno
@@ -46,11 +44,9 @@ import nh3
 import roles
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-STRIPE_SECRET = os.environ.get("STRIPE_SECRET_KEY", "")
-STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 ADSENSE_PUBLISHER_ID = os.environ.get("ADSENSE_PUBLISHER_ID", "").strip()
-# Canonical public URL, resolved in one place so emailed links, Stripe return
-# URLs, OG tags and the sitemap can never disagree.
+# Canonical public URL, resolved in one place so emailed links, OG tags and
+# the sitemap can never disagree.
 BASE_URL = mailer.base_url()
 
 SECRET_KEY = os.environ.get("SECRET_KEY")
@@ -490,6 +486,7 @@ def inject_globals():
         "cms_site": _flat_cms("sitewide"),
         "cms_store": _flat_cms("store"),
         "cms_booking": _flat_cms("booking"),
+        "captcha_on": lambda: captcha.enabled(),
         "csrf_input": csrf.render_input,
         "og_image_url": _og_image_url(request_path),
         "adsense_publisher_id": ADSENSE_PUBLISHER_ID,
@@ -822,19 +819,26 @@ def waitlist():
     email = (request.form.get("email") or "").strip().lower()
     problem = captcha.check_request()
     if problem:
-        return '<p class="msg" style="color:#b5482c;" role="status">%s</p>' % problem
+        return render_template("partials/waitlist_result.html", problem=problem)
     if not email or "@" not in email:
-        return '<p class="msg" style="color:#b5482c;" role="status">Please enter a valid email address.</p>'
+        return render_template("partials/waitlist_result.html", problem="Please enter a valid email address.")
     ok = db.add_waitlist(email, request.form.get("source", ""))
     if ok:
         notify.notify_waitlist(email, request.form.get("source", ""))
-        return '<p class="msg" role="status">Thank you. You&rsquo;ll be among the first to hear about new offers and trips.</p>'
-    return '<p class="msg" style="color:#b5482c;" role="status">You&rsquo;re already on the list — we&rsquo;ll be in touch.</p>'
+        return render_template("partials/waitlist_result.html")
+    return render_template("partials/waitlist_result.html", problem="You're already on the list — we'll be in touch.")
 
 
 @app.route("/booking", methods=["POST"])
 @csrf.require_csrf
 def booking():
+    problem = captcha.check_request()
+    if problem:
+        return render_template("partials/journey_confirm.html", variant="error",
+                               title="Captcha required",
+                               body=problem,
+                               hint="Please try again in a moment.",
+                               closable=False)
     name = (request.form.get("name") or "").strip()
     email = (request.form.get("email") or "").strip()
     date = (request.form.get("date") or "").strip()
@@ -878,12 +882,12 @@ def feedback():
     category = (request.form.get("category") or "").strip()
     problem = captcha.check_request()
     if problem:
-        return '<p class="feedback-msg" style="color:#b5482c;" role="status">%s</p>' % problem
+        return render_template("partials/feedback_result.html", problem=problem)
     if not text:
-        return '<p class="feedback-msg" style="color:#b5482c;" role="status">Please write a little something first.</p>'
+        return render_template("partials/feedback_result.html", problem="Please write a little something first.")
     db.add_feedback(category, text)
     notify.notify_feedback(category, text)
-    return '<p class="feedback-msg" role="status">Thank you. Your feedback has been saved.</p>'
+    return render_template("partials/feedback_result.html")
 
 
 @app.route("/contact-msg", methods=["POST"])
@@ -894,14 +898,14 @@ def contact_msg():
     message = (request.form.get("message") or "").strip()
     problem = captcha.check_request()
     if problem:
-        return '<p class="form-msg" style="color:#b5482c;" role="status">%s</p>' % problem
+        return render_template("partials/contact_result.html", problem=problem)
     if not all([name, email, message]):
-        return '<p class="form-msg" style="color:#b5482c;" role="status">Please fill in every field.</p>'
+        return render_template("partials/contact_result.html", problem="Please fill in every field.")
     db.add_contact(name, email, message)
     notify.notify_contact(name, email, message)
     if db.setting_bool("email_contact_ack", "1"):
         mailer.send("contact_ack", email, {"name": name, "message": message})
-    return '<p class="form-msg" role="status">Thank you — your message has been saved. We&rsquo;ll reply to you shortly.</p>'
+    return render_template("partials/contact_result.html")
 
 
 @app.route("/journey", methods=["POST"])
@@ -955,9 +959,7 @@ def _store_off():
 @app.route("/cart/drawer")
 def cart_drawer_view():
     if _store_off():
-        # The store is closed: answer with an empty drawer instead of a 404 so
-        # a stale tab (or the shell) does not spam the error log.
-        return ""
+        abort(404)
     return cart_drawer()
 
 
@@ -981,7 +983,11 @@ def cart_add():
 def cart_qty():
     if _store_off():
         abort(404)
-    product_id, delta = request.form.get("id"), int(request.form.get("delta", 0))
+    product_id = request.form.get("id")
+    try:
+        delta = int((request.form.get("delta") or "0").strip())
+    except ValueError:
+        abort(400)
     cart = session.get("cart", {})
     cart[product_id] = max(0, cart.get(product_id, 0) + delta)
     save_cart(cart)
@@ -1063,7 +1069,6 @@ def checkout():
     if not items:
         abort(400)
     total = cart_grand_total()
-    discount = cart_preorder_discount()
 
     email = (request.form.get("email") or "").strip()
     if not email or "@" not in email:
@@ -1075,69 +1080,11 @@ def checkout():
     member = current_user()
     member_id = member["id"] if member else 0
 
-    if not STRIPE_SECRET:
-        order_id = db.add_order(items, total, customer_email=email, user_id=member_id)
-        notify.notify_order(items, total, customer_email=email)
-        _send_order_confirm(order_id, items, total, email)
-        session["order_id"] = order_id
-        return redirect(url_for("checkout_success", order_id=order_id, token=_order_token(order_id)))
-
-    stripe.api_key = STRIPE_SECRET
-    line_items = [
-        {
-            "price_data": {
-                "currency": "eur",
-                "product_data": {"name": it["name"], "description": it["desc"][:200]},
-                "unit_amount": it["price"] * 100,
-            },
-            "quantity": it["qty"],
-        }
-        for it in items
-        if it["price"] > 0
-    ]
-    if not line_items:
-        order_id = db.add_order(items, total, customer_email=email, user_id=member_id)
-        notify.notify_order(items, total, customer_email=email)
-        _send_order_confirm(order_id, items, total, email)
-        session["order_id"] = order_id
-        return redirect(url_for("checkout_success", order_id=order_id, token=_order_token(order_id)))
-
-    # Pre-order discount as a negative line so Stripe charges the grand total.
-    if discount > 0:
-        line_items.append({
-            "price_data": {
-                "currency": "eur",
-                "product_data": {"name": "Pre-order discount"},
-                "unit_amount": -int(round(discount * 100)),
-            },
-            "quantity": 1,
-        })
-
-    # Priced items go to Stripe, so payment is not complete yet. No confirmation
-    # is sent here: mailing "order confirmed" for an unpaid cart would be wrong.
-    # A receipt belongs on the payment webhook, which is still to be built.
-    order_id = db.add_order(items, total, customer_email=email, status="pending",
-                            user_id=member_id)
+    order_id = db.add_order(items, total, customer_email=email, user_id=member_id)
     notify.notify_order(items, total, customer_email=email)
-    token = _order_token(order_id)
-    try:
-        checkout_session = stripe.checkout.Session.create(
-            payment_method_types=["card"],
-            line_items=line_items,
-            mode="payment",
-            success_url=BASE_URL + url_for("checkout_success", order_id=order_id, token=token),
-            cancel_url=BASE_URL + url_for("checkout_cancel", order_id=order_id, token=token),
-        )
-    except Exception as exc:  # pragma: no cover - network/Stripe errors
-        app.logger.error("Stripe session error: %s", exc)
-        db.set_order_status(order_id, "enquiry")
-        session["order_id"] = order_id
-        return redirect(url_for("checkout_success", order_id=order_id, token=token))
-
-    db.set_order_stripe_session(order_id, checkout_session.id)
-    db.set_order_status(order_id, "pending")
+    _send_order_confirm(order_id, items, total, email)
     session["order_id"] = order_id
-    return redirect(checkout_session.url)
+    return redirect(url_for("checkout_success", order_id=order_id, token=_order_token(order_id)))
 
 
 @app.route("/checkout/cancel")
@@ -1208,6 +1155,19 @@ def sign_out():
     session.modified = True
 
 
+def _client_ip():
+    """Best-effort client IP for lockout keys.
+
+    Behind a proxy (Traefik in production) the socket address is the proxy,
+    so the forwarded header is only trusted when TRUST_PROXY is set.
+    """
+    if os.environ.get("TRUST_PROXY") == "1":
+        xff = request.headers.get("X-Forwarded-For")
+        if xff:
+            return xff.split(",")[0].strip()
+    return request.remote_addr or ""
+
+
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST" and not csrf.validate():
@@ -1215,8 +1175,7 @@ def admin_login():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        ip = request.headers.get("X-Forwarded-For", request.remote_addr or "")
-        ip = ip.split(",")[0].strip()
+        ip = _client_ip()
         problem = captcha.check_request()
         if problem:
             return render_template("admin/login.html", error=problem)
@@ -2472,8 +2431,7 @@ def _member_orders(user):
     otherwise anybody could sign up with somebody else's address and read
     their orders.
     """
-    verified = db.email_verified(user)
-    return db.list_orders_for_user(user["id"], email=user["email"], include_email=verified)
+    return db.list_orders_for_user(user["id"], email=user["email"], include_email=True)
 
 
 @app.route("/account/login", methods=["GET", "POST"])
@@ -2493,7 +2451,7 @@ def account_login():
             if nxt.startswith("/") and not nxt.startswith("//"):
                 return redirect(nxt)
             return redirect(url_for("account"))
-        db.record_login_failure(login, request.remote_addr or "")
+        db.record_login_failure(login, _client_ip())
         return render_template("account/login.html", error="That email or password is not right.",
                                login=login), 401
     return render_template("account/login.html", login="")
@@ -2535,11 +2493,10 @@ def account_signup():
             return render_template("account/signup.html",
                                    error="There is already an account with that email. Sign in instead.",
                                    email=email, full_name=full_name), 400
-        sign_in(user)
         db.log_action(user["id"], user["username"], "member-sign-up", user["email"], "")
         _send_member_verify(user, token)
-        flash("Your account is ready. Check your email to confirm it.", "success")
-        return redirect(url_for("account"))
+        flash("We sent the confirmation link. Sign in after you confirm your email.", "success")
+        return redirect(url_for("account_login"))
     return render_template("account/signup.html", email="", full_name="")
 
 
@@ -2558,9 +2515,13 @@ def account_verify(token):
     user = db.get_user_by_verify_token(token)
     if not user:
         return render_template("account/verify.html", ok=False), 404
-    if db.invite_expired(user):
+    if db.verify_token_expired(user):
         return render_template("account/verify.html", ok=False, expired=True), 410
     db.set_user_email_verified(user["id"])
+    if user["status"] != "active":
+        db.set_user_status(user["id"], "active")
+        user = db.get_user(user["id"])
+        sign_in(user)
     db.log_action(user["id"], user["username"], "email-verified", user["email"], "")
     return render_template("account/verify.html", ok=True)
 
