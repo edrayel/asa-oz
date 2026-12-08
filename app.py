@@ -46,6 +46,10 @@ try:
     from api import api as api_blueprint
 except Exception:
     api_blueprint = None
+try:
+    import versioning  # noqa: F401  (creates version tables)
+except Exception:
+    pass
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ADSENSE_PUBLISHER_ID = os.environ.get("ADSENSE_PUBLISHER_ID", "").strip()
