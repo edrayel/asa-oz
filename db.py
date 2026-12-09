@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   phone TEXT NOT NULL DEFAULT '',
+  topic TEXT NOT NULL DEFAULT '',
   date TEXT NOT NULL DEFAULT '',
   time TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL DEFAULT '',
@@ -250,9 +251,11 @@ DEFAULT_SETTINGS = {
     "show_signup": "1",
     "show_supporting": "1",
     "show_faq_section": "1",
-    # Store is open. "1" shows the store section, the Store link and the store
-    # pages. Applies to every fresh database.
-    "show_store": "1",
+    # On-site store (cart/checkout). Off by default: the shop now runs on
+    # Shopify and Etsy, and /store and /product/<id> redirect to the
+    # /essentials hub. "1" restores the on-site cart pages. Applies to every
+    # fresh database.
+    "show_store": "0",
     "simple_mode": "0",
     "show_not_this": "0",
     "show_testimonials": "0",
@@ -273,21 +276,30 @@ DEFAULT_SETTINGS = {
     # no account and no API key, and it is what stops the feedback and
     # contact spam. "0" turns it off (for debugging a submission).
     "captcha_enabled": "1",
-    # Site-wide popup modal. "1" shows the modal to visitors shortly after
-    # landing. The image path and delay (seconds) are editable here too.
-    "popup_enabled": "1",
+    # Site-wide popup modal. Off by default: the seasonal (Thanksgiving)
+    # popup is retired unless re-enabled. "1" shows the modal to visitors
+    # shortly after landing. The image path and delay (seconds) are editable
+    # here too.
+    "popup_enabled": "0",
     "popup_image": "/images/social-posts/thanksgiving-post-asaoz-20261126.jpg",
     "popup_delay": "2",
-    # Site-wide announcement bar. "1" shows a dismissible strip above the header
-    # announcing the store is also on Shopify and Etsy. The text and the two
-    # storefront URLs are editable here (these are text/URL keys, not toggles).
-    "announcement_enabled": "1",
+    # Site-wide announcement bar. Off by default: the top strip above the
+    # flash-sale banner is retired unless re-enabled. "1" shows a dismissible
+    # strip above the header announcing the store is also on Shopify and Etsy.
+    # The text and the two storefront URLs are editable here (these are
+    # text/URL keys, not toggles).
+    "announcement_enabled": "0",
     "announcement_text": "The Asa-OZ store is now also on Shopify and Etsy.",
     "announcement_shopify_url": "https://wfgpv1-s8.myshopify.com",
     "announcement_etsy_url": "https://www.etsy.com/shop/AsaOZ",
-    # Christmas deals. "1" shows a confetti + deals modal advertising the
-    # December season (Flash Sales, Pre-Orders, Christmas Specials, Bundles).
-    "christmas_deals_enabled": "1",
+    # Christmas deals. Off by default: "1" shows a confetti + deals modal
+    # advertising the December season (Flash Sales, Pre-Orders, Christmas
+    # Specials, Bundles). Re-enable from /admin/settings if needed.
+    "christmas_deals_enabled": "0",
+    # Flash Sale banner strip. Independent of the Christmas deals modal:
+    # "1" shows the countdown banner above the header even when the modal
+    # above is off.
+    "flash_sale_enabled": "1",
     # CMS-managed Christmas deals content + pre-order discount tiers (JSON).
     # Categories drive the modal; preorder_tiers drive the cart discount by
     # total quantity. Editable from /admin/settings.
@@ -477,6 +489,13 @@ def init_db():
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_email "
         "ON waitlist(lower(email))"
     )
+
+    # Migrate: add offering column to products (collective/experiences/essentials/discover)
+    _ensure_column(conn, "products", "offering", "TEXT NOT NULL DEFAULT 'essentials'")
+    # Migrate: add membership_status to users (active/expired/cancelled/none)
+    _ensure_column(conn, "users", "membership_status", "TEXT NOT NULL DEFAULT ''")
+    # Migrate: add topic to bookings (collective/experience/discover/essentials/other)
+    _ensure_column(conn, "bookings", "topic", "TEXT NOT NULL DEFAULT ''")
 
     # Every subscriber needs a token so marketing mail can carry an unsubscribe
     # link, including rows that predate double opt-in.
@@ -1056,11 +1075,16 @@ def login_lockout(username, ip, max_attempts=5, window_minutes=15, lock_minutes=
 
 # ---------- Products ----------
 
-def list_products(active_only=False):
+def list_products(active_only=False, offering=None):
     conn = get_conn()
-    where = "WHERE active = 1 " if active_only else ""
+    where = "WHERE active = 1 " if active_only else "WHERE 1=1 "
+    params = []
+    if offering:
+        where += "AND offering = ? "
+        params.append(offering)
     rows = conn.execute(
-        f"SELECT * FROM products {where}ORDER BY sort, name"
+        f"SELECT * FROM products {where}ORDER BY sort, name",
+        params,
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
@@ -1238,11 +1262,14 @@ def list_waitlist():
 # ---------- Bookings ----------
 
 def add_booking(data):
+    row = {"name": "", "email": "", "phone": "", "topic": "",
+           "date": "", "time": "", "message": ""}
+    row.update(data or {})
     conn = get_conn()
     conn.execute(
-        """INSERT INTO bookings (name, email, phone, date, time, message)
-           VALUES (:name, :email, :phone, :date, :time, :message)""",
-        data,
+        """INSERT INTO bookings (name, email, phone, topic, date, time, message)
+           VALUES (:name, :email, :phone, :topic, :date, :time, :message)""",
+        row,
     )
     conn.commit()
     conn.close()
@@ -1622,11 +1649,11 @@ def import_backup(payload):
             if not isinstance(row, dict) or not row.get("id"):
                 continue
             cur = conn.execute(
-                "INSERT OR IGNORE INTO products (id, name, type, price, img, desc, active, sort) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT OR IGNORE INTO products (id, name, type, price, img, desc, active, sort, offering) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (row.get("id"), row.get("name", ""), row.get("type", ""),
                  row.get("price", 0), row.get("img", ""), row.get("desc", ""),
-                 row.get("active", 1), row.get("sort", 0)),
+                 row.get("active", 1), row.get("sort", 0), row.get("offering", "essentials")),
             )
             written += cur.rowcount if cur.rowcount > 0 else 0
         report["products"] = written

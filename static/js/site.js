@@ -156,6 +156,14 @@
     }
 
     document.addEventListener('click', function (e) {
+      var topicLink = e.target && e.target.closest ? e.target.closest('[data-booking-topic]') : null;
+      if (topicLink) {
+        e.preventDefault();
+        var topicSelect = document.getElementById('bTopic');
+        if (topicSelect) topicSelect.value = topicLink.getAttribute('data-booking-topic');
+        openBooking();
+        return;
+      }
       if (e.target && e.target.classList && e.target.classList.contains('pricing-btn')) {
         e.preventDefault(); openBooking();
       }
@@ -173,7 +181,7 @@
 
     if (form) {
       function validateField(field) {
-        var input = field.querySelector('input');
+        var input = field.querySelector('input, select');
         if (!input) return true;
         if (input.hasAttribute('required') && !input.value.trim()) { field.classList.add('is-invalid'); return false; }
         if (input.type === 'email' && input.value.trim()) {
@@ -186,6 +194,13 @@
         form.querySelectorAll('.booking-field').forEach(function (f) { validateField(f); });
       });
       form.addEventListener('submit', function (e) {
+        // Validate first: when a required field is empty the captcha driver
+        // bails without preventing the native submit, so an invalid form
+        // must be stopped here or it posts to the server as-is.
+        var fields = form.querySelectorAll('.booking-field');
+        var valid = true;
+        fields.forEach(function (f) { if (!validateField(f)) valid = false; });
+        if (!valid) { e.preventDefault(); return; }
         // If a captcha is attached, let the captcha driver solve it first
         // (same pattern as wireAjaxForm) and only submit on the real attempt.
         var widget = form.querySelector('altcha-widget');
@@ -193,10 +208,6 @@
           return;
         }
         e.preventDefault();
-        var fields = form.querySelectorAll('.booking-field');
-        var valid = true;
-        fields.forEach(function (f) { if (!validateField(f)) valid = false; });
-        if (!valid) return;
         var fd = new FormData(form);
         fetch(form.action || '/booking', { method: 'POST', body: fd, headers: { 'X-HTML': '1' } })
           .then(function (res) { return res.text(); })
@@ -418,4 +429,34 @@
     var journeyClose = document.querySelector('.join-close');
     if (journeyClose) journeyClose.addEventListener('click', function () { var m = document.getElementById('formMsg'); if (m) m.innerHTML = ''; });
   }
+
+  // ---- Offerings dropdown ----
+  (function () {
+    var offerings = document.querySelector('.nav-offerings');
+    if (!offerings) return;
+    var trigger = offerings.querySelector('.nav-offerings-trigger');
+    var dropdown = offerings.querySelector('.nav-offerings-dropdown');
+    if (!trigger || !dropdown) return;
+
+    function openDropdown() {
+      offerings.setAttribute('aria-expanded', 'true');
+    }
+    function closeDropdown() {
+      offerings.setAttribute('aria-expanded', 'false');
+    }
+    trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (offerings.getAttribute('aria-expanded') === 'true') closeDropdown(); else openDropdown();
+    });
+    document.addEventListener('click', function (e) {
+      if (!offerings.contains(e.target)) closeDropdown();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeDropdown(); trigger.focus(); }
+    });
+    // Close on link click
+    dropdown.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', closeDropdown);
+    });
+  })();
 })();

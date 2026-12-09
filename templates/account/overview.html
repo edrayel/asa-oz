@@ -16,6 +16,17 @@
         </div>
         {% endif %}
 
+        {% if user.membership_status %}
+        <div class="account-banner account-banner-membership">
+          <p><strong>Membership:</strong>
+            <span class="account-badge account-badge-{{ user.membership_status }}">{{ user.membership_status | capitalize }}</span>
+            {% if user.membership_status == 'active' %}You have access to the Collective.{% endif %}
+            {% if user.membership_status == 'expired' %}Your membership has expired. Renew to restore access.{% endif %}
+            {% if user.membership_status == 'cancelled' %}Your membership was cancelled.{% endif %}
+          </p>
+        </div>
+        {% endif %}
+
         <div class="account-stats">
           <div class="account-stat"><span class="n">{{ orders|length }}</span><span class="l">Orders</span></div>
           <div class="account-stat"><span class="n">{{ stories|length }}</span><span class="l">Stories</span></div>

@@ -158,6 +158,21 @@
           {% for p in cms.not.paragraphs %}<p>{{ p }}</p>{% endfor %}
         </div>
 
+        {% if cms_about.divisions and cms_about.divisions.items %}
+        <div class="page-block page-block--top reveal">
+          <h2>{{ cms_about.divisions.heading }}</h2>
+          {% if cms_about.divisions.lede %}<p>{{ cms_about.divisions.lede }}</p>{% endif %}
+          <div class="divisions-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; margin-top:1rem;">
+            {% for item in cms_about.divisions.items %}
+            <a href="{{ item.url }}" class="division-card reveal" style="text-decoration:none; color:inherit; display:block; background:var(--paper); border-radius:var(--radius-lg); padding:1.5rem; border:1px solid var(--cream); transition:transform .2s ease, box-shadow .2s ease;">
+              <h3 style="margin:0 0 0.5rem; font-size:1.15rem;">{{ item.name }}</h3>
+              <p style="margin:0; color:var(--muted); font-size:0.9rem;">{{ item.tagline }}</p>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
         <div class="learn-more reveal">
           {% include "partials/learn_more.html" %}
         </div>

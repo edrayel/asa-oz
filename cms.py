@@ -280,7 +280,7 @@ PAGES = {
                 "key": "tools_products",
                 "label": "Store section behaviour",
                 "fields": [
-                    _lt("visit_store_label", "“Visit the store” link", default="Visit the store"),
+                    _lt("visit_store_label", "“Visit Essentials” link", default="Visit Essentials"),
                 ],
             },
             {
@@ -479,6 +479,31 @@ PAGES = {
                 ],
             },
             {
+                "key": "offerings",
+                "label": "Four offerings grid (homepage entry points)",
+                "fields": [
+                    _lt("title", "Section heading", default="Four ways to explore"),
+                    _lt("lede", "Intro text", default="Choose the path that fits where you are right now — or dip into all four."),
+                    {
+                        "key": "items",
+                        "label": "Offerings",
+                        "type": "list",
+                        "item": {
+                            "name": {"label": "Name", "type": "text"},
+                            "tagline": {"label": "Tagline", "type": "text"},
+                            "url": {"label": "URL", "type": "text"},
+                            "image": {"label": "Image (URL or media library)", "type": "image", "default": ""},
+                        },
+                        "default": [
+                            {"name": "AsaOZ Collective", "tagline": "Membership community for cultural travel", "url": "/collective", "image": ""},
+                            {"name": "AsaOZ Experiences", "tagline": "Cultural hosting and adventures", "url": "/experiences", "image": ""},
+                            {"name": "AsaOZ Essentials", "tagline": "Merchandise, journals and travel accessories", "url": "/essentials", "image": ""},
+                            {"name": "AsaOZ Discover", "tagline": "E-books, digital products and workshops", "url": "/discover", "image": ""},
+                        ],
+                    },
+                ],
+            },
+            {
                 "key": "custom_blocks",
                 "label": "Custom content blocks",
                 "hint": "Add reusable blocks such as testimonials, calls to action, feature grids and videos, then reorder them freely.",
@@ -646,6 +671,30 @@ PAGES = {
                         "default": [
                             "Asa-OZ is a members' club. It is not a tour operator, a travel agency or a booking site.",
                             "We do not sell travel packages. All members book their own tickets, and Asa-OZ brings the offers, the community and the hosting that make a trip worth taking.",
+                        ],
+                    },
+                ],
+            },
+            {
+                "key": "divisions",
+                "label": "Four divisions (AsaOZ Collective, Experiences, Essentials, Discover)",
+                "fields": [
+                    _lt("heading", "Section heading", default="The four divisions of Asa-OZ"),
+                    _lt("lede", "Intro text", default="Asa-OZ is built around four interconnected offerings. Each serves a different part of the journey — and together they form a complete cultural travel ecosystem."),
+                    {
+                        "key": "items",
+                        "label": "Divisions",
+                        "type": "list",
+                        "item": {
+                            "name": {"label": "Name", "type": "text"},
+                            "tagline": {"label": "Tagline", "type": "text"},
+                            "url": {"label": "URL", "type": "text"},
+                        },
+                        "default": [
+                            {"name": "AsaOZ Collective", "tagline": "Membership community for cultural travel — offers, group trips and belonging", "url": "/collective"},
+                            {"name": "AsaOZ Experiences", "tagline": "Cultural hosting and adventures — hosted trips, not packaged tours", "url": "/experiences"},
+                            {"name": "AsaOZ Essentials", "tagline": "Merchandise, journals and travel accessories — take a piece of the trip home", "url": "/essentials"},
+                            {"name": "AsaOZ Discover", "tagline": "E-books, digital products and workshops — learn and explore from anywhere", "url": "/discover"},
                         ],
                     },
                 ],
@@ -898,7 +947,7 @@ PAGES = {
                     _lt("email_label", "Email label", default="Email:"),
                     _lt("email", "Email address", default="info@asa-oz.com"),
                     _lt("phone_label", "Phone label", default="Phone:"),
-                    _lt("call_label", "Discovery-call line", default="Prefer to talk first? Book a discovery call using the button at the top of the page."),
+                    _lt("call_label", "Discovery-call line", default="Prefer to talk first? Use “Talk to us” at the top of the page."),
                     _lt("location_label", "Location label", default="Find us:"),
                     _lt("location", "Location", default="Ireland, with plans to expand."),
                     _lt("legal_line", "Legal line", default="Sole Trader: Ifeoma t/a Asa-OZ · Ireland"),
@@ -944,30 +993,235 @@ PAGES = {
                 "key": "store",
                 "label": "Store copy",
                 "fields": [
-                    _lt("hero_title", "Store hero title", default="Things to take with you"),
-                    _ta("hero_lede", "Store hero lede", default="Journals, guides, prints and keepsakes from the places we go. Take a piece of the trip home with you."),
+                    _lt("hero_title", "Store hero title", default="AsaOZ Essentials"),
+                    _ta("hero_lede", "Store hero lede", default="Merchandise, travel accessories, journals and keepsakes from the places we go. Our shop now runs on Shopify and Etsy — choose where to buy below."),
                     _lt("similar_title", "“You may also like” title (product pages)", default="You may also like"),
+                ],
+            },
+        ],
+    },
+    "collective": {
+        "label": "AsaOZ Collective",
+        "hint": "The membership community page. Hero, what it is, features, CTA, and related products.",
+        "sections": [
+            {
+                "key": "hero",
+                "label": "Hero",
+                "fields": [
+                    _lt("eyebrow", "Eyebrow", default="AsaOZ Collective"),
+                    _lt("title", "Headline", default="A membership community for cultural travel"),
+                    _rt("lede", "Intro paragraph", default="AsaOZ Collective is a members' club for adults aged 45 and over who want to explore the world, reconnect with their culture and rediscover who they are — with like-minded people who feel instantly familiar, like old friends."),
+                ],
+            },
+            {
+                "key": "what",
+                "label": "What the Collective is",
+                "fields": [
+                    _lt("heading", "Heading", default="What the Collective is"),
+                    _rt("body", "Body", default="The Collective is the heart of Asa-OZ. It is a membership community built around three things: cultural identity restoration through travel, a group to travel with, and hand-picked offers that make the journey worthwhile. Members receive monthly offers, access to group trips, community meetups in Ireland, and a private members group where conversations continue between trips."),
+                    {
+                        "key": "pillars",
+                        "label": "Pillars",
+                        "type": "list",
+                        "item": {
+                            "name": {"label": "Name", "type": "text"},
+                            "body": {"label": "Body", "type": "text"},
+                        },
+                        "default": [
+                            {"name": "Culture", "body": "Food, music, markets and stories that let you meet your heritage where it lives."},
+                            {"name": "Community", "body": "A group to travel with, and to come back to."},
+                            {"name": "Offers", "body": "Member deals on stays, food, activities and events."},
+                        ],
+                    },
+                ],
+            },
+            {
+                "key": "features",
+                "label": "Features",
+                "fields": [
+                    {
+                        "key": "items",
+                        "label": "Features",
+                        "type": "list",
+                        "item": {
+                            "title": {"label": "Title", "type": "text"},
+                            "body": {"label": "Body", "type": "textarea"},
+                        },
+                        "default": [
+                            {"title": "Monthly member offers", "body": "Curated deals on stays, food, markets and cultural events, sent straight to your inbox."},
+                            {"title": "Group trips with a WhatsApp group", "body": "Set dates, a video call before you fly, and people to travel with — many members travel solo."},
+                            {"title": "Ireland meetups & culture nights", "body": "Regular gatherings to meet the community, share food, music and stories."},
+                            {"title": "Private members group", "body": "A space for conversation, trip planning and connection between journeys."},
+                        ],
+                    },
+                ],
+            },
+            {
+                "key": "cta",
+                "label": "Call to action",
+                "fields": [
+                    _lt("heading", "Heading", default="Ready to join the Collective?"),
+                    _rt("body", "Body", default="Membership is €20 a year. You will receive an order confirmation email plus a separate welcome email with how to access offers, join the community and book group trips."),
+                    _lt("button_label", "Button label", default="Join the Collective"),
+                    _lt("button_url", "Button URL", default="/account/signup"),
+                ],
+            },
+        ],
+    },
+    "experiences": {
+        "label": "AsaOZ Experiences",
+        "hint": "Cultural hosting and adventures page. Hero, what it is, features, CTA, and related products.",
+        "sections": [
+            {
+                "key": "hero",
+                "label": "Hero",
+                "fields": [
+                    _lt("eyebrow", "Eyebrow", default="AsaOZ Experiences"),
+                    _lt("title", "Headline", default="Cultural hosting and adventures"),
+                    _rt("lede", "Intro paragraph", default="AsaOZ Experiences are culture-first trips and hosted adventures — cities, markets, food, music and history, with free time built in. Some are guided, some are more independent, and every experience is described clearly before you register your interest."),
+                ],
+            },
+            {
+                "key": "what",
+                "label": "What Experiences are",
+                "fields": [
+                    _lt("heading", "Heading", default="What Experiences are"),
+                    _rt("body", "Body", default="Experiences are not travel packages. We do not sell flights, accommodation or transport. Instead, we host the cultural programme — the meals, the music, the markets, the storytelling, the guided walks — and you book your own travel to join us. Register your interest via the booking form and we will be in touch with dates, details and next steps."),
+                    {
+                        "key": "pillars",
+                        "label": "Pillars",
+                        "type": "list",
+                        "item": {
+                            "name": {"label": "Name", "type": "text"},
+                            "body": {"label": "Body", "type": "text"},
+                        },
+                        "default": [
+                            {"name": "Culture-first", "body": "Cities, markets, food, music and history with free time built in."},
+                            {"name": "Hosted, not packaged", "body": "We host the cultural programme; you book your own flights and stays."},
+                            {"name": "Enquiry-based", "body": "Register interest via the booking form — no capacity tracking, no commitment until you book."},
+                        ],
+                    },
+                ],
+            },
+            {
+                "key": "features",
+                "label": "Features",
+                "fields": [
+                    {
+                        "key": "items",
+                        "label": "Features",
+                        "type": "list",
+                        "item": {
+                            "title": {"label": "Title", "type": "text"},
+                            "body": {"label": "Body", "type": "textarea"},
+                        },
+                        "default": [
+                            {"title": "Nigeria cultural immersion", "body": "Markets, music, food and storytelling in Lagos, Abuja and beyond — with local hosts who know the rhythm of the place."},
+                            {"title": "Ireland heritage walks", "body": "Guided walks through landscapes and stories that connect you to the land and its people."},
+                            {"title": "West Africa adventures", "body": "Multi-country journeys through Ghana, Senegal, Ivory Coast and more, hosted by cultural guides."},
+                            {"title": "Register your interest", "body": "Use the booking form to tell us what you are looking for. We will follow up with dates and details."},
+                        ],
+                    },
+                ],
+            },
+            {
+                "key": "cta",
+                "label": "Call to action",
+                "fields": [
+                    _lt("heading", "Heading", default="Want to join an Experience?"),
+                    _rt("body", "Body", default="Tell us what kind of cultural adventure you are looking for. We will match you with upcoming trips and host the details."),
+                    _lt("button_label", "Button label", default="Plan an experience"),
+                    _lt("button_url", "Button URL", default="/contact"),
+                ],
+            },
+        ],
+    },
+    "discover": {
+        "label": "AsaOZ Discover",
+        "hint": "E-books, digital products and workshops page. Hero, what it is, features, CTA, and related products.",
+        "sections": [
+            {
+                "key": "hero",
+                "label": "Hero",
+                "fields": [
+                    _lt("eyebrow", "Eyebrow", default="AsaOZ Discover"),
+                    _lt("title", "Headline", default="E-books, digital products and workshops"),
+                    _rt("lede", "Intro paragraph", default="AsaOZ Discover brings you digital guides, e-books, printable journals and online workshops — created from the trips, stories and cultural knowledge we gather on the road. Download instantly, learn at your own pace, and take the journey with you wherever you go."),
+                ],
+            },
+            {
+                "key": "what",
+                "label": "What Discover is",
+                "fields": [
+                    _lt("heading", "Heading", default="What Discover is"),
+                    _rt("body", "Body", default="Discover is the digital arm of Asa-OZ: travel guides, cultural e-books, printable journals, recipe collections and online workshops. These are products you can buy once and keep forever — no subscription, no expiry. Some are free for members, others are available to everyone."),
+                    {
+                        "key": "pillars",
+                        "label": "Pillars",
+                        "type": "list",
+                        "item": {
+                            "name": {"label": "Name", "type": "text"},
+                            "body": {"label": "Body", "type": "text"},
+                        },
+                        "default": [
+                            {"name": "E-books & guides", "body": "Cultural travel guides, city companions and heritage deep-dives."},
+                            {"name": "Printable journals", "body": "Guided journals for the trips you take — maps, notes, sketches and reflection prompts."},
+                            {"name": "Workshops", "body": "Online sessions on cultural cooking, storytelling, travel writing and more."},
+                        ],
+                    },
+                ],
+            },
+            {
+                "key": "features",
+                "label": "Features",
+                "fields": [
+                    {
+                        "key": "items",
+                        "label": "Features",
+                        "type": "list",
+                        "item": {
+                            "title": {"label": "Title", "type": "text"},
+                            "body": {"label": "Body", "type": "textarea"},
+                        },
+                        "default": [
+                            {"title": "Instant download", "body": "Buy once, download immediately, access forever on any device."},
+                            {"title": "Member pricing", "body": "Collective members get discounts or free access to selected digital products."},
+                            {"title": "Created from real trips", "body": "Every guide, journal and workshop comes from places we have been and people we have met."},
+                            {"title": "No subscription", "body": "Pay per product. Keep what you buy. No recurring fees."},
+                        ],
+                    },
+                ],
+            },
+            {
+                "key": "cta",
+                "label": "Call to action",
+                "fields": [
+                    _lt("heading", "Heading", default="Start discovering"),
+                    _rt("body", "Body", default="Browse Essentials on Shopify and Etsy for digital products, or join the Collective for member pricing and exclusive content."),
+                    _lt("button_label", "Button label", default="Browse Essentials"),
+                    _lt("button_url", "Button URL", default="/essentials"),
                 ],
             },
         ],
     },
     "booking": {
         "label": "Booking",
-        "hint": "Labels, placeholders, validation messages and confirmation copy for the discovery-call booking form.",
+        "hint": "Labels, placeholders, validation messages and confirmation copy for the “Talk to us” call-request form.",
         "sections": [
             {
                 "key": "booking",
                 "label": "Booking call form",
                 "fields": [
-                    _lt("label", "Header button label", default="Book a discovery call"),
-                    _lt("submit", "Submit button", default="Request booking"),
+                    _lt("label", "Header button label", default="Talk to us"),
+                    _lt("submit", "Submit button", default="Request a call"),
                     _lt("cancel", "Cancel button", default="Cancel"),
                     _lt("full_name", "Full name label", default="Full name"),
                     _lt("email", "Email label", default="Email"),
                     _lt("phone", "Phone label", default="Phone"),
                     _lt("date", "Preferred date label", default="Preferred date"),
                     _lt("time", "Preferred time label", default="Preferred time"),
-                    _lt("topic", "Topic label", default="What would you like to discuss?"),
+                    _lt("topic", "Topic label", default="What is this about?"),
+                    _lt("message_label", "Message label", default="Anything you'd like to add?"),
                     _lt("placeholder_full", "Full name placeholder", default="Your full name"),
                     _lt("placeholder_email", "Email placeholder", default="you@example.com"),
                     _lt("placeholder_phone", "Phone placeholder", default="+353 ..."),
@@ -976,8 +1230,9 @@ PAGES = {
                     _lt("err_email", "Email error message", default="Please enter a valid email."),
                     _lt("err_date", "Date error message", default="Please choose a date."),
                     _lt("err_time", "Time error message", default="Please choose a time."),
+                    _lt("err_topic", "Topic error message", default="Please choose a topic."),
                     _lt("confirm_title", "Confirmation title", default="You’re in"),
-                    _ta("confirm_body", "Confirmation body (use {email} for the contact address)", default="We’ll be in touch within 24 hours to confirm your discovery call. If you need to reach us sooner, please email {email}."),
+                    _ta("confirm_body", "Confirmation body (use {email} for the contact address)", default="We’ll be in touch within 24 hours to arrange your call. If you need to reach us sooner, please email {email}."),
                     _lt("confirm_close", "Confirmation close button", default="Close"),
                 ],
             },
@@ -1037,11 +1292,11 @@ PAGES = {
             },
             {
                 "key": "booking_confirm",
-                "label": "Discovery call: confirmation",
+                "label": "Call request: confirmation",
                 "fields": [
-                    _lt("subject", "Subject", default="Your discovery call | Asa-OZ"),
-                    _lt("heading", "Heading", default="Your call is booked"),
-                    _ta("body", "Body", default="Thanks for booking a discovery call. Here are the details we have.\n\nIf anything needs to change, just reply to this email."),
+                    _lt("subject", "Subject", default="Your call request | Asa-OZ"),
+                    _lt("heading", "Heading", default="We've received your request"),
+                    _ta("body", "Body", default="Thanks for getting in touch. Here are the details we have. We'll be in touch within 24 hours to arrange your call.\n\nIf anything needs to change, just reply to this email."),
                     _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ"),
                 ],
             },

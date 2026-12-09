@@ -53,6 +53,49 @@ body {
  * not create a scroll container, so the sticky header keeps working. */
 html { overflow-x: clip; }
 
+/* ---------- Topbar ---------- */
+.site-topbar {
+  background: var(--espresso);
+  color: var(--cream);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.5rem clamp(1.4rem, 5vw, 4rem);
+}
+.topbar-contact { display: flex; align-items: center; gap: 1.5rem; }
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--cream);
+  text-decoration: none;
+  opacity: 0.9;
+  transition: opacity 0.2s var(--ease);
+}
+.topbar-link:hover { opacity: 1; }
+.topbar-link svg { flex-shrink: 0; }
+.topbar-social { display: flex; align-items: center; gap: 0.5rem; }
+.topbar-social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--cream);
+  background: rgba(250, 245, 236, 0.1);
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.topbar-social a:hover { background: rgba(250, 245, 236, 0.2); transform: translateY(-2px); }
+.topbar-social svg { width: 14px; height: 14px; }
+
 /* ---------- Header ---------- */
 /* Full-bleed sticky bar. The .header-inner re-creates the .shell measure so
  * the brand/nav stay aligned with the page content at every width. */
@@ -145,22 +188,179 @@ html { overflow-x: clip; }
 .main-nav a.active { color: var(--espresso); }
 .main-nav a.active::before { transform: translateX(-50%) scaleX(1); background: var(--sage-deep); }
 
-.header-social {
-  display: flex;
+/* Explore mega-menu: static trigger so the panel anchors to the sticky
+ * header and spans its full width, with the four groups as cards inside a
+ * measure matching .header-inner. */
+.nav-offerings { position: static; }
+.nav-offerings-trigger {
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-}
-.header-social a {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 100px;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--tobacco);
-  transition: all 0.3s var(--ease);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.35rem 0;
+  transition: color 0.35s var(--ease);
 }
-.header-social a:hover { color: var(--espresso); background: rgba(111, 90, 63, 0.08); }
-.header-social svg { width: 15px; height: 15px; }
+.nav-offerings-trigger:hover { color: var(--espresso); }
+.nav-offerings-chevron { display: inline-flex; transition: transform 0.3s var(--ease); }
+.nav-offerings[aria-expanded="true"] .nav-offerings-chevron { transform: rotate(180deg); }
+
+.nav-offerings-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 0;
+  padding: 1.25rem 0 1.5rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--cream);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: 0 24px 40px -18px rgba(43, 33, 24, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.3s var(--ease), visibility 0.3s, transform 0.3s var(--ease);
+  z-index: 40;
+}
+.nav-offerings[aria-expanded="true"] .nav-offerings-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.mega-menu-inner {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-inline: clamp(1.4rem, 5vw, 4rem);
+}
+.mega-menu .mega-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--cream);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  transition: transform 0.25s var(--ease), background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.mega-menu .mega-card::before { display: none; }
+.mega-menu .mega-card:hover,
+.mega-menu .mega-card.active {
+  background: var(--cream);
+  border-color: rgba(111, 90, 63, 0.25);
+  transform: translateY(-2px);
+}
+.mega-card-img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin-bottom: 0.4rem;
+}
+.mega-card-title {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--espresso);
+}
+.mega-card-text {
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.5;
+  color: var(--muted);
+  flex: 1;
+}
+.mega-card-link {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sage-deep);
+}
+@media (max-width: 1000px) {
+  .mega-menu-inner { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Offering cards (homepage & about page) */
+.offering-card:hover,
+.division-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(43, 33, 24, 0.15); }
+.offering-card img,
+.division-card img { transition: transform 0.4s var(--ease); }
+.offering-card:hover img,
+.division-card:hover img { transform: scale(1.03); }
+
+.offerings-grid-header { margin-bottom: 1rem; }
+.offerings-grid-header h2 { font-size: 1.6rem; font-weight: 600; margin: 0 0 0.4rem; color: var(--espresso); }
+.offerings-grid-lede { margin: 0; color: var(--muted); font-size: 1rem; }
+
+/* Offering badge in store grid */
+.badge-offering {
+  background: var(--sage);
+  color: var(--paper);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 100px;
+  display: inline-block;
+  margin-left: 0.4rem;
+}
+.product-badge-offering {
+  background: var(--sage);
+  color: var(--paper);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+  display: inline-block;
+  margin-left: 0.4rem;
+}
+
+/* Store filter groups */
+.store-filters { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--cream); }
+.filter-group { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.filter-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-right: 0.3rem; }
+.filter-btn {
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--cream);
+  border-radius: 100px;
+  background: var(--paper);
+  color: var(--tobacco);
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.filter-btn:hover { border-color: var(--sand); color: var(--espresso); }
+.filter-btn.active { background: var(--sage-deep); border-color: var(--sage-deep); color: var(--paper); }
+
+.offerings-grid-section { margin: 2rem auto 3rem; max-width: 1100px; padding: 0 1.5rem; }
+.offerings-grid-section .offerings-grid-header { max-width: 1100px; margin: 0 auto 1.5rem; text-align: center; }
+.offerings-grid-section h2 { font-size: 1.8rem; font-weight: 600; margin: 0 0 0.5rem; color: var(--espresso); }
+.offerings-grid-lede { color: var(--muted); font-size: 1.05rem; margin: 0; max-width: 600px; margin: 0 auto; }
+
+.divisions-grid { margin-top: 1.5rem !important; }
+
+/* Account membership banner */
+.account-banner-membership {
+  border-left-color: var(--sage-deep);
+  background: rgba(138, 154, 91, 0.08);
+}
 
 .header-actions { display: flex; align-items: center; gap: 0.8rem; }
 .mobile-menu-account {
@@ -212,8 +412,6 @@ html { overflow-x: clip; }
  * booking pill's vertical padding is sized to match the 40px cart icon, with
  * equal left/right padding so the label sits optically centred. */
 .site-header .main-nav a { font-size: 0.82rem; }
-.site-header .header-social a { width: 34px; height: 34px; }
-.site-header .header-social svg { width: 17px; height: 17px; }
 /* The booking button and the account link are the same control, so they get
    the same size and the same optical centring. */
 .site-header .header-booking,
@@ -883,6 +1081,7 @@ html {
   letter-spacing: 0.14em; text-transform: uppercase; line-height: 1; color: var(--cafe-ink);
 }
 .booking-field input,
+.booking-field select,
 .booking-field textarea {
   border: 1px solid rgba(111,90,63,0.28);
   border-radius: 12px; padding: 0.75rem 1rem;
@@ -891,6 +1090,7 @@ html {
   transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease);
 }
 .booking-field input:focus,
+.booking-field select:focus,
 .booking-field textarea:focus {
   border-color: var(--sage); background: #fff;
   box-shadow: 0 8px 30px -18px rgba(95,109,61,0.45);
@@ -902,6 +1102,7 @@ html {
   font-size: 0.78rem; color: #b54848; display: none;
 }
 .booking-field.is-invalid input,
+.booking-field.is-invalid select,
 .booking-field.is-invalid textarea { border-color: #b54848; }
 .booking-field.is-invalid .error-msg { display: block; }
 .booking-row {
@@ -996,7 +1197,6 @@ html {
 @media (max-width: 1000px) {
   .site-header .header-inner { gap: 0.9rem; }
   .site-header .main-nav { gap: 1.1rem; }
-  .site-header .header-social { display: none; }
 }
 @media (max-width: 700px) {
   .site-header .main-nav { gap: 0.95rem; }
@@ -1023,9 +1223,15 @@ html {
   }
   .site-header .header-account svg { width: 18px; height: 18px; }
 }
+/* Topbar responsive */
+@media (max-width: 700px) {
+  .topbar-inner { padding: 0.4rem clamp(1rem, 4vw, 2rem); }
+  .topbar-contact { gap: 1rem; }
+  .topbar-link span { display: none; }
+  .topbar-link { padding: 0.2rem; }
+}
 @media (max-width: 560px) {
   .main-nav { display: none; }
-  .header-social { display: none; }
   .header-booking-text { display: none; }
   .header-booking-icon { display: inline; }
   .menu-toggle { display: grid; }
@@ -1343,28 +1549,6 @@ html {
        color: #fff;
        border-color: var(--espresso);
      }
-      .header-social {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-      }
-      .header-social a {
-        display: grid;
-        place-items: center;
-        width: 30px;
-        height: 30px;
-        border-radius: 100px;
-        color: var(--tobacco);
-        transition: all 0.3s var(--ease);
-      }
-      .header-social a:hover {
-        color: var(--espresso);
-        background: rgba(111, 90, 63, 0.08);
-      }
-      .header-social svg {
-        width: 15px;
-        height: 15px;
-      }
       .main-nav {
         display: flex;
         align-items: center;

@@ -13,11 +13,19 @@
       </button>
     </div>
     <nav class="mobile-menu-nav" aria-label="Mobile">
-      {% set items = [('index','Home'), ('about','About'), ('store','Store'), ('blog','Stories'), ('faq','FAQ'), ('contact','Contact')] %}
+      {% set items = [('index','Home'), ('about','About')] %}
       {% for endpoint, label in items %}
-        {% if not (settings.get('show_store', '0') == '0' and endpoint == 'store') %}
         <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active"{% endif %}>{{ label }}</a>
-        {% endif %}
+      {% endfor %}
+      <div class="mobile-menu-divider" aria-hidden="true"></div>
+      <a href="{{ url_for('collective') }}"{% if request.endpoint == 'collective' %} class="active"{% endif %}>AsaOZ Collective</a>
+      <a href="{{ url_for('experiences') }}"{% if request.endpoint == 'experiences' %} class="active"{% endif %}>AsaOZ Experiences</a>
+      <a href="{{ url_for('essentials') }}"{% if request.endpoint == 'essentials' %} class="active"{% endif %}>AsaOZ Essentials</a>
+      <a href="{{ url_for('discover') }}"{% if request.endpoint == 'discover' %} class="active"{% endif %}>AsaOZ Discover</a>
+      <div class="mobile-menu-divider" aria-hidden="true"></div>
+      {% set items = [('blog','Stories'), ('faq','FAQ'), ('contact','Contact')] %}
+      {% for endpoint, label in items %}
+        <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
     <div class="mobile-menu-account">

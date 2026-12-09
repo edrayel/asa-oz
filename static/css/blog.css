@@ -598,7 +598,6 @@ input:focus-visible {
 
 @media (max-width: 560px) {
   .main-nav { display: none; }
-  .header-social { display: none; }
   .header-booking-text { display: none; }
   .header-booking-icon { display: inline; }
   .menu-toggle { display: grid; }

@@ -1,5 +1,5 @@
 {% if captcha_on() %}{{ captcha_script() }}{% endif %}
-<div class="booking-overlay" id="bookingOverlay" role="dialog" aria-modal="true" aria-label="Book a discovery call">
+<div class="booking-overlay" id="bookingOverlay" role="dialog" aria-modal="true" aria-label="{{ cms_booking.label }}">
   <div class="booking-modal">
     <div class="booking-header">
       <h3>{{ cms_booking.label }}</h3>
@@ -22,20 +22,32 @@
           <label for="bPhone">{{ cms_booking.phone }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
           <input type="tel" id="bPhone" name="phone" placeholder="{{ cms_booking.placeholder_phone }}" autocomplete="tel" />
         </div>
+        <div class="booking-field" id="fieldTopic">
+          <label for="bTopic">{{ cms_booking.topic }}</label>
+          <select id="bTopic" name="topic" required>
+            <option value="" selected>Choose a topic…</option>
+            <option value="collective">Joining the Collective</option>
+            <option value="experience">An experience</option>
+            <option value="discover">Workshops &amp; e-books</option>
+            <option value="essentials">Shopping help</option>
+            <option value="other">Something else</option>
+          </select>
+          <span class="error-msg">{{ cms_booking.err_topic|default("Please choose a topic.", true) }}</span>
+        </div>
         <div class="booking-row">
           <div class="booking-field" id="fieldDate">
-            <label for="bDate">{{ cms_booking.date }}</label>
-            <input type="date" id="bDate" name="date" required />
+            <label for="bDate">{{ cms_booking.date }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+            <input type="date" id="bDate" name="date" />
             <span class="error-msg">{{ cms_booking.err_date }}</span>
           </div>
           <div class="booking-field" id="fieldTime">
-            <label for="bTime">{{ cms_booking.time }}</label>
-            <input type="time" id="bTime" name="time" required />
+            <label for="bTime">{{ cms_booking.time }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+            <input type="time" id="bTime" name="time" />
             <span class="error-msg">{{ cms_booking.err_time }}</span>
           </div>
         </div>
         <div class="booking-field" id="fieldMessage">
-          <label for="bMessage">{{ cms_booking.topic }}</label>
+          <label for="bMessage">{{ cms_booking.message_label|default("Anything you'd like to add?", true) }}</label>
           <textarea id="bMessage" name="message" rows="4" placeholder="{{ cms_booking.placeholder_topic }}"></textarea>
         </div>
         <div class="booking-footer" id="bookingFooter">

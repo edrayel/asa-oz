@@ -1,6 +1,6 @@
 {% from "partials/macros.html" import icon_svg as icon %}
 {% extends "base.html" %}
-{% block title %}Store | Asa-OZ{% endblock %}
+{% block title %}AsaOZ Essentials | Asa-OZ{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
 {% block main %}
       <section class="store-hero">
@@ -12,10 +12,21 @@
 
       <section class="store-section" aria-label="Shop">
         <div class="store-filters reveal">
-          <button class="filter-btn{% if type_filter == 'all' %} active{% endif %}" data-filter="all">All</button>
-          {% for t in store_types %}
-          <button class="filter-btn{% if type_filter == t %} active{% endif %}" data-filter="{{ t }}">{{ t | capitalize }}</button>
-          {% endfor %}
+          <div class="filter-group">
+            <span class="filter-label">Offering:</span>
+            <button class="filter-btn{% if offering_filter == 'all' %} active{% endif %}" data-offering="all">All</button>
+            <button class="filter-btn{% if offering_filter == 'collective' %} active{% endif %}" data-offering="collective">Collective</button>
+            <button class="filter-btn{% if offering_filter == 'experiences' %} active{% endif %}" data-offering="experiences">Experiences</button>
+            <button class="filter-btn{% if offering_filter == 'essentials' %} active{% endif %}" data-offering="essentials">Essentials</button>
+            <button class="filter-btn{% if offering_filter == 'discover' %} active{% endif %}" data-offering="discover">Discover</button>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Type:</span>
+            <button class="filter-btn{% if type_filter == 'all' %} active{% endif %}" data-filter="all">All</button>
+            {% for t in store_types %}
+            <button class="filter-btn{% if type_filter == t %} active{% endif %}" data-filter="{{ t }}">{{ t | capitalize }}</button>
+            {% endfor %}
+          </div>
         </div>
         <div class="store-grid" id="storeGrid">
           {% include "partials/store_grid.html" %}

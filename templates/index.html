@@ -75,6 +75,26 @@
         </div>
       </section>
 
+      {% if cms_home.offerings and cms_home.offerings.items %}
+      <section class="offerings-grid-section" aria-label="Four ways to explore">
+        <div class="offerings-grid-header reveal">
+          <h2>{{ cms_home.offerings.title }}</h2>
+          {% if cms_home.offerings.lede %}<p class="offerings-grid-lede">{{ cms_home.offerings.lede }}</p>{% endif %}
+        </div>
+        <div class="offerings-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem;">
+          {% for item in cms_home.offerings.items %}
+          <a href="{{ item.url }}" class="offering-card reveal" style="text-decoration:none; color:inherit; display:block; background:var(--paper); border-radius:var(--radius-lg); padding:1.5rem; border:1px solid var(--cream); transition:transform .2s ease, box-shadow .2s ease;">
+            {% if item.image %}
+            <img src="{{ item.image }}" alt="{{ item.name }}" style="width:100%; height:160px; object-fit:cover; border-radius:var(--radius); margin-bottom:1rem;" loading="lazy" />
+            {% endif %}
+            <h3 style="margin:0 0 0.5rem; font-size:1.15rem;">{{ item.name }}</h3>
+            <p style="margin:0; color:var(--muted); font-size:0.9rem;">{{ item.tagline }}</p>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
       {% with name='home-top', slot_id='1234567890' %}{% include "partials/ads.html" %}{% endwith %}
 
       {% with name='home-mid', slot_id='2345678901' %}{% include "partials/ads.html" %}{% endwith %}

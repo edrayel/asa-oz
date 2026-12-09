@@ -8,6 +8,9 @@
           <div class="product-media">{% if product.img %}<img src="{{ product.img }}" alt="{{ product.name }}" loading="eager" />{% endif %}</div>
           <div class="product-info">
             <span class="product-badge {{ product.type }}">{{ product.type | capitalize }}</span>
+            {% if product.offering and product.offering != 'essentials' %}
+            <span class="product-badge product-badge-offering">{{ product.offering | capitalize }}</span>
+            {% endif %}
             <h1>{{ product.name }}</h1>
             <p class="product-desc">{{ product.desc }}</p>
             {% if settings.get('show_prices', '0') == '1' %}<p class="product-price">{% if product.price == 0 %}Free{% else %}€{{ product.price }}{% endif %}</p>{% endif %}
@@ -33,6 +36,9 @@
             {% if p.img %}<img class="media" src="{{ p.img }}" alt="{{ p.name }}" loading="lazy" decoding="async" />{% endif %}
             <div class="body">
               <span class="badge {{ p.type }}">{{ p.type | capitalize }}</span>
+              {% if p.offering and p.offering != 'essentials' %}
+              <span class="badge badge-offering">{{ p.offering | capitalize }}</span>
+              {% endif %}
               <h3>{{ p.name }}</h3>
               <p style="font-size:0.9rem;color:var(--ink);line-height:1.55;">{{ p.desc }}</p>
                {% if settings.get('show_prices', '0') == '1' %}<div class="price">{% if p.price == 0 %}Free{% else %}€{{ p.price }}{% endif %}</div>{% endif %}

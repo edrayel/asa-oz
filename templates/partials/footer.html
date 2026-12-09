@@ -21,6 +21,7 @@
       {% endfor %}
       {% else %}
       <a href="{{ url_for('about') }}">About</a>
+      <a href="{{ url_for('essentials') }}">Essentials</a>
       <a href="{{ url_for('faq') }}">FAQ</a>
       <a href="{{ url_for('contact') }}">Contact</a>
       <a href="{{ url_for('terms') }}">Terms</a>
@@ -35,6 +36,8 @@
       <a href="{{ url_for('index') }}#waitlist">Join the waitlist</a>
       <a href="{{ url_for('account') if current_user else url_for('account_login') }}">{{ 'My account' if current_user else 'Member sign in' }}</a>
       <a href="{{ url_for('about') }}">Community stories</a>
+      {% if settings.get('announcement_shopify_url') %}<a href="{{ settings.get('announcement_shopify_url') }}" target="_blank" rel="noopener">Shop on Shopify &#8599;</a>{% endif %}
+      {% if settings.get('announcement_etsy_url') %}<a href="{{ settings.get('announcement_etsy_url') }}" target="_blank" rel="noopener">Shop on Etsy &#8599;</a>{% endif %}
     </div>
   </div>
   <div class="footer-legal">

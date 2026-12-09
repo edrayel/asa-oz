@@ -12,6 +12,14 @@
         <tr><th>Email</th><td>{{ target.email }}</td></tr>
         <tr><th>Role</th><td>{{ roles.label(target.role) }}</td></tr>
         <tr><th>Status</th><td>{{ target.status }}</td></tr>
+        <tr><th>Membership</th>
+          <td>
+            {% if target.membership_status %}
+            <span class="badge badge-{{ target.membership_status }}">{{ target.membership_status | capitalize }}</span>
+            {% else %}
+            <span style="color:var(--muted);">None</span>
+            {% endif %}
+          </td></tr>
         <tr><th>Created</th><td>{{ target.created_at }}</td></tr>
         <tr><th>Last sign-in</th><td>{{ target.last_login_at or 'Never' }}</td></tr>
         <tr><th>Email confirmed</th>
@@ -56,6 +64,27 @@
         </select>
       </div>
       <button class="btn" type="submit">Save role</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Membership status</h2>
+    <p class="sub" style="margin-bottom:0.8rem;color:var(--muted,#8c7d6d);font-size:0.9rem;">
+      Manual tracking for the single paid tier. Updated when payment is received externally.
+    </p>
+    <form method="POST" action="{{ url_for('admin_user_status', user_id=target.id) }}">
+      {{ csrf_input() }}
+      <input type="hidden" name="field" value="membership_status" />
+      <div class="control-row">
+        <div class="control-label">Membership</div>
+        <select name="membership_status">
+          <option value=""{% if not target.membership_status %} selected{% endif %}>None</option>
+          <option value="active"{% if target.membership_status == 'active' %} selected{% endif %}>Active</option>
+          <option value="expired"{% if target.membership_status == 'expired' %} selected{% endif %}>Expired</option>
+          <option value="cancelled"{% if target.membership_status == 'cancelled' %} selected{% endif %}>Cancelled</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Save membership</button>
     </form>
   </div>
 

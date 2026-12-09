@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}AsaOZ Essentials | Asa-OZ{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
+{% block main %}
+      <section class="store-hero">
+        <p class="eyebrow reveal">AsaOZ Essentials</p>
+        <h1 class="reveal">{{ cms_store.hero_title }}</h1>
+        <p class="lede reveal">{{ cms_store.hero_lede }}</p>
+        <p class="reveal" style="color:var(--muted); margin-top:1rem;">Our shop now runs on Shopify and Etsy, where you can pay securely and check out in the usual way. Choose where to browse:</p>
+      </section>
+
+      <section class="page-section" aria-label="Shop Essentials on our storefronts">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; max-width:1100px; margin:0 auto; padding:0 1.5rem;">
+          {% if shopify_url %}
+          <div class="store-card reveal" style="padding:2rem;">
+            <span class="badge" style="background:var(--sage-deep); color:var(--paper);">Primary shop</span>
+            <h2 style="margin:1rem 0 0.5rem;">Shop on Shopify</h2>
+            <p style="color:var(--muted); line-height:1.55;">The full Asa-OZ range — merchandise, journals, travel accessories and keepsakes — with secure checkout and delivery.</p>
+            <p style="margin-top:1.25rem;"><a class="add-btn" style="display:inline-block; text-decoration:none;" href="{{ shopify_url }}" target="_blank" rel="noopener">Shop on Shopify &#8599;</a></p>
+          </div>
+          {% endif %}
+          {% if etsy_url %}
+          <div class="store-card reveal" style="padding:2rem;">
+            <span class="badge" style="background:var(--cafe); color:var(--paper);">Digital downloads</span>
+            <h2 style="margin:1rem 0 0.5rem;">Shop on Etsy</h2>
+            <p style="color:var(--muted); line-height:1.55;">Printable journals, art prints, cards and digital goods — instant download after checkout.</p>
+            <p style="margin-top:1.25rem;"><a class="add-btn" style="display:inline-block; text-decoration:none;" href="{{ etsy_url }}" target="_blank" rel="noopener">Shop on Etsy &#8599;</a></p>
+          </div>
+          {% endif %}
+        </div>
+        <p class="reveal" style="text-align:center; color:var(--muted); max-width:640px; margin:2rem auto 0; padding:0 1.5rem;">Both shops open in a new tab. Members: offers and member pricing are announced to Collective members by email and in the member area.</p>
+      </section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ collective_hero.title }} | Asa-OZ{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">{% endblock %}
+{% block main %}
+      <section class="store-hero">
+        <p class="eyebrow reveal">{{ collective_hero.eyebrow }}</p>
+        <h1 class="reveal">{{ collective_hero.title }}</h1>
+        <p class="lede reveal">{{ collective_hero.lede | safe }}</p>
+      </section>
+
+      {% with name='collective-top', slot_id='7890123456' %}{% include "partials/ads.html" %}{% endwith %}
+
+      <section class="page-section">
+        <div class="page-block reveal">
+          <h2>{{ collective_what.heading }}</h2>
+          {{ collective_what.body | safe }}
+          {% if collective_what.pillars %}
+          <ul>
+            {% for value in collective_what.pillars %}
+            <li><strong>{{ value.name }}:</strong> {{ value.body }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="page-section page-section--cont">
+        <div class="page-block reveal">
+          <h2>{{ collective_features.heading }}</h2>
+          {% if collective_features['items'] %}
+          <div class="feature-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; margin-top:1rem;">
+            {% for item in collective_features['items'] %}
+            <div class="feature-card reveal">
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.body }}</p>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      {% if products %}
+      <section class="page-section page-section--cont">
+        <div class="page-block reveal">
+          <h2>From the Collective</h2>
+          <p style="color:var(--muted); margin-bottom:1rem;">Products and digital goods tagged for the Collective.</p>
+          <div class="store-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem;">
+            {% for p in products %}
+            <div class="store-card reveal">
+              {% if p.img %}
+              <img class="media" src="{{ p.img }}" alt="{{ p.name }}" loading="lazy" decoding="async" />
+              {% else %}
+              <div class="media media-placeholder" aria-label="{{ p.name }}"></div>
+              {% endif %}
+              <div class="body">
+                <span class="badge {{ p.type }}">{{ p.type | capitalize }}</span>
+                {% if p.offering and p.offering != 'essentials' %}
+                <span class="badge badge-offering">{{ p.offering | capitalize }}</span>
+                {% endif %}
+                <h3>{{ p.name }}</h3>
+                <p style="font-size:0.9rem;color:var(--ink);line-height:1.55;">{{ p.desc }}</p>
+                {% if settings.get('show_prices', '0') == '1' %}<div class="price">{% if p.price == 0 %}Free{% else %}€{{ p.price }}{% endif %}</div>{% endif %}
+                <a class="view-link" href="{{ url_for('essentials') }}">Shop Essentials &#8599;</a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="page-section page-section--cont">
+        <div class="page-block reveal" style="text-align:center; padding:3rem 0;">
+          <h2>{{ collective_cta.heading }}</h2>
+          <p>{{ collective_cta.body | safe }}</p>
+          <a href="{{ collective_cta.button_url }}" class="page-btn">{{ collective_cta.button_label }}</a>
+          <p style="margin-top:1rem;"><a class="view-link" href="{{ url_for('contact') }}" data-booking-topic="collective">Talk to us about joining &#8594;</a></p>
+        </div>
+      </section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/about.js') }}"></script>
+{% endblock %}

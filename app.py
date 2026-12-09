@@ -148,8 +148,11 @@ ENDPOINT_PAGE = {
     "privacy": "privacy",
     "policies": "policies",
     "contact": "contact",
-    "store": "home",
+    "store": "store",
     "product": "home",
+    "collective": "collective",
+    "experiences": "experiences",
+    "discover": "discover",
 }
 
 
@@ -496,6 +499,11 @@ def inject_globals():
         "cms_site": _flat_cms("sitewide"),
         "cms_store": _flat_cms("store"),
         "cms_booking": _flat_cms("booking"),
+        "cms_home": _flat_cms("home"),
+        "cms_about": _flat_cms("about"),
+        # The header mega-menu cards: the home "Four ways to explore" items,
+        # resolved unflattened (the flattened cms_home loses section keys).
+        "explore_items": (cms.resolve("home", db.get_page_sections("home")).get("offerings") or {}).get("items") or [],
         "captcha_on": lambda: captcha.enabled(),
         "csrf_input": csrf.render_input,
         "og_image_url": _og_image_url(request_path),
@@ -694,8 +702,7 @@ def sitemap():
         ("/policies", 0.5, today),
         ("/contact", 0.8, today),
     ]
-    if db.get_settings().get("show_store", "0") == "1":
-        static_routes.insert(2, ("/store", 0.7, today))
+    static_routes.insert(2, ("/essentials", 0.7, today))
     urls = []
     for path, priority, lastmod in static_routes:
         urls.append({
@@ -726,13 +733,24 @@ def sitemap():
     return Response("\n".join(xml_lines), mimetype="application/xml")
 
 
+@app.route("/essentials")
+def essentials():
+    settings = db.get_settings()
+    return render_template(
+        "essentials.html",
+        shopify_url=settings.get("announcement_shopify_url") or db.DEFAULT_SETTINGS.get("announcement_shopify_url", ""),
+        etsy_url=settings.get("announcement_etsy_url") or db.DEFAULT_SETTINGS.get("announcement_etsy_url", ""),
+    )
+
+
 @app.route("/store")
 def store():
     if _store_off():
-        abort(404)
+        return redirect(url_for("essentials"), code=301)
     type_filter = request.args.get("type", "all")
-    products = db.list_products(active_only=True)
-    return render_template("store.html", products=products, type_filter=type_filter)
+    offering_filter = request.args.get("offering", "all")
+    products = db.list_products(active_only=True, offering=None if offering_filter == "all" else offering_filter)
+    return render_template("store.html", products=products, type_filter=type_filter, offering_filter=offering_filter)
 
 
 @app.route("/store/partial")
@@ -740,14 +758,15 @@ def store_partial():
     if _store_off():
         abort(404)
     type_filter = request.args.get("type", "all")
-    products = db.list_products(active_only=True)
-    return render_template("partials/store_grid.html", products=products, type_filter=type_filter)
+    offering_filter = request.args.get("offering", "all")
+    products = db.list_products(active_only=True, offering=None if offering_filter == "all" else offering_filter)
+    return render_template("partials/store_grid.html", products=products, type_filter=type_filter, offering_filter=offering_filter)
 
 
 @app.route("/product/<product_id>")
 def product(product_id):
     if _store_off():
-        abort(404)
+        return redirect(url_for("essentials"), code=301)
     product = db.get_product(product_id)
     if not product:
         abort(404)
@@ -761,6 +780,42 @@ def about():
     return render_template("about.html",
                            products=db.list_products(active_only=True),
                            home_cms=cms.resolve("home", db.get_page_sections("home")))
+
+
+@app.route("/collective")
+def collective():
+    offering_products = db.list_products(active_only=True, offering="collective")
+    collective_cms = cms.resolve("collective", db.get_page_sections("collective"))
+    return render_template("collective.html",
+                           products=offering_products,
+                           collective_hero=collective_cms.get("hero", {}),
+                           collective_what=collective_cms.get("what", {}),
+                           collective_features=collective_cms.get("features", {}),
+                           collective_cta=collective_cms.get("cta", {}))
+
+
+@app.route("/experiences")
+def experiences():
+    offering_products = db.list_products(active_only=True, offering="experiences")
+    experiences_cms = cms.resolve("experiences", db.get_page_sections("experiences"))
+    return render_template("experiences.html",
+                           products=offering_products,
+                           experiences_hero=experiences_cms.get("hero", {}),
+                           experiences_what=experiences_cms.get("what", {}),
+                           experiences_features=experiences_cms.get("features", {}),
+                           experiences_cta=experiences_cms.get("cta", {}))
+
+
+@app.route("/discover")
+def discover():
+    offering_products = db.list_products(active_only=True, offering="discover")
+    discover_cms = cms.resolve("discover", db.get_page_sections("discover"))
+    return render_template("discover.html",
+                           products=offering_products,
+                           discover_hero=discover_cms.get("hero", {}),
+                           discover_what=discover_cms.get("what", {}),
+                           discover_features=discover_cms.get("features", {}),
+                           discover_cta=discover_cms.get("cta", {}))
 
 
 @app.route("/faq")
@@ -851,17 +906,25 @@ def booking():
                                closable=False)
     name = (request.form.get("name") or "").strip()
     email = (request.form.get("email") or "").strip()
+    # Preferred date/time are optional now: this is a call request, not a
+    # calendar booking, so only contact details and a topic are required.
     date = (request.form.get("date") or "").strip()
     time = (request.form.get("time") or "").strip()
+    topic_labels = {
+        "collective": "Joining the Collective",
+        "experience": "An experience",
+        "discover": "Workshops & e-books",
+        "essentials": "Shopping help",
+        "other": "Something else",
+    }
+    topic = topic_labels.get((request.form.get("topic") or "").strip(), "")
     errors = []
     if not name:
         errors.append("name")
     if not email or "@" not in email:
         errors.append("email")
-    if not date:
-        errors.append("date")
-    if not time:
-        errors.append("time")
+    if not topic:
+        errors.append("topic")
     if errors:
         return jsonify({"ok": False, "errors": errors}), 422
 
@@ -869,12 +932,13 @@ def booking():
         "name": name,
         "email": email,
         "phone": (request.form.get("phone") or "").strip(),
+        "topic": topic,
         "date": date,
         "time": time,
         "message": (request.form.get("message") or "").strip(),
     })
     notice = {
-        "name": name, "email": email,
+        "name": name, "email": email, "topic": topic,
         "phone": (request.form.get("phone") or "").strip(),
         "date": date, "time": time,
         "message": (request.form.get("message") or "").strip(),
@@ -2217,8 +2281,8 @@ def export_orders_csv():
 @app.route("/admin/export/bookings.csv")
 @admin_required
 def export_bookings_csv():
-    rows = [(b["name"], b["email"], b["phone"], b["date"], b["time"], b["status"], b["created_at"]) for b in db.list_bookings()]
-    return _csv_response("asa-oz-bookings.csv", ["Name", "Email", "Phone", "Date", "Time", "Status", "Created"], rows)
+    rows = [(b["name"], b["email"], b["phone"], b.get("topic", ""), b["date"], b["time"], b["status"], b["created_at"]) for b in db.list_bookings()]
+    return _csv_response("asa-oz-bookings.csv", ["Name", "Email", "Phone", "Topic", "Date", "Time", "Status", "Created"], rows)
 
 
 @app.route("/admin/export/feedback.csv")
@@ -2407,7 +2471,11 @@ def admin_brand():
 
 @app.context_processor
 def _inject_nav_and_brand():
-    nav = db.list_navigation(active_only=True)
+    # The flat "Store" nav item is retired (Essentials in the Offerings menu
+    # is the shop entry point now), so drop any legacy /store navigation row
+    # centrally: this covers the header and footer, which both render nav_items.
+    nav = [item for item in db.list_navigation(active_only=True)
+           if (item.get("url") or "").rstrip("/") != "/store"]
     raw = db.get_settings().get("brand", {})
     try:
         brand = json.loads(raw) if isinstance(raw, str) else raw

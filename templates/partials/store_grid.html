@@ -1,6 +1,6 @@
 {% for p in products %}
-{% if type_filter == 'all' or p.type == type_filter %}
-<div class="store-card reveal" data-type="{{ p.type }}">
+{% if (type_filter == 'all' or p.type == type_filter) and (offering_filter == 'all' or p.offering == offering_filter) %}
+<div class="store-card reveal" data-type="{{ p.type }}" data-offering="{{ p.offering }}">
   {% if p.img %}
   <img class="media" src="{{ p.img }}" alt="{{ p.name }}" loading="lazy" decoding="async" />
   {% else %}
@@ -8,6 +8,9 @@
   {% endif %}
   <div class="body">
     <span class="badge {{ p.type }}">{{ p.type | capitalize }}</span>
+    {% if p.offering and p.offering != 'essentials' %}
+    <span class="badge badge-offering">{{ p.offering | capitalize }}</span>
+    {% endif %}
     <h3>{{ p.name }}</h3>
     <p style="font-size:0.9rem;color:var(--ink);line-height:1.55;">{{ p.desc }}</p>
     {% if settings.get('show_prices', '0') == '1' %}<div class="price">{% if p.price == 0 %}Free{% else %}€{{ p.price }}{% endif %}</div>{% endif %}

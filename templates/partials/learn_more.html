@@ -21,10 +21,9 @@
   </div>
 </section>{% endif %}
 
-{# When the store is hidden the whole section is skipped server-side, so no
-   "Things to take with you" markup, heading or store link reaches crawlers or
-   readers. The style attribute is gone: visibility is no longer CSS-only. #}
-{% if settings.get('show_store', '0') == '1' %}<section class="tools" aria-label="Things to take with you">
+{# The teaser now points at the Essentials hub (Shopify/Etsy), so it is no
+   longer gated on the retired on-site cart (`show_store`). #}
+<section class="tools" aria-label="Things to take with you">
   <h2 class="reveal">{{ home_cms.storeteaser.heading }}</h2>
   <div class="tools-grid" id="toolsGrid">
   {% for tool in products[:3] %}
@@ -35,5 +34,5 @@
     </div>
   {% endfor %}
   </div>
-  <p class="tools-cta reveal"><a href="{{ url_for('store') }}">{{ home_cms.tools_products.visit_store_label }}</a></p>
-</section>{% endif %}
+  <p class="tools-cta reveal"><a href="{{ url_for('essentials') }}">{{ home_cms.tools_products.visit_store_label }}</a></p>
+</section>

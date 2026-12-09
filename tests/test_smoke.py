@@ -58,7 +58,7 @@ NAV_ENDPOINTS = [
 
 # Public legal and editorial pages. These render from CMS defaults rather than
 # hardcoded templates, so a bad default is invisible until the page is requested.
-PUBLIC_ENDPOINTS = ["index", "about", "faq", "terms", "privacy", "policies", "contact"]
+PUBLIC_ENDPOINTS = ["index", "about", "essentials", "faq", "terms", "privacy", "policies", "contact"]
 
 URL_FOR_RE = re.compile(r"url_for\(\s*['\"]([A-Za-z_][A-Za-z0-9_]*)['\"]")
 
@@ -233,6 +233,35 @@ class PublicPagesRender(unittest.TestCase):
                     response.status_code, 200,
                     "%s (%s) returned %s" % (endpoint, rule.rule, response.status_code),
                 )
+
+    def test_retired_store_redirects_to_the_essentials_hub(self):
+        """With the on-site store off (the default), /store and product URLs
+        301 to /essentials, the hub links out to Shopify and Etsy, and no
+        flat /store link survives in the rendered navigation."""
+        client = flask_app.test_client()
+        for path in ("/store", "/product/1"):
+            with self.subTest(path=path):
+                response = client.get(path)
+                self.assertEqual(response.status_code, 301, "%s -> %s" % (path, response.status_code))
+                self.assertTrue(response.location.endswith("/essentials"), response.location)
+        hub = client.get("/essentials")
+        self.assertEqual(hub.status_code, 200)
+        body = hub.get_data(as_text=True)
+        self.assertIn(database.DEFAULT_SETTINGS["announcement_shopify_url"], body)
+        self.assertIn(database.DEFAULT_SETTINGS["announcement_etsy_url"], body)
+        self.assertIn('href="/essentials"', body)
+        self.assertNotIn('href="/store"', body)
+        # The header call button is the plain-English "Talk to us" request form.
+        self.assertIn("Talk to us", body)
+        self.assertNotIn("Book a discovery call", body)
+        # Header progression: Home -> About -> Explore -> Stories -> FAQ -> Contact.
+        nav = body[body.index('class="main-nav"'):]
+        nav = nav[:nav.index("</nav>")]
+        positions = [nav.index('href="%s"' % p) for p in ("/", "/about")]
+        explore_pos = nav.index("nav-offerings-trigger")
+        later = [nav.index('href="%s"' % p) for p in ("/blog", "/faq", "/contact")]
+        self.assertLess(positions[-1], explore_pos)
+        self.assertLess(explore_pos, later[0])
 
     def test_legal_pages_have_no_editor_directives(self):
         """Source-document instructions must never reach a visitor."""

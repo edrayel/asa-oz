@@ -1,4 +1,50 @@
-{% from "partials/macros.html" import icon_svg as icon, social_links %}
+{% from "partials/macros.html" import icon_svg as icon %}
+{# Explore mega-menu, rendered immediately after the About nav item so the
+   header follows: Home -> About -> Explore -> Stories -> FAQ -> Contact. #}
+{% macro explore_menu() %}
+      <div class="nav-offerings" aria-label="Explore">
+        <button type="button" class="nav-offerings-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Explore AsaOZ">
+          Explore
+          <span class="nav-offerings-chevron">{{ icon('<polyline points="6 9 12 15 18 9"/>', 14) }}</span>
+        </button>
+        <div class="nav-offerings-dropdown mega-menu" role="menu">
+          <div class="mega-menu-inner">
+          {% if explore_items %}
+            {% for item in explore_items %}
+            {% set href = '/essentials' if item.url == '/store' else item.url %}
+            <a class="mega-card{% if href == request.path %} active{% endif %}" href="{{ href }}" role="menuitem">
+              {% if item.image %}<img class="mega-card-img" src="{{ item.image }}" alt="" loading="lazy" />{% endif %}
+              <span class="mega-card-title">{{ item.name }}</span>
+              {% if item.tagline %}<span class="mega-card-text">{{ item.tagline }}</span>{% endif %}
+              <span class="mega-card-link">{% if href == '/essentials' %}Shop now{% else %}Explore{% endif %} &#8594;</span>
+            </a>
+            {% endfor %}
+          {% else %}
+            <a class="mega-card" href="{{ url_for('collective') }}" role="menuitem">
+              <span class="mega-card-title">AsaOZ Collective</span>
+              <span class="mega-card-text">Membership community for cultural travel</span>
+              <span class="mega-card-link">Explore &#8594;</span>
+            </a>
+            <a class="mega-card" href="{{ url_for('experiences') }}" role="menuitem">
+              <span class="mega-card-title">AsaOZ Experiences</span>
+              <span class="mega-card-text">Cultural hosting and adventures</span>
+              <span class="mega-card-link">Explore &#8594;</span>
+            </a>
+            <a class="mega-card" href="{{ url_for('essentials') }}" role="menuitem">
+              <span class="mega-card-title">AsaOZ Essentials</span>
+              <span class="mega-card-text">Merchandise, journals and travel accessories</span>
+              <span class="mega-card-link">Shop now &#8594;</span>
+            </a>
+            <a class="mega-card" href="{{ url_for('discover') }}" role="menuitem">
+              <span class="mega-card-title">AsaOZ Discover</span>
+              <span class="mega-card-text">E-books, digital products and workshops</span>
+              <span class="mega-card-link">Explore &#8594;</span>
+            </a>
+          {% endif %}
+          </div>
+        </div>
+      </div>
+{% endmacro %}
 <header class="site-header" id="siteHeader">
   <div class="header-inner">
     <div class="brand">
@@ -16,23 +62,21 @@
       </a>
     </div>
     <nav class="main-nav" aria-label="Main">
-      {% set store_hidden = settings.get('show_store', '0') == '0' %}
+      {% set explore_shown = namespace(done=false) %}
       {% if nav_items %}
       {% for item in nav_items %}
-        {% if not (store_hidden and item.url == '/store') %}
         <a href="{{ item.url }}"{% if request.path == item.url %} class="active"{% endif %}>{{ item.label }}</a>
-        {% endif %}
+        {% if not explore_shown.done and (item.url or '').rstrip('/') == '/about' %}{{ explore_menu() }}{% set explore_shown.done = true %}{% endif %}
       {% endfor %}
       {% else %}
-      {% set items = [('index','Home'), ('about','About'), ('store','Store'), ('blog','Stories'), ('faq','FAQ'), ('contact','Contact')] %}
+      {% set items = [('index','Home'), ('about','About'), ('blog','Stories'), ('faq','FAQ'), ('contact','Contact')] %}
       {% for endpoint, label in items %}
-        {% if not (store_hidden and endpoint == 'store') %}
         <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active"{% endif %}>{{ label }}</a>
-        {% endif %}
+        {% if endpoint == 'about' %}{{ explore_menu() }}{% set explore_shown.done = true %}{% endif %}
       {% endfor %}
       {% endif %}
+      {% if not explore_shown.done %}{{ explore_menu() }}{% endif %}
     </nav>
-    <div class="header-social" aria-label="Social media">{{ social_links(16) }}</div>
     <div class="header-actions">
       <button type="button" class="header-booking" id="headerBookingTrigger">
         <span class="header-booking-text">{{ cms_booking.label }}</span>

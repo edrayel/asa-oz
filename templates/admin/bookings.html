@@ -12,6 +12,7 @@
         &middot; {{ b.name }} &middot; {{ b.date }} {{ b.time }} &middot; {{ b.email }}
       </summary>
       <div class="inner">
+        {% if b.topic %}<p><strong>Topic:</strong> {{ b.topic }}</p>{% endif %}
         {% if b.phone %}<p><strong>Phone:</strong> {{ b.phone }}</p>{% endif %}
         {% if b.message %}<p style="white-space:pre-wrap;"><strong>Message:</strong> {{ b.message }}</p>{% endif %}
         <p><strong>Requested:</strong> {{ b.created_at }}</p>

@@ -5,7 +5,8 @@
   <td style="padding:6px 34px 0;">
     {{ m.rows([
       ("Name", booking.name),
-      ("Date", booking.date),
+      ("Topic", booking.topic or "Not provided"),
+      ("Date", booking.date or "Not provided"),
       ("Time", booking.time),
       ("Phone", booking.phone or "Not provided"),
     ]) }}
