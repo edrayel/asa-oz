@@ -24,10 +24,9 @@ keeps working with an empty database.
 # Owned here so the schema default and the db copy-refresh that replaces the
 # previous wording cannot drift apart.
 SITE_TAGLINE = (
-    "Asa-OZ is a members' ONLY club bringing together adults aged 45 and over "
-    "who want to explore the world, reconnect with their culture and rediscover "
-    "who they are, with like-minded people who feel instantly familiar, like old "
-    "friends."
+    "Asa-OZ is a members-only club for adults aged 45 and over who are open to "
+    "exploring the world, reconnecting with their culture, and rediscovering who "
+    "they are with like-minded people who feel like old friends."
 )
 
 def _lt(key, label, **kw):
@@ -161,8 +160,8 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Brand strapline (page loader)", default="Asa-OZ · Culture · Community · Belonging"),
                     _lt("title", "Headline", default="Travel with old friends"),
-                    _rt("lede", "Intro paragraph", default="AsaOZ is a members' ONLY club bringing together adults aged 45 and over who want to explore the world, reconnect with their culture and rediscover who they are, with like-minded people who feel instantly familiar, like old friends."),
-                    _rt("supporting", "Supporting copy", default="Join to access hand-picked travel offers, curated group trips, cultural experiences and reflection circles, and a welcoming community of curious, open-hearted adults who share your interests and your desire to begin again."),
+                    _rt("lede", "Intro paragraph", default="Asa-OZ is a members-only community and holistic ecosystem blending curated products, e-commerce, education, and heritage experiences for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. Built to restore belonging, strengthen cultural identity, and reduce social isolation, it turns connection into lasting wellbeing."),
+                    _rt("supporting", "Supporting copy", default="More than just a travel brand, we help you uncover extraordinary journeys, access exclusive opportunities, and find everything you need to travel with confidence, comfort, and purpose."),
                     _lt("not_this_title", "“What this is not” title", default="What this is not."),
                     _rt("not_this_body", "“What this is not” body", default="Asa-OZ is a members' travel club, not a tour operator. We bring the offers, the group and the culture. You book your own tickets and travel on your own terms."),
                     _lt("cta_label", "Primary button label", default="Join the Collective"),
