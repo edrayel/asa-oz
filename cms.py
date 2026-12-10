@@ -981,7 +981,7 @@ PAGES = {
                 "fields": [
                     _lt("tagline", "Footer tagline", default=SITE_TAGLINE),
                     _lt("email", "Contact email", default="info@asa-oz.com"),
-                    _lt("phone", "Contact phone", default="+353 87 258 9943"),
+                    _lt("phone", "Contact phone", default=""),
                     _lt("legal", "Legal line (footer)", default="Sole Trader: Ifeoma t/a Asa-OZ · Ireland"),
                     _lt("rc", "Registration number line (footer)", default="RC No: Not applicable (sole trader)"),
                 ],

@@ -19,7 +19,7 @@
           <div class="contact-card reveal">
             <h3>{{ cms.info.heading }}</h3>
             <p><strong>{{ cms.info.email_label }}</strong> <a href="mailto:{{ cms.info.email }}">{{ cms.info.email }}</a></p>
-            <p><strong>{{ cms.info.phone_label }}</strong> <span class="phone-obf" data-tel="{{ cms_site.phone | b64 }}"></span></p>
+            {% if cms_site.phone %}<p><strong>{{ cms.info.phone_label }}</strong> <span class="phone-obf" data-tel="{{ cms_site.phone | b64 }}"></span></p>{% endif %}
             <p><strong>{{ cms.info.call_label }}</strong></p>
             <p><strong>{{ cms.info.location_label }}</strong> {{ cms.info.location }}</p>
             <p>{{ cms.info.legal_line }}</p>
