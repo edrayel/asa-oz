@@ -159,12 +159,14 @@ PAGES = {
                 "key": "hero",
                 "label": "Hero",
                 "fields": [
-                    _lt("eyebrow", "Eyebrow", default="Culture • Community • Connection • Asa-OZ"),
+                    _lt("eyebrow", "Brand strapline (page loader)", default="Asa-OZ · Culture · Community · Belonging"),
                     _lt("title", "Headline", default="Travel with old friends"),
                     _rt("lede", "Intro paragraph", default="AsaOZ is a members' ONLY club bringing together adults aged 45 and over who want to explore the world, reconnect with their culture and rediscover who they are, with like-minded people who feel instantly familiar, like old friends."),
                     _rt("supporting", "Supporting copy", default="Join to access hand-picked travel offers, curated group trips, cultural experiences and reflection circles, and a welcoming community of curious, open-hearted adults who share your interests and your desire to begin again."),
                     _lt("not_this_title", "“What this is not” title", default="What this is not."),
                     _rt("not_this_body", "“What this is not” body", default="Asa-OZ is a members' travel club, not a tour operator. We bring the offers, the group and the culture. You book your own tickets and travel on your own terms."),
+                    _lt("cta_label", "Primary button label", default="Join the Collective"),
+                    _lt("cta_url", "Primary button URL", default="/collective"),
                 ],
             },
             {
@@ -172,9 +174,10 @@ PAGES = {
                 "label": "Hero signup",
                 "fields": [
                     _cb("enabled", "Show signup form", default=True),
+                    _lt("intro", "Intro line above the form", default="Not ready to join yet? Get member stories and offers by email:"),
                     _lt("name_placeholder", "Name placeholder", default="Your name (optional)"),
-                    _lt("email_placeholder", "Email placeholder", default="Enter your email to join the club"),
-                    _lt("button", "Button label", default="Join the club"),
+                    _lt("email_placeholder", "Email placeholder", default="Enter your email"),
+                    _lt("button", "Button label", default="Get stories by email"),
                     _lt("note", "Privacy note", default="No spam. Member offers and updates only, and you can unsubscribe any time."),
                 ],
             },
@@ -457,8 +460,8 @@ PAGES = {
                 "key": "feedback",
                 "label": "Feedback form",
                 "fields": [
-                    _lt("title", "Heading", default="Share your thoughts"),
-                    _lt("lede", "Lede", default="Have a suggestion, question, or piece of feedback? We read every message and use it to shape what comes next."),
+                    _lt("title", "Heading", default="Help us improve this site"),
+                    _lt("lede", "Lede", default="Spotted something that could be better, or have an idea? Tell us — we read every message. No email needed: this is anonymous feedback."),
                     _lt("submit", "Submit label", default="Send feedback"),
                     _lt("topic_label", "Topic label", default="Topic"),
                     _lt("topic_placeholder", "Topic placeholder", default="Select a topic..."),
@@ -1010,7 +1013,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="AsaOZ Collective"),
                     _lt("title", "Headline", default="A membership community for cultural travel"),
-                    _rt("lede", "Intro paragraph", default="AsaOZ Collective is a members' club for adults aged 45 and over who want to explore the world, reconnect with their culture and rediscover who they are — with like-minded people who feel instantly familiar, like old friends."),
+                    _rt("lede", "Intro paragraph", default="A members' club for adults 45+ to explore the world, reconnect with culture, and rediscover who you are — with people who feel like old friends."),
                 ],
             },
             {
@@ -1061,7 +1064,7 @@ PAGES = {
                 "label": "Call to action",
                 "fields": [
                     _lt("heading", "Heading", default="Ready to join the Collective?"),
-                    _rt("body", "Body", default="Membership is €20 a year. You will receive an order confirmation email plus a separate welcome email with how to access offers, join the community and book group trips."),
+                    _rt("body", "Body", default="Membership is €20 a year. Create your account and confirm your email, and we'll send the payment details plus a welcome message explaining member offers, the community, and group trips. It's a yearly membership — just let us know if you'd like to cancel."),
                     _lt("button_label", "Button label", default="Join the Collective"),
                     _lt("button_url", "Button URL", default="/account/signup"),
                 ],

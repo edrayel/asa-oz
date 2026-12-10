@@ -504,6 +504,12 @@ def inject_globals():
         # The header mega-menu cards: the home "Four ways to explore" items,
         # resolved unflattened (the flattened cms_home loses section keys).
         "explore_items": (cms.resolve("home", db.get_page_sections("home")).get("offerings") or {}).get("items") or [],
+        # Feedback form copy (now rendered on /contact, sourced from home CMS).
+        "cms_feedback": cms.resolve("home", db.get_page_sections("home")).get("feedback") or {},
+        # Brand strapline shown in the page loader (formerly the hero eyebrow).
+        "hero_strapline": (cms.resolve("home", db.get_page_sections("home")).get("hero") or {}).get("eyebrow") or "Asa-OZ · Culture · Community · Belonging",
+        # Latest published community story, shown on the offering pages.
+        "latest_story": (db.list_blog_posts(status="published", limit=1) or [None])[0],
         "captcha_on": lambda: captcha.enabled(),
         "csrf_input": csrf.render_input,
         "og_image_url": _og_image_url(request_path),
@@ -695,14 +701,18 @@ def sitemap():
     today = _dt.now().strftime("%Y-%m-%d")
     static_routes = [
         ("/", 1.0, today),
+        ("/collective", 0.9, today),
         ("/about", 0.8, today),
+        ("/experiences", 0.8, today),
+        ("/essentials", 0.7, today),
+        ("/discover", 0.8, today),
+        ("/blog", 0.7, today),
         ("/faq", 0.7, today),
         ("/terms", 0.5, today),
         ("/privacy", 0.5, today),
         ("/policies", 0.5, today),
         ("/contact", 0.8, today),
     ]
-    static_routes.insert(2, ("/essentials", 0.7, today))
     urls = []
     for path, priority, lastmod in static_routes:
         urls.append({
@@ -720,6 +730,16 @@ def sitemap():
             })
     except Exception as exc:  # noqa: BLE001
         app.logger.warning("sitemap: dynamic page list failed: %s", exc)
+    # Published stories
+    try:
+        for p in db.list_blog_posts(status="published"):
+            urls.append({
+                "loc": f"{BASE_URL}/blog/{p['slug']}",
+                "lastmod": ((p.get("published_at") or p.get("updated_at") or today)[:10] or today),
+                "priority": "0.6",
+            })
+    except Exception as exc:  # noqa: BLE001
+        app.logger.warning("sitemap: blog post list failed: %s", exc)
 
     xml_lines = ['<?xml version="1.0" encoding="UTF-8"?>',
                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

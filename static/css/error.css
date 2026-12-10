@@ -15,7 +15,7 @@
   padding: 4rem 1.5rem;
 }
 .error-page .eyebrow {
-  font-family: var(--sans, "Jost", system-ui, sans-serif);
+  font-family: var(--font-ui, "Jost", system-ui, sans-serif);
   font-size: 0.85rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -23,8 +23,8 @@
   margin-bottom: 0.8rem;
 }
 .error-page h1 {
-  font-family: var(--serif, "Fraunces", Georgia, serif);
-  font-weight: 400;
+  font-family: var(--font-head, "Jost", system-ui, sans-serif);
+  font-weight: 600;
   font-size: clamp(2rem, 4vw, 2.8rem);
   line-height: 1.15;
   margin: 0 0 1rem;

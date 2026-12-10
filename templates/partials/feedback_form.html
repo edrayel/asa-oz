@@ -1,0 +1,28 @@
+{# Anonymous site-improvement feedback, lives on the Contact page (moved off
+   the homepage so the homepage carries a single form: the hero signup).
+   Copy comes from the home CMS feedback section via cms_feedback. #}
+<section class="feedback-section" aria-label="Feedback">
+  <div class="feedback-wrap reveal">
+    <h2>{{ cms_feedback.title }}</h2>
+    <p class="feedback-lede">{{ cms_feedback.lede }}</p>
+    <form id="feedbackForm" action="{{ url_for('feedback') }}" method="POST" novalidate>
+      {{ csrf_input() }}
+      <div class="feedback-field">
+        <label for="fbCategory">{{ cms_feedback.topic_label }}</label>
+        <select id="fbCategory" name="category">
+          <option value="">{{ cms_feedback.topic_placeholder }}</option>
+          {% for cat in cms_feedback.categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="feedback-field">
+        <label for="fbText">{{ cms_feedback.feedback_label }}</label>
+        <textarea id="fbText" name="text" rows="4" placeholder="{{ cms_feedback.feedback_placeholder }}" required></textarea>
+      </div>
+      <button type="submit" class="feedback-submit">{{ cms_feedback.submit }}</button>
+      {{ captcha_field() }}
+      <p class="feedback-msg" id="feedbackMsg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>

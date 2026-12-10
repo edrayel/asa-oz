@@ -61,7 +61,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;1,400&family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}" />
   {% block styles %}{% endblock %}
   <script src="{{ url_for('static', filename='js/htmx.min.js') }}" defer></script>
@@ -69,6 +69,38 @@
   <script>window.ASA_SETTINGS = {{ settings | tojson }};</script>
 </head>
 <body>
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="page-loader-inner">
+      <span class="page-loader-fallback">Asa-OZ</span>
+      <img class="page-loader-logo" src="/images/AsaOZ_black_logo_transparent.png" alt="" onerror="this.style.display='none'; var f=this.previousElementSibling; if(f)f.style.display='block';" />
+      <p class="page-loader-strapline">{{ hero_strapline }}</p>
+      <span class="page-loader-bar" aria-hidden="true"></span>
+    </div>
+  </div>
+  <noscript><style>.page-loader { display: none !important; }</style></noscript>
+  <script>
+  (function () {
+    var loader = document.getElementById('pageLoader');
+    if (!loader) return;
+    var seen = false;
+    try { seen = window.sessionStorage.getItem('asaLoaderSeen') === '1'; } catch (e) {}
+    if (seen) { loader.classList.add('is-skipped'); return; }
+    try { window.sessionStorage.setItem('asaLoaderSeen', '1'); } catch (e) {}
+    var start = Date.now();
+    document.documentElement.classList.add('loader-active');
+    var done = false;
+    function hide() {
+      if (done) return; done = true;
+      loader.classList.add('is-done');
+      document.documentElement.classList.remove('loader-active');
+      setTimeout(function () { loader.remove(); }, 650);
+    }
+    window.addEventListener('load', function () {
+      setTimeout(hide, Math.max(0, 750 - (Date.now() - start)));
+    });
+    setTimeout(hide, 3500);
+  })();
+  </script>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <p class="sr-only" id="shareStatus" role="status" aria-live="polite"></p>
   {% block ambience %}

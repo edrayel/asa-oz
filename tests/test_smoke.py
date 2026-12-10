@@ -58,7 +58,7 @@ NAV_ENDPOINTS = [
 
 # Public legal and editorial pages. These render from CMS defaults rather than
 # hardcoded templates, so a bad default is invisible until the page is requested.
-PUBLIC_ENDPOINTS = ["index", "about", "essentials", "faq", "terms", "privacy", "policies", "contact"]
+PUBLIC_ENDPOINTS = ["index", "about", "collective", "experiences", "discover", "essentials", "faq", "terms", "privacy", "policies", "contact"]
 
 URL_FOR_RE = re.compile(r"url_for\(\s*['\"]([A-Za-z_][A-Za-z0-9_]*)['\"]")
 
@@ -262,6 +262,13 @@ class PublicPagesRender(unittest.TestCase):
         later = [nav.index('href="%s"' % p) for p in ("/blog", "/faq", "/contact")]
         self.assertLess(positions[-1], explore_pos)
         self.assertLess(explore_pos, later[0])
+        # Hero leads with the Collective; the Flash Sale banner is off.
+        home = client.get("/").get_data(as_text=True)
+        self.assertIn("Join the Collective", home)
+        self.assertNotIn('id="flashBanner"', home)
+        sitemap = client.get("/sitemap.xml").get_data(as_text=True)
+        for path in ("/collective", "/experiences", "/essentials", "/discover", "/blog"):
+            self.assertIn(path, sitemap)
 
     def test_legal_pages_have_no_editor_directives(self):
         """Source-document instructions must never reach a visitor."""

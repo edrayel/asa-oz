@@ -9,30 +9,36 @@
           <h1 class="reveal">{{ cms.hero.title }}</h1>
           <p class="lede reveal">{{ cms.hero.lede | safe }}</p>
           <p class="supporting reveal"{% if settings.get('show_supporting', '1') == '0' %} style="display:none;"{% endif %}>{{ cms.hero.supporting | safe }}</p>
-          <p class="eyebrow reveal">{{ cms.hero.eyebrow }}</p>
           <div id="notThisNote"{% if settings.get('show_not_this', '0') == '1' %} style="display:block;"{% else %} style="display:none;"{% endif %}>
             <p style="font-size:0.88rem; color:var(--ink); margin:0; line-height:1.6;"><strong style="color:var(--espresso);">{{ cms.hero.not_this_title }}</strong> {{ cms.hero.not_this_body | safe }}</p>
           </div>
 
-          {% if cms.signup.active and not settings.get('show_signup', '1') == '0' %}
-          <div class="signup reveal" id="signup">
-            <form id="journeyform" action="{{ url_for('journey_subscribe') }}" method="POST" novalidate
-                  hx-post="{{ url_for('journey_subscribe') }}" hx-target="#formMsg" hx-swap="innerHTML">
-              {{ csrf_input() }}
-              <input type="hidden" name="source" value="asa-oz-coming-soon" />
-              <input type="hidden" name="journey_stage" value="interest" />
-              <div class="journey-fields">
-                <div class="field-row">
-                  <input id="name" type="text" name="name" placeholder="{{ cms.signup.name_placeholder }}" aria-label="Name" autocomplete="name" />
-                  <input id="email" type="email" name="email" placeholder="{{ cms.signup.email_placeholder }}" aria-label="Email address" autocomplete="email" required />
-               </div>
-                {{ captcha_field() }}
-                <button type="submit">{{ cms.signup.button }}</button>
+          {% if cms.hero.cta_label or (cms.signup.active and not settings.get('show_signup', '1') == '0') %}
+          <div class="hero-conversion reveal">
+            {% if cms.hero.cta_label %}<a class="hero-join-btn" href="{{ cms.hero.cta_url }}">{{ cms.hero.cta_label }} &#8594;</a>{% endif %}
+            {% if cms.signup.active and not settings.get('show_signup', '1') == '0' %}
+            {% if cms.hero.cta_label %}<div class="hero-divider" aria-hidden="true"><span>or</span></div>{% endif %}
+            {% if cms.signup.intro %}<p class="hero-signup-intro">{{ cms.signup.intro }}</p>{% endif %}
+            <div class="signup" id="signup">
+              <form id="journeyform" action="{{ url_for('journey_subscribe') }}" method="POST" novalidate
+                    hx-post="{{ url_for('journey_subscribe') }}" hx-target="#formMsg" hx-swap="innerHTML">
+                {{ csrf_input() }}
+                <input type="hidden" name="source" value="homepage-hero" />
+                <input type="hidden" name="journey_stage" value="interest" />
+                <div class="journey-fields">
+                  <div class="field-row">
+                    <input id="email" type="email" name="email" placeholder="{{ cms.signup.email_placeholder }}" aria-label="Email address" autocomplete="email" required />
+                  </div>
+                  {{ captcha_field() }}
+                  <button type="submit">{{ cms.signup.button }}</button>
+                </div>
               </form>
             </div>
             <p class="note">{{ cms.signup.note }}</p>
+            {% endif %}
+            <div class="msg" id="formMsg" role="status" aria-live="polite"></div>
+          </div>
           {% endif %}
-          <div class="msg" id="formMsg" role="status" aria-live="polite"></div>
         </div>
 
         {% set marquee_count = marquee_images | length %}
@@ -167,8 +173,6 @@
         </div>
       </section>
 
-      {% include "partials/waitlist_band.html" %}
-
       {% if settings.get('show_faq_section', '1') != '0' %}<section class="faq" aria-label="Frequently asked questions">
         <h2 class="reveal">{{ cms.faq.prompt_title }}</h2>
         {% include "partials/faq_short.html" %}
@@ -194,33 +198,6 @@
           <p style="margin-top:1rem; font-size:0.82rem; color:var(--muted);">{{ cms.pricing.disclaimer_note | safe }}</p>
         </div>
       </section>{% endif %}
-
-      <section class="feedback-section" aria-label="Feedback">
-      {% with name='home-bottom', slot_id='3456789012' %}{% include "partials/ads.html" %}{% endwith %}
-        <div class="feedback-wrap reveal">
-          <h2>{{ cms.feedback.title }}</h2>
-          <p class="feedback-lede">{{ cms.feedback.lede }}</p>
-          <form id="feedbackForm" action="{{ url_for('feedback') }}" method="POST" novalidate>
-            {{ csrf_input() }}
-            <div class="feedback-field">
-              <label for="fbCategory">{{ cms.feedback.topic_label }}</label>
-              <select id="fbCategory" name="category">
-                <option value="">{{ cms.feedback.topic_placeholder }}</option>
-                {% for cat in cms.feedback.categories %}
-                <option value="{{ cat }}">{{ cat }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            <div class="feedback-field">
-              <label for="fbText">{{ cms.feedback.feedback_label }}</label>
-              <textarea id="fbText" name="text" rows="4" placeholder="{{ cms.feedback.feedback_placeholder }}" required></textarea>
-            </div>
-            <button type="submit" class="feedback-submit">{{ cms.feedback.submit }}</button>
-            {{ captcha_field() }}
-            <p class="feedback-msg" id="feedbackMsg" role="status" aria-live="polite"></p>
-          </form>
-        </div>
-      </section>
 
       {% if cms.custom_blocks.blocks %}
       {% set blocks = cms.custom_blocks.blocks %}

@@ -70,6 +70,16 @@
       </section>
       {% endif %}
 
+      {% if latest_story %}
+      <section class="page-section page-section--cont" aria-label="Latest community story">
+        <div class="page-block reveal" style="text-align:center; padding:2rem 0;">
+          <p class="eyebrow">From the community</p>
+          <h2><a href="{{ url_for('blog_post', slug=latest_story.slug) }}">{{ latest_story.title }}</a></h2>
+          {% if latest_story.summary %}<p style="color:var(--muted); max-width:640px; margin:0.8rem auto;">{{ latest_story.summary }}</p>{% endif %}
+          <p><a class="view-link" href="{{ url_for('blog_post', slug=latest_story.slug) }}">Read the story &#8594;</a></p>
+        </div>
+      </section>
+      {% endif %}
       <section class="page-section page-section--cont">
         <div class="page-block reveal" style="text-align:center; padding:3rem 0;">
           <h2>{{ discover_cta.heading }}</h2>

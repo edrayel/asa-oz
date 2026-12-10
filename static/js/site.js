@@ -161,6 +161,11 @@
         e.preventDefault();
         var topicSelect = document.getElementById('bTopic');
         if (topicSelect) topicSelect.value = topicLink.getAttribute('data-booking-topic');
+        var interest = topicLink.getAttribute('data-booking-interest');
+        if (interest) {
+          var msgField = document.getElementById('bMessage');
+          if (msgField) msgField.value = "I'm interested in " + interest + ". ";
+        }
         openBooking();
         return;
       }
@@ -225,6 +230,17 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && overlay.classList.contains('open')) { closeBooking(); resetForm(); }
     });
+  })();
+
+  // ---- Hero marquee: pause the decorative animation off-screen ----
+  (function () {
+    var marquee = document.querySelector('.hero-marquee');
+    if (!marquee || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        marquee.classList.toggle('is-paused', !entry.isIntersecting);
+      });
+    }, { threshold: 0 }).observe(marquee);
   })();
 
   // ---- Cookie consent (GDPR / Google Consent Mode v2) ----

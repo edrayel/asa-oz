@@ -8,32 +8,71 @@
         <p class="lede reveal">{{ collective_hero.lede | safe }}</p>
       </section>
 
+      {% if marquee_images %}
+      <div class="coll-marquee hero-marquee" aria-hidden="true">
+        <div class="coll-marquee-track">
+          {% for group in range(2) %}
+          <div class="coll-marquee-group"{% if group == 1 %} aria-hidden="true"{% endif %}>
+            {% for img in marquee_images %}<img src="{{ img }}" alt="" loading="lazy" decoding="async" />{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
       {% with name='collective-top', slot_id='7890123456' %}{% include "partials/ads.html" %}{% endwith %}
 
-      <section class="page-section">
-        <div class="page-block reveal">
-          <h2>{{ collective_what.heading }}</h2>
-          {{ collective_what.body | safe }}
-          {% if collective_what.pillars %}
-          <ul>
-            {% for value in collective_what.pillars %}
-            <li><strong>{{ value.name }}:</strong> {{ value.body }}</li>
-            {% endfor %}
-          </ul>
-          {% endif %}
+      <section class="page-section collective-what">
+        <div class="collective-what-grid">
+          <div class="collective-what-copy reveal">
+            <h2>{{ collective_what.heading }}</h2>
+            <div class="coll-what-body">{{ collective_what.body | safe }}</div>
+            <p class="coll-what-link"><a href="#collective-features">See member benefits &#8595;</a></p>
+          </div>
+          <div class="collective-media reveal">
+            <figure class="film-frame coll-film-frame">
+              <video class="film-video" poster="/images/journeys/about-asa-oz-short-poster.jpg" preload="metadata" autoplay muted loop playsinline aria-label="Asa-OZ community film">
+                <source src="/images/journeys/about-asa-oz-short.mp4" type="video/mp4">
+              </video>
+            </figure>
+            {% if marquee_images %}
+            <div class="coll-photo-pair">
+              {% if marquee_images[0] %}<img class="coll-photo" src="{{ marquee_images[0] }}" alt="Asa-OZ members sharing a journey" loading="lazy" decoding="async" />{% endif %}
+              {% if marquee_images[1] %}<img class="coll-photo coll-photo-offset" src="{{ marquee_images[1] }}" alt="Asa-OZ members together" loading="lazy" decoding="async" />{% endif %}
+            </div>
+            {% endif %}
+            <figcaption class="coll-caption">Travel, culture, and people who feel like old friends — the Collective in a sentence.</figcaption>
+          </div>
         </div>
+
+        {% if collective_what.pillars %}
+        <div class="pillar-grid">
+          {% for value in collective_what.pillars %}
+          {% set pillar_img = marquee_images[(loop.index0 + 2) % marquee_images|length] if marquee_images else none %}
+          <article class="pillar-card reveal">
+            {% if pillar_img %}<img class="pillar-img" src="{{ pillar_img }}" alt="" loading="lazy" decoding="async" />{% endif %}
+            <div class="pillar-body">
+              <span class="pillar-num" aria-hidden="true">0{{ loop.index }}</span>
+              <h3>{{ value.name }}</h3>
+              <p>{{ value.body }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% endif %}
       </section>
 
-      <section class="page-section page-section--cont">
+      <section class="page-section page-section--cont" id="collective-features">
         <div class="page-block reveal">
           <h2>{{ collective_features.heading }}</h2>
           {% if collective_features['items'] %}
-          <div class="feature-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; margin-top:1rem;">
+          <div class="benefit-grid">
             {% for item in collective_features['items'] %}
-            <div class="feature-card reveal">
+            <article class="benefit-card reveal">
+              <span class="benefit-num" aria-hidden="true">0{{ loop.index }}</span>
               <h3>{{ item.title }}</h3>
               <p>{{ item.body }}</p>
-            </div>
+            </article>
             {% endfor %}
           </div>
           {% endif %}
@@ -70,6 +109,16 @@
       </section>
       {% endif %}
 
+      {% if latest_story %}
+      <section class="page-section page-section--cont" aria-label="Latest community story">
+        <div class="page-block reveal" style="text-align:center; padding:2rem 0;">
+          <p class="eyebrow">From the community</p>
+          <h2><a href="{{ url_for('blog_post', slug=latest_story.slug) }}">{{ latest_story.title }}</a></h2>
+          {% if latest_story.summary %}<p style="color:var(--muted); max-width:640px; margin:0.8rem auto;">{{ latest_story.summary }}</p>{% endif %}
+          <p><a class="view-link" href="{{ url_for('blog_post', slug=latest_story.slug) }}">Read the story &#8594;</a></p>
+        </div>
+      </section>
+      {% endif %}
       <section class="page-section page-section--cont">
         <div class="page-block reveal" style="text-align:center; padding:3rem 0;">
           <h2>{{ collective_cta.heading }}</h2>

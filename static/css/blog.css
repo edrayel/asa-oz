@@ -121,7 +121,7 @@ a { color: inherit; text-decoration: none; }
   padding: 1.4rem 1.6rem; border-bottom: 1px solid rgba(111,90,63,0.18);
 }
 .booking-header h3 {
-  font-family: var(--serif); font-weight: 400; font-size: 1.3rem; color: var(--espresso);
+  font-family: var(--font-head); font-weight: 400; font-size: 1.3rem; color: var(--espresso);
   margin: 0;
 }
 .booking-close {
@@ -138,14 +138,14 @@ a { color: inherit; text-decoration: none; }
   display: flex; flex-direction: column; gap: 0.35rem;
 }
 .booking-field label {
-  font-family: var(--sans); font-size: 0.72rem; font-weight: 500;
+  font-family: var(--font-ui); font-size: 0.72rem; font-weight: 500;
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--cafe-ink);
 }
 .booking-field input,
 .booking-field textarea {
   border: 1px solid rgba(111,90,63,0.28);
   border-radius: 12px; padding: 0.75rem 1rem;
-  font-family: var(--sans); font-size: 0.95rem; color: var(--ink);
+  font-family: var(--font-body); font-size: 0.95rem; color: var(--ink);
   background: rgba(255,255,255,0.55); outline: none;
   transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease);
 }
@@ -172,7 +172,7 @@ a { color: inherit; text-decoration: none; }
 }
 .booking-btn {
   border: none; border-radius: 100px; padding: 0.85rem 1.6rem;
-  font-family: var(--sans); font-weight: 500; font-size: 0.82rem;
+  font-family: var(--font-ui); font-weight: 500; font-size: 0.82rem;
   letter-spacing: 0.14em; text-transform: uppercase; line-height: 1; cursor: pointer;
   transition: background 0.35s var(--ease), transform 0.35s var(--ease), opacity 0.35s var(--ease);
 }
@@ -195,7 +195,7 @@ a { color: inherit; text-decoration: none; }
   display: grid; place-items: center; font-size: 1.6rem;
 }
 .booking-confirmation h4 {
-  font-family: var(--serif); font-weight: 400; font-size: 1.2rem; color: var(--espresso); margin: 0;
+  font-family: var(--font-head); font-weight: 400; font-size: 1.2rem; color: var(--espresso); margin: 0;
 }
 .booking-confirmation p {
   font-size: 0.9rem; color: var(--ink); max-width: 38ch; line-height: 1.6;
@@ -223,7 +223,7 @@ a { color: inherit; text-decoration: none; }
   margin-right: auto;
 }
 .store-hero h1 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: clamp(2.2rem, 6vw, 4rem);
   line-height: 1.08;
@@ -254,7 +254,7 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid rgba(111, 90, 63, 0.28);
   background: transparent;
   color: var(--ink);
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-weight: 500;
   font-size: 0.78rem;
   letter-spacing: 0.12em;
@@ -308,16 +308,16 @@ a { color: inherit; text-decoration: none; }
 }
 .store-card .badge.virtual { background: var(--cafe-ink); }
 .store-card h3 {
-  font-family: var(--serif); font-weight: 400; font-size: 1.15rem;
+  font-family: var(--font-head); font-weight: 400; font-size: 1.15rem;
   color: var(--espresso); margin-top: 0.2rem;
 }
 .store-card .price {
-  font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--cafe-ink);
+  font-family: var(--font-head); font-style: italic; font-size: 1rem; color: var(--cafe-ink);
   margin-top: auto; padding-top: 0.4rem;
 }
 .store-card .add-btn {
   margin-top: 0.8rem; width: 100%; padding: 0.75rem; border-radius: 100px; border: 1px solid rgba(111,90,63,0.28);
-  background: transparent; color: var(--ink); font-family: var(--sans); font-weight: 500;
+  background: transparent; color: var(--ink); font-family: var(--font-ui); font-weight: 500;
   font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; cursor: pointer;
   transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
 }
@@ -339,7 +339,7 @@ a { color: inherit; text-decoration: none; }
   padding-top: 1rem;
 }
 .similar-section h2 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: clamp(1.4rem, 2.4vw, 1.9rem);
   color: var(--espresso);
@@ -411,7 +411,7 @@ a { color: inherit; text-decoration: none; }
   padding: 1.4rem 1.6rem; border-bottom: 1px solid rgba(111,90,63,0.18);
 }
 .cart-header h3 {
-  font-family: var(--serif); font-weight: 400; font-size: 1.25rem; color: var(--espresso);
+  font-family: var(--font-head); font-weight: 400; font-size: 1.25rem; color: var(--espresso);
 }
 .cart-close {
   width: 36px; height: 36px; border-radius: 100px; border: 1px solid rgba(111,90,63,0.25);
@@ -429,7 +429,7 @@ a { color: inherit; text-decoration: none; }
 }
 .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
 .cart-item-body { flex: 1; }
-.cart-item-body h4 { font-family: var(--serif); font-weight: 400; font-size: 1rem; color: var(--espresso); }
+.cart-item-body h4 { font-family: var(--font-head); font-weight: 400; font-size: 1rem; color: var(--espresso); }
 .cart-item-body .meta { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
 .cart-item-qty {
   display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.5rem;
@@ -451,12 +451,12 @@ a { color: inherit; text-decoration: none; }
 }
 .cart-total {
   display: flex; justify-content: space-between; align-items: baseline;
-  font-family: var(--serif); font-size: 1.1rem; color: var(--espresso); margin-bottom: 1rem;
+  font-family: var(--font-head); font-size: 1.1rem; color: var(--espresso); margin-bottom: 1rem;
 }
 .cart-total span:last-child { font-style: italic; }
 .cart-checkout {
   width: 100%; padding: 0.9rem; border-radius: 100px; border: none;
-  background: var(--espresso); color: var(--paper); font-family: var(--sans);
+  background: var(--espresso); color: var(--paper); font-family: var(--font-body);
   font-weight: 500; font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1;
   cursor: pointer; transition: background 0.35s var(--ease);
 }
@@ -485,7 +485,7 @@ footer {
   padding: 0 clamp(1.5rem, 4vw, 3rem);
 }
 .footer-brand b {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: 1.1rem;
   color: var(--espresso);
   font-weight: 500;
@@ -525,7 +525,7 @@ footer {
 }
 .footer-contact h4,
 .footer-proof h4 {
-  font-family: var(--sans);
+  font-family: var(--font-body);
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.18em;
@@ -664,7 +664,7 @@ input:focus-visible {
   .back-to-top { right: 0.9rem; bottom: 1rem; width: 36px; height: 36px; }
 }
 .eyebrow {
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.18em;
@@ -706,7 +706,7 @@ input:focus-visible {
   border-radius: 100px;
   background: var(--espresso);
   color: var(--paper);
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-weight: 500;
   font-size: 0.78rem;
   letter-spacing: 0.12em;
@@ -744,7 +744,7 @@ input:focus-visible {
   padding: 0.5rem 1.05rem;
   border: 1px solid rgba(111, 90, 63, 0.25);
   border-radius: 100px;
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -805,7 +805,7 @@ input:focus-visible {
 .blog-card-img { aspect-ratio: 16/10; background-size: cover; background-position: center; background-color: var(--cream); }
 .blog-card-body { flex: 1; display: flex; flex-direction: column; gap: 0.4rem; padding: clamp(1rem, 2vw, 1.4rem); }
 .blog-card-cat { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sage-deep); font-weight: 500; }
-.blog-card-title { font-family: var(--serif); font-weight: 400; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.25; color: var(--espresso); margin: 0; }
+.blog-card-title { font-family: var(--font-head); font-weight: 400; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.25; color: var(--espresso); margin: 0; }
 .blog-card-summary { color: var(--muted); font-size: 0.92rem; line-height: 1.55; margin: 0; }
 .blog-card-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: auto; padding-top: 0.7rem; font-size: 0.78rem; color: var(--tobacco); }
 
@@ -814,16 +814,16 @@ input:focus-visible {
 
 /* ---------- Single story ---------- */
 .blog-single-header { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
-.blog-single-title { font-family: var(--serif); font-weight: 400; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.15; color: var(--espresso); margin: 0.4rem 0 0.8rem; }
+.blog-single-title { font-family: var(--font-head); font-weight: 400; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.15; color: var(--espresso); margin: 0.4rem 0 0.8rem; }
 .blog-single-hero { width: 100%; aspect-ratio: 16/9; background-size: cover; background-position: center; background-color: var(--cream); border-radius: 18px; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
 .blog-single-body { font-size: 1.05rem; line-height: 1.75; color: var(--ink); }
 .blog-single-body p { margin: 0 0 1.1rem; }
-.blog-single-body h2, .blog-single-body h3 { font-family: var(--serif); font-weight: 400; color: var(--espresso); margin: 1.8rem 0 0.8rem; }
+.blog-single-body h2, .blog-single-body h3 { font-family: var(--font-head); font-weight: 400; color: var(--espresso); margin: 1.8rem 0 0.8rem; }
 .blog-single-body img { max-width: 100%; height: auto; border-radius: 10px; }
 .blog-single-body blockquote { border-left: 3px solid var(--cafe); margin: 1.2rem 0; padding: 0.3rem 1rem; color: var(--tobacco); font-style: italic; }
 .blog-single-body ul, .blog-single-body ol { padding-left: 1.4rem; margin: 0.6rem 0; }
 
-.blog-more-heading { font-family: var(--serif); font-weight: 400; font-size: clamp(1.4rem, 3vw, 1.9rem); color: var(--espresso); margin-bottom: 1.5rem; }
+.blog-more-heading { font-family: var(--font-head); font-weight: 400; font-size: clamp(1.4rem, 3vw, 1.9rem); color: var(--espresso); margin-bottom: 1.5rem; }
 .blog-back { text-align: center; padding: 0 0 clamp(2rem, 4vw, 3rem); }
 
 /* ---------- Submit ---------- */

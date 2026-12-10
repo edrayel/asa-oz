@@ -22,7 +22,7 @@
   border-radius: 0;
   text-align: center;
   font-size: clamp(1rem, 4vw, 1.35rem);
-  font-family: var(--sans);
+  font-family: var(--font-body);
   background: #fffdf8;
   color: var(--espresso, #2b2118);
   padding: 0;

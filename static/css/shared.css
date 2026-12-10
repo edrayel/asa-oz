@@ -20,8 +20,9 @@
   --ink: #3a2f22;
   --muted: #7d6e5b;
 
-  --serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --sans: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-head: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-ui: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Lato", "Segoe UI", Helvetica, Arial, sans-serif;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -31,7 +32,7 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
-  font-family: var(--sans);
+  font-family: var(--font-body);
   color: var(--ink);
   background: var(--paper);
   line-height: 1.65;
@@ -52,6 +53,67 @@ body {
  * was widening the document on some pages. Unlike overflow-x: hidden, clip does
  * not create a scroll container, so the sticky header keeps working. */
 html { overflow-x: clip; }
+
+/* ---------- Page loader (brand moment: logo above the strapline) ---------- */
+html.loader-active { overflow: hidden; }
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.55s var(--ease), visibility 0.55s;
+}
+.page-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.page-loader.is-skipped { display: none; }
+.page-loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 1.5rem;
+}
+.page-loader-logo { width: min(128px, 34vw); height: auto; display: block; }
+.page-loader-fallback {
+  display: none;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 2rem;
+  letter-spacing: 0.02em;
+  color: var(--espresso);
+}
+.page-loader-strapline {
+  margin-top: 1.15rem;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tobacco);
+}
+.page-loader-bar {
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 1.25rem;
+  border-radius: 2px;
+  background: var(--sage-deep);
+  transform-origin: left;
+  animation: page-loader-bar 1.1s var(--ease) forwards;
+}
+@keyframes page-loader-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loader-bar { animation: none; transform: scaleX(1); }
+}
+@media (max-width: 560px) {
+  .page-loader-strapline { font-size: 0.72rem; letter-spacing: 0.18em; }
+}
 
 /* ---------- Topbar ---------- */
 .site-topbar {
@@ -144,10 +206,10 @@ html { overflow-x: clip; }
   text-decoration: none;
   color: inherit;
 }
-.site-header .brand-logo-img { display: block; max-height: 48px; width: auto; transition: max-height 0.45s var(--ease); }
-.site-header.is-scrolled .brand-logo-img { max-height: 40px; }
+.site-header .brand-logo-img { display: block; max-height: 68px; width: auto; transition: max-height 0.45s var(--ease); }
+.site-header.is-scrolled .brand-logo-img { max-height: 54px; }
 .brand-logo-fallback {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 500;
   font-size: clamp(1.35rem, 2.4vw, 1.6rem);
   letter-spacing: 0.02em;
@@ -161,7 +223,8 @@ html { overflow-x: clip; }
 }
 .main-nav a {
   position: relative;
-  font-size: 0.8rem;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -183,7 +246,10 @@ html { overflow-x: clip; }
   transition: transform 0.4s var(--ease);
   border-radius: 2px;
 }
-.main-nav a:hover::before { transform: translateX(-50%) scaleX(1); }
+.main-nav a:hover::before,
+.nav-offerings-trigger:hover::before,
+.nav-offerings:hover .nav-offerings-trigger::before,
+.nav-offerings[aria-expanded="true"] .nav-offerings-trigger::before { transform: translateX(-50%) scaleX(1); }
 .main-nav a:hover { color: var(--espresso); }
 .main-nav a.active { color: var(--espresso); }
 .main-nav a.active::before { transform: translateX(-50%) scaleX(1); background: var(--sage-deep); }
@@ -191,12 +257,15 @@ html { overflow-x: clip; }
 /* Explore mega-menu: static trigger so the panel anchors to the sticky
  * header and spans its full width, with the four groups as cards inside a
  * measure matching .header-inner. */
-.nav-offerings { position: static; }
+.nav-offerings { position: static; display: flex; align-items: center; }
 .nav-offerings-trigger {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.8rem;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  line-height: 1.65;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -209,6 +278,7 @@ html { overflow-x: clip; }
 }
 .nav-offerings-trigger:hover { color: var(--espresso); }
 .nav-offerings-chevron { display: inline-flex; transition: transform 0.3s var(--ease); }
+.nav-offerings:hover .nav-offerings-chevron,
 .nav-offerings[aria-expanded="true"] .nav-offerings-chevron { transform: rotate(180deg); }
 
 .nav-offerings-dropdown {
@@ -228,10 +298,23 @@ html { overflow-x: clip; }
   transition: opacity 0.3s var(--ease), visibility 0.3s, transform 0.3s var(--ease);
   z-index: 40;
 }
-.nav-offerings[aria-expanded="true"] .nav-offerings-dropdown {
+.nav-offerings[aria-expanded="true"] .nav-offerings-dropdown,
+.nav-offerings:hover .nav-offerings-dropdown,
+.nav-offerings:focus-within .nav-offerings-dropdown {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
+}
+/* Hover bridge: the panel anchors to the header's bottom edge, below the
+ * trigger, so an invisible strip keeps the pointer "inside" the menu while
+ * the mouse travels from the trigger down to the panel. */
+.nav-offerings-dropdown::before {
+  content: "";
+  position: absolute;
+  top: -3rem;
+  left: 0;
+  right: 0;
+  height: 3rem;
 }
 .mega-menu-inner {
   display: grid;
@@ -266,7 +349,7 @@ html { overflow-x: clip; }
   margin-bottom: 0.4rem;
 }
 .mega-card-title {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: 1.08rem;
   font-weight: 600;
   letter-spacing: normal;
@@ -396,7 +479,7 @@ html { overflow-x: clip; }
   border-radius: 100px;
   background: var(--sage-deep);
   color: var(--paper);
-  font-family: var(--sans);
+  font-family: var(--font-body);
   font-size: 0.6rem;
   font-weight: 500;
   display: grid;
@@ -411,14 +494,14 @@ html { overflow-x: clip; }
  * header blocks in the page stylesheets (which load after this file). The
  * booking pill's vertical padding is sized to match the 40px cart icon, with
  * equal left/right padding so the label sits optically centred. */
-.site-header .main-nav a { font-size: 0.82rem; }
+.site-header .main-nav a { font-size: 0.88rem; }
 /* The booking button and the account link are the same control, so they get
    the same size and the same optical centring. */
 .site-header .header-booking,
 .site-header .header-account {
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   padding: 0.78rem 1.25rem;
-  height: 40px;
+  height: 42px;
 }
 /* The account icon has to sit inside the label's line, or it makes the link
    a few pixels taller than the button next to it. */
@@ -437,7 +520,7 @@ html { overflow-x: clip; }
   color: var(--espresso);
   padding: 0.5rem 0.95rem;
   border-radius: 100px;
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -452,13 +535,13 @@ html { overflow-x: clip; }
 .header-account:hover { background: var(--espresso); color: #fff; border-color: var(--espresso); }
 
 /* ---------- Mobile menu ---------- */
-/* The uppercase booking label sits optically high inside a `line-height: 1`
- * pill (the font's ascent is taller than its descent) and a touch left (the
- * trailing letter-space). Nudge it to the true optical centre. */
+/* The trailing letter-space makes the label look a touch left of centre;
+ * compensate horizontally only. Vertically the flex centring with
+ * line-height: 1 is already true-centre — an earlier translateY nudge
+ * pushed the text visibly low. */
 .site-header .header-booking-text,
 .site-header .header-account-text {
   display: inline-block;
-  transform: translateY(0.11em);
   margin-right: -0.12em;
 }
 .header-booking-icon { display: none; }
@@ -500,7 +583,7 @@ html { overflow-x: clip; }
   gap: 0.5rem;
 }
 .mobile-menu-nav a {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: clamp(2rem, 6vw, 3.2rem);
   font-weight: 400;
   color: var(--espresso);
@@ -543,7 +626,7 @@ footer {
   padding: 0 clamp(1.5rem, 4vw, 3rem);
 }
 .footer-brand b {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: 1.1rem;
   color: var(--espresso);
   font-weight: 500;
@@ -570,7 +653,7 @@ footer {
 .social-icons svg { width: 18px; height: 18px; }
 .footer-contact h4,
 .footer-proof h4 {
-  font-family: var(--sans);
+  font-family: var(--font-body);
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.18em;
@@ -668,7 +751,7 @@ footer .copy { font-size: 0.75rem; letter-spacing: 0.1em; color: var(--muted); }
   position: absolute; top: -4px; right: -4px;
   min-width: 16px; height: 16px; border-radius: 100px;
   background: var(--espresso); color: var(--paper);
-  font-family: var(--sans); font-size: 0.65rem; font-weight: 500;
+  font-family: var(--font-body); font-size: 0.65rem; font-weight: 500;
   display: grid; place-items: center;
   opacity: 0; transform: scale(0.6);
   transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
@@ -697,7 +780,7 @@ footer .copy { font-size: 0.75rem; letter-spacing: 0.1em; color: var(--muted); }
   padding: 1.4rem 1.6rem; border-bottom: 1px solid rgba(111,90,63,0.18);
 }
 .cart-header h3 {
-  font-family: var(--serif); font-weight: 400; font-size: 1.25rem; color: var(--espresso);
+  font-family: var(--font-head); font-weight: 400; font-size: 1.25rem; color: var(--espresso);
 }
 .cart-close {
   width: 36px; height: 36px; border-radius: 100px; border: 1px solid rgba(111,90,63,0.25);
@@ -712,12 +795,12 @@ footer .copy { font-size: 0.75rem; letter-spacing: 0.1em; color: var(--muted); }
 }
 .cart-total {
   display: flex; justify-content: space-between; align-items: baseline;
-  font-family: var(--serif); font-size: 1.1rem; color: var(--espresso); margin-bottom: 1rem;
+  font-family: var(--font-head); font-size: 1.1rem; color: var(--espresso); margin-bottom: 1rem;
 }
 .cart-total span:last-child { font-style: italic; }
 .cart-checkout {
   width: 100%; padding: 0.9rem; border-radius: 100px; border: none;
-  background: var(--espresso); color: var(--paper); font-family: var(--sans);
+  background: var(--espresso); color: var(--paper); font-family: var(--font-body);
   font-weight: 500; font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1;
   cursor: pointer; transition: background 0.35s var(--ease);
 }
@@ -785,7 +868,7 @@ html {
   flex-wrap: wrap;
 }
 .cookie-bar button {
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-weight: 500;
   font-size: 0.74rem;
   letter-spacing: 0.12em;
@@ -834,7 +917,7 @@ html {
 }
 .announcement-bar .announcement-link {
   display: inline-block;
-  font-family: var(--sans);
+  font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.7rem;
   letter-spacing: 0.12em;
@@ -885,7 +968,7 @@ html {
   gap: 0.5rem;
 }
 .flash-eyebrow {
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-weight: 700;
   font-size: 0.72rem;
   letter-spacing: 0.18em;
@@ -896,7 +979,7 @@ html {
   border-radius: 100px;
 }
 .flash-title {
-  font-family: var(--sans);
+  font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.9rem;
   letter-spacing: 0.04em;
@@ -942,7 +1025,7 @@ html {
   color: rgba(255,255,255,0.9);
 }
 .flash-cta {
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-weight: 700;
   font-size: 0.75rem;
   letter-spacing: 0.12em;
@@ -998,7 +1081,7 @@ html {
 }
 .scan-modal .scan-modal-copy { min-width: 0; }
 .scan-modal .scan-modal-copy h2 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: 1.15rem;
   color: var(--espresso);
@@ -1058,7 +1141,7 @@ html {
   padding: 1.4rem 1.6rem; border-bottom: 1px solid rgba(111,90,63,0.18);
 }
 .booking-header h3 {
-  font-family: var(--serif); font-weight: 400; font-size: 1.3rem; color: var(--espresso);
+  font-family: var(--font-head); font-weight: 400; font-size: 1.3rem; color: var(--espresso);
   margin: 0;
 }
 .booking-close {
@@ -1077,7 +1160,7 @@ html {
   display: flex; flex-direction: column; gap: 0.35rem;
 }
 .booking-field label {
-  font-family: var(--sans); font-size: 0.72rem; font-weight: 500;
+  font-family: var(--font-ui); font-size: 0.8rem; font-weight: 500;
   letter-spacing: 0.14em; text-transform: uppercase; line-height: 1; color: var(--cafe-ink);
 }
 .booking-field input,
@@ -1085,7 +1168,7 @@ html {
 .booking-field textarea {
   border: 1px solid rgba(111,90,63,0.28);
   border-radius: 12px; padding: 0.75rem 1rem;
-  font-family: var(--sans); font-size: 0.95rem; color: var(--ink);
+  font-family: var(--font-body); font-size: 0.95rem; color: var(--ink);
   background: rgba(255,255,255,0.55); outline: none;
   transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease);
 }
@@ -1114,7 +1197,7 @@ html {
 }
 .booking-btn {
   border: none; border-radius: 100px; padding: 0.85rem 1.6rem;
-  font-family: var(--sans); font-weight: 500; font-size: 0.82rem;
+  font-family: var(--font-ui); font-weight: 500; font-size: 0.82rem;
   letter-spacing: 0.14em; text-transform: uppercase; line-height: 1; cursor: pointer;
   transition: background 0.35s var(--ease), transform 0.35s var(--ease), opacity 0.35s var(--ease);
 }
@@ -1144,10 +1227,10 @@ html {
 .join-confirmation .confirm-icon {
   width: 52px; height: 52px; border-radius: 50%;
   background: var(--sage); color: var(--paper);
-  display: grid; place-items: center; font-size: 1.5rem; line-height: 1; font-style: normal; font-family: var(--sans);
+  display: grid; place-items: center; font-size: 1.5rem; line-height: 1; font-style: normal; font-family: var(--font-body);
 }
 .join-confirmation h4 {
-  font-family: var(--serif); font-weight: 400; font-size: 1.25rem;
+  font-family: var(--font-head); font-weight: 400; font-size: 1.25rem;
   color: var(--espresso); margin: 0;
 }
 .join-confirmation p {
@@ -1173,7 +1256,7 @@ html {
   display: grid; place-items: center; font-size: 1.6rem;
 }
 .booking-confirmation h4 {
-  font-family: var(--serif); font-weight: 400; font-size: 1.2rem; color: var(--espresso); margin: 0;
+  font-family: var(--font-head); font-weight: 400; font-size: 1.2rem; color: var(--espresso); margin: 0;
 }
 .booking-confirmation p {
   font-size: 0.9rem; color: var(--ink); max-width: 38ch; line-height: 1.6;
@@ -1280,12 +1363,12 @@ html {
 /* CMS content blocks (front-end) */
 .cms-block { margin: 1rem 0; }
 .cms-block--testimonial { background: #faf6ef; border-radius: 14px; padding: 1.5rem; }
-.cms-block--testimonial blockquote { font-family: var(--serif); font-size: 1.1rem; margin: 0 0 0.8rem; line-height: 1.5; }
+.cms-block--testimonial blockquote { font-family: var(--font-body); font-style: italic; font-size: 1.1rem; margin: 0 0 0.8rem; line-height: 1.5; }
 .cms-block--testimonial .cms-block-photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; margin-bottom: 0.8rem; }
 .cms-block--testimonial .cms-block-author { font-weight: 600; margin: 0; }
 .cms-block--testimonial .cms-block-author span { font-weight: 400; color: var(--muted); display: block; font-size: 0.85rem; }
 .cms-block--cta { text-align: center; background: #f3ecdf; border-radius: 14px; padding: 2rem 1.5rem; }
-.cms-block--cta h3 { font-family: var(--serif); font-size: 1.3rem; margin: 0 0 0.5rem; }
+.cms-block--cta h3 { font-family: var(--font-head); font-size: 1.3rem; margin: 0 0 0.5rem; }
 .cms-block--cta p { color: var(--muted); margin: 0 0 1rem; }
 .cms-block-grid { display: grid; gap: 1rem; margin: 1rem 0; }
 .cms-block-grid--2 { grid-template-columns: 1fr 1fr; }
@@ -1293,7 +1376,7 @@ html {
 .cms-block-grid--4 { grid-template-columns: repeat(4, 1fr); }
 .cms-block-grid-item { background: #faf6ef; border-radius: 12px; padding: 1.2rem; }
 .cms-block-grid-item img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 0.8rem; }
-.cms-block-grid-item h4 { font-family: var(--serif); margin: 0 0 0.3rem; font-size: 1rem; }
+.cms-block-grid-item h4 { font-family: var(--font-head); margin: 0 0 0.3rem; font-size: 1rem; }
 .cms-block-grid-item p { font-size: 0.88rem; color: var(--muted); margin: 0; }
 .cms-block--video { margin: 1.5rem 0; }
 .cms-block--video .video-embed { margin-bottom: 0.5rem; }
@@ -1429,8 +1512,8 @@ html {
   margin-bottom: 0.6rem;
 }
 .waitlist-band h2 {
-  font-family: var(--serif, Georgia, serif);
-  font-weight: 400;
+  font-family: var(--font-head, "Jost", system-ui, sans-serif);
+  font-weight: 600;
   font-size: clamp(1.8rem, 4vw, 2.6rem);
   line-height: 1.1;
   color: var(--espresso, #2b2118);
@@ -1455,7 +1538,7 @@ html {
   border: 1px solid rgba(111, 90, 63, 0.24);
   background: rgba(255, 255, 255, 0.6);
   color: var(--ink, #3a2f22);
-  font-family: var(--sans, system-ui, sans-serif);
+  font-family: var(--font-body, "Lato", system-ui, sans-serif);
   font-size: 0.95rem;
 }
 .waitlist-form input[type="email"]:focus {
@@ -1468,7 +1551,7 @@ html {
   border: 1px solid var(--espresso, #2b2118);
   background: var(--espresso, #2b2118);
   color: var(--paper, #faf5ec);
-  font-family: var(--sans, system-ui, sans-serif);
+  font-family: var(--font-ui, "Jost", system-ui, sans-serif);
   font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -1513,11 +1596,11 @@ html {
     }
     .brand-logo-img {
       display: block;
-      max-height: 36px;
+      max-height: 68px;
       width: auto;
     }
     .brand-logo-fallback {
-      font-family: var(--serif);
+      font-family: var(--font-head);
       font-weight: 500;
       font-size: clamp(1.35rem, 2.4vw, 1.6rem);
       letter-spacing: 0.02em;
@@ -1535,7 +1618,7 @@ html {
        color: var(--espresso);
        padding: 0.5rem 0.95rem;
        border-radius: 100px;
-       font-family: var(--sans);
+       font-family: var(--font-ui);
        font-size: 0.72rem;
        font-weight: 500;
        letter-spacing: 0.12em;
@@ -1565,7 +1648,8 @@ html {
         padding: 0.35rem 0;
         transition: color 0.35s var(--ease);
       }
-      .main-nav a::before {
+.main-nav a::before,
+.nav-offerings-trigger::before {
         content: "";
         position: absolute;
         bottom: 0;
@@ -1643,7 +1727,7 @@ html {
       gap: 0.5rem;
     }
     .mobile-menu-nav a {
-      font-family: var(--serif);
+      font-family: var(--font-head);
       font-size: clamp(2rem, 6vw, 3.2rem);
       font-weight: 400;
       color: var(--espresso);
@@ -1811,7 +1895,7 @@ html {
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
 }
 .xmas-title {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: clamp(1.6rem, 4vw, 2.4rem);
   color: var(--espresso);
@@ -1841,7 +1925,7 @@ html {
 }
 .xmas-cat-wide { grid-column: 1 / -1; }
 .xmas-cat h3 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: 1.1rem;
   color: var(--espresso);
@@ -1871,7 +1955,7 @@ html {
 }
 .xmas-cta {
   display: inline-block;
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-weight: 600;
   font-size: 0.78rem;
   letter-spacing: 0.12em;
@@ -1956,7 +2040,7 @@ html {
   padding: clamp(2.2rem, 6vh, 4rem) 0 clamp(1rem, 3vh, 2rem);
 }
 .store-hero h1 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: clamp(2.2rem, 6vw, 4rem);
   line-height: 1.08;
@@ -1983,7 +2067,7 @@ html {
   padding: 1.6rem 1.8rem;
 }
 .contact-card h3 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: 1.2rem;
   color: var(--espresso);
@@ -1996,7 +2080,7 @@ html {
 .contact-card li { font-size: 0.92rem; color: var(--ink); line-height: 1.6; }
 .field { display: grid; gap: 0.4rem; margin: 0.8rem 0; }
 .field label {
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2007,7 +2091,7 @@ html {
   border: 1px solid rgba(111, 90, 63, 0.25);
   border-radius: 12px;
   padding: 0.7rem 0.9rem;
-  font-family: var(--sans);
+  font-family: var(--font-body);
   font-size: 0.95rem;
   background: var(--paper);
   color: var(--ink);
@@ -2023,7 +2107,7 @@ html {
   color: var(--paper);
   padding: 0.7rem 1.25rem;
   border-radius: 100px;
-  font-family: var(--sans);
+  font-family: var(--font-ui);
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2048,7 +2132,7 @@ html {
   background: var(--paper);
 }
 .listening-card h3 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 400;
   font-size: 1.05rem;
   color: var(--espresso);

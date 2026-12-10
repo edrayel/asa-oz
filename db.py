@@ -258,7 +258,7 @@ DEFAULT_SETTINGS = {
     "show_store": "0",
     "simple_mode": "0",
     "show_not_this": "0",
-    "show_testimonials": "0",
+    "show_testimonials": "1",
     # Membership pricing is not final, so it is hidden unless an admin turns it
     # on. Applies to every fresh database, including production.
     "show_pricing": "0",
@@ -290,16 +290,17 @@ DEFAULT_SETTINGS = {
     # text/URL keys, not toggles).
     "announcement_enabled": "0",
     "announcement_text": "The Asa-OZ store is now also on Shopify and Etsy.",
-    "announcement_shopify_url": "https://wfgpv1-s8.myshopify.com",
+    "announcement_shopify_url": "https://asaoz.myshopify.com",
     "announcement_etsy_url": "https://www.etsy.com/shop/AsaOZ",
     # Christmas deals. Off by default: "1" shows a confetti + deals modal
     # advertising the December season (Flash Sales, Pre-Orders, Christmas
     # Specials, Bundles). Re-enable from /admin/settings if needed.
     "christmas_deals_enabled": "0",
-    # Flash Sale banner strip. Independent of the Christmas deals modal:
-    # "1" shows the countdown banner above the header even when the modal
-    # above is off.
-    "flash_sale_enabled": "1",
+    # Flash Sale banner strip. Off by default (seasonal: re-enable from
+    # /admin/settings only for a current promotion). Independent of the
+    # Christmas deals modal: "1" shows the countdown banner above the header
+    # even when the modal above is off.
+    "flash_sale_enabled": "0",
     # CMS-managed Christmas deals content + pre-order discount tiers (JSON).
     # Categories drive the modal; preorder_tiers drive the cart discount by
     # total quantity. Editable from /admin/settings.
