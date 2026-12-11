@@ -43,8 +43,10 @@ def csrf_token(client, path):
 
 def clean_members():
     """The suite shares one database: start every test from a clean slate."""
+    application._reset_rate_limits()
     conn = database.get_conn()
     conn.execute("DELETE FROM users WHERE role = 'member'")
+    conn.execute("DELETE FROM login_attempts")
     conn.execute("DELETE FROM testimonials")
     conn.execute("DELETE FROM feedback_items WHERE user_id != 0")
     conn.execute("DELETE FROM orders WHERE user_id != 0")

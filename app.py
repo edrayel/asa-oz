@@ -18,6 +18,8 @@ import base64
 import csv
 import io
 import re
+import threading
+import time
 import datetime
 from datetime import datetime as _dt
 from functools import wraps
@@ -905,6 +907,10 @@ def waitlist():
     problem = captcha.check_request()
     if problem:
         return render_template("partials/waitlist_result.html", problem=problem)
+    wait = _rate_wait([("forms", _client_ip())])
+    if wait:
+        return render_template("partials/waitlist_result.html", problem=_rate_message(wait))
+    _rate_record([("forms", _client_ip())])
     if not email or "@" not in email:
         return render_template("partials/waitlist_result.html", problem="Please enter a valid email address.")
     ok = db.add_waitlist(email, request.form.get("source", ""))
@@ -938,6 +944,15 @@ def booking():
         "other": "Something else",
     }
     topic = topic_labels.get((request.form.get("topic") or "").strip(), "")
+    pairs = [("forms", _client_ip()), ("email", email.strip().lower())]
+    wait = _rate_wait(pairs)
+    if wait:
+        return render_template("partials/journey_confirm.html", variant="error",
+                               title="Too many requests",
+                               body=_rate_message(wait),
+                               hint="Please try again in a moment.",
+                               closable=False)
+    _rate_record(pairs)
     errors = []
     if not name:
         errors.append("name")
@@ -977,6 +992,10 @@ def feedback():
     problem = captcha.check_request()
     if problem:
         return render_template("partials/feedback_result.html", problem=problem)
+    wait = _rate_wait([("forms", _client_ip())])
+    if wait:
+        return render_template("partials/feedback_result.html", problem=_rate_message(wait))
+    _rate_record([("forms", _client_ip())])
     if not text:
         return render_template("partials/feedback_result.html", problem="Please write a little something first.")
     db.add_feedback(category, text)
@@ -993,6 +1012,11 @@ def contact_msg():
     problem = captcha.check_request()
     if problem:
         return render_template("partials/contact_result.html", problem=problem)
+    pairs = [("forms", _client_ip()), ("email", email.strip().lower())]
+    wait = _rate_wait(pairs)
+    if wait:
+        return render_template("partials/contact_result.html", problem=_rate_message(wait))
+    _rate_record(pairs)
     if not all([name, email, message]):
         return render_template("partials/contact_result.html", problem="Please fill in every field.")
     db.add_contact(name, email, message)
@@ -1014,7 +1038,15 @@ def journey_subscribe():
         return render_template("partials/journey_confirm.html", variant="error",
                                title="We could not check that you are human",
                                body=problem,
+                                hint="Please try again in a moment.")
+    pairs = [("forms", _client_ip()), ("journey_email", email)]
+    wait = _rate_wait(pairs)
+    if wait:
+        return render_template("partials/journey_confirm.html", variant="error",
+                               title="Too many requests",
+                               body=_rate_message(wait),
                                hint="Please try again in a moment.")
+    _rate_record(pairs)
     if not email or "@" not in email:
         # Rendered as a card, not a caption: the old one-line <p> was small
         # and italic, so visitors assumed nothing had happened.
@@ -1250,16 +1282,98 @@ def sign_out():
 
 
 def _client_ip():
-    """Best-effort client IP for lockout keys.
+    """Best-effort client IP for lockout/rate-limit keys.
 
     Behind a proxy (Traefik in production) the socket address is the proxy,
-    so the forwarded header is only trusted when TRUST_PROXY is set.
+    so the forwarded header is only trusted when TRUST_PROXY is set. The
+    *last* X-Forwarded-For entry is the one the trusted proxy appended;
+    earlier entries are client-supplied and spoofable, so never key limits
+    on the first entry.
     """
     if os.environ.get("TRUST_PROXY") == "1":
         xff = request.headers.get("X-Forwarded-For")
         if xff:
-            return xff.split(",")[0].strip()
+            parts = [p.strip() for p in xff.split(",") if p.strip()]
+            if parts:
+                return parts[-1]
     return request.remote_addr or ""
+
+
+# ---------------------------------------------------------------------------
+# Submission rate limiting (brute-force / spam flood brake)
+#
+# The captcha slows bots down but each solve is cheap, and every public form
+# also sends email, so per-IP (and per-recipient-email) limits sit behind
+# it: too many attempts in a window blocks the bucket for a fixed period.
+# Limits are deliberately generous for real people (a household filing
+# feedback and a booking in one sitting is nowhere near them) and harsh
+# for floods. State is in-memory: production runs a single gunicorn worker,
+# and a restart clearing the buckets is acceptable for a brake, not a vault.
+# ---------------------------------------------------------------------------
+_RATE_LOCK = threading.Lock()
+_RATE_HITS = {}
+_RATE_BLOCKED = {}
+_RATE_LIMITS = {
+    "forms": (8, 600, 900),          # attempts, window secs, block secs (per IP)
+    "email": (3, 3600, 3600),        # ack/confirm emails per recipient address
+    "journey_email": (3, 3600, 3600),
+    "signup": (5, 600, 900),         # per IP
+    "signup_email": (3, 3600, 3600),
+}
+
+
+def _rate_wait(pairs):
+    """Seconds until a (bucket, ident) pair may submit again; 0 = allowed."""
+    now = time.monotonic()
+    wait = 0
+    with _RATE_LOCK:
+        for bucket, ident in pairs:
+            key = "%s:%s" % (bucket, ident)
+            until = _RATE_BLOCKED.get(key, 0.0)
+            if until > now:
+                wait = max(wait, int(until - now) + 1)
+                continue
+            _limit, window, _block = _RATE_LIMITS[bucket]
+            hits = _RATE_HITS.get(key)
+            if hits:
+                hits = [t for t in hits if now - t < window]
+                if hits:
+                    _RATE_HITS[key] = hits
+                else:
+                    _RATE_HITS.pop(key, None)
+    return wait
+
+
+def _rate_record(pairs):
+    """Count one attempt against each pair; arm the block at the limit."""
+    now = time.monotonic()
+    with _RATE_LOCK:
+        if len(_RATE_HITS) > 5000:  # opportunistic prune of stale buckets
+            for stale in [k for k, v in _RATE_BLOCKED.items() if v <= now]:
+                _RATE_BLOCKED.pop(stale, None)
+        for bucket, ident in pairs:
+            limit, window, block = _RATE_LIMITS[bucket]
+            key = "%s:%s" % (bucket, ident)
+            if _RATE_BLOCKED.get(key, 0.0) > now:
+                continue
+            hits = [t for t in _RATE_HITS.get(key, []) if now - t < window]
+            hits.append(now)
+            if len(hits) >= limit:
+                _RATE_BLOCKED[key] = now + block
+                _RATE_HITS.pop(key, None)
+            else:
+                _RATE_HITS[key] = hits
+
+
+def _reset_rate_limits():
+    with _RATE_LOCK:
+        _RATE_HITS.clear()
+        _RATE_BLOCKED.clear()
+
+
+def _rate_message(wait):
+    minutes = max(1, (int(wait) + 59) // 60)
+    return "Too many submissions. Please wait %d minute(s) and try again." % minutes
 
 
 @app.route("/admin/login", methods=["GET", "POST"])
@@ -2541,8 +2655,14 @@ def account_login():
             abort(400, "CSRF token missing or invalid")
         login = (request.form.get("login") or "").strip()
         password = request.form.get("password") or ""
+        wait = db.login_lockout(login, _client_ip())
+        if wait:
+            return render_template("account/login.html",
+                                   error=f"Too many failed attempts. Try again in {max(1, wait // 60)} minute(s).",
+                                   login=login), 429
         user = db.verify_user(login, password)
         if user:
+            db.clear_login_failures(login, _client_ip())
             sign_in(user)
             db.log_action(user["id"], user["username"], "member-sign-in", user["email"], user["role"])
             nxt = request.args.get("next") or ""
@@ -2569,6 +2689,12 @@ def account_signup():
                                    full_name=(request.form.get("full_name") or "")), 400
         email = (request.form.get("email") or "").strip().lower()
         full_name = (request.form.get("full_name") or "").strip()
+        pairs = [("signup", _client_ip()), ("signup_email", email)]
+        wait = _rate_wait(pairs)
+        if wait:
+            return render_template("account/signup.html", error=_rate_message(wait),
+                                   email=email, full_name=full_name), 429
+        _rate_record(pairs)
         password = request.form.get("password") or ""
         confirm = request.form.get("confirm") or ""
         if "@" not in email or "." not in email.split("@")[-1]:
