@@ -276,6 +276,10 @@ DEFAULT_SETTINGS = {
     # no account and no API key, and it is what stops the feedback and
     # contact spam. "0" turns it off (for debugging a submission).
     "captcha_enabled": "1",
+    # Booking ("Talk to us") submissions kill-switch. "0" makes /booking
+    # refuse every submission with a contact-us message; used to stop a
+    # mail flood without a deploy. Re-enable from /admin/settings.
+    "booking_enabled": "1",
     # Site-wide popup modal. Off by default: the seasonal (Thanksgiving)
     # popup is retired unless re-enabled. "1" shows the modal to visitors
     # shortly after landing. The image path and delay (seconds) are editable

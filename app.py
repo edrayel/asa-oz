@@ -923,6 +923,14 @@ def waitlist():
 @app.route("/booking", methods=["POST"])
 @csrf.require_csrf
 def booking():
+    if not db.setting_bool("booking_enabled", "1"):
+        return render_template("partials/journey_confirm.html", variant="error",
+                               title="Booking temporarily unavailable",
+                               body="Our booking form is temporarily paused. "
+                                    "Please use the contact form instead and "
+                                    "we'll arrange a call.",
+                               hint="Please try again in a moment.",
+                               closable=False)
     problem = captcha.check_request()
     if problem:
         return render_template("partials/journey_confirm.html", variant="error",
@@ -944,7 +952,7 @@ def booking():
         "other": "Something else",
     }
     topic = topic_labels.get((request.form.get("topic") or "").strip(), "")
-    pairs = [("forms", _client_ip()), ("email", email.strip().lower())]
+    pairs = [("forms", _client_ip()), ("email", email.strip().lower()), ("booking_global", "all")]
     wait = _rate_wait(pairs)
     if wait:
         return render_template("partials/journey_confirm.html", variant="error",
@@ -1315,6 +1323,7 @@ _RATE_HITS = {}
 _RATE_BLOCKED = {}
 _RATE_LIMITS = {
     "forms": (8, 600, 900),          # attempts, window secs, block secs (per IP)
+    "booking_global": (20, 3600, 3600),  # all booking submissions site-wide
     "email": (3, 3600, 3600),        # ack/confirm emails per recipient address
     "journey_email": (3, 3600, 3600),
     "signup": (5, 600, 900),         # per IP

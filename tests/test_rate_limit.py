@@ -84,6 +84,31 @@ class FormsFlooding(unittest.TestCase):
         self.assertEqual(len(database.list_feedback()), before + 8)
 
 
+class BookingKillSwitch(unittest.TestCase):
+    def setUp(self):
+        application._reset_rate_limits()
+        self.client = flask_app.test_client()
+
+    def tearDown(self):
+        database.set_setting("booking_enabled", "1")
+        application._reset_rate_limits()
+
+    def test_booking_disabled_setting_refuses_submission(self):
+        database.set_setting("booking_enabled", "0")
+        before = len([b for b in database.list_bookings()
+                      if b["email"] == "killswitch@example.com"])
+        token = csrf_token(self.client, "/")
+        response = self.client.post("/booking", data={
+            "name": "Probe", "email": "killswitch@example.com",
+            "topic": "other", "message": "hello", "_csrf": token,
+            "altcha": captcha.solve_for_tests(),
+        })
+        self.assertIn("temporarily unavailable", response.get_data(as_text=True))
+        after = len([b for b in database.list_bookings()
+                     if b["email"] == "killswitch@example.com"])
+        self.assertEqual(before, after)
+
+
 class MemberLoginLockout(unittest.TestCase):
     def setUp(self):
         application._reset_rate_limits()
