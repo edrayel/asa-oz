@@ -8,10 +8,10 @@ import json
 
 import api_catalog
 
-_TITLE = "Asa-OZ Management API"
+_TITLE = "Asa-OZ™ Management API"
 _VERSION = "1.0.0"
 _DESCRIPTION = (
-    "JSON REST API for managing the Asa-OZ site. All endpoints require a "
+    "JSON REST API for managing the Asa-OZ™ site. All endpoints require a "
     "Bearer token from ASAOZ_API_KEY. Mutations are audited."
 )
 

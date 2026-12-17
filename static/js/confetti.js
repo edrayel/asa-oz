@@ -1,4 +1,4 @@
-/* Asa-OZ confetti — a lightweight canvas confetti burst.
+/* Asa-OZ™ confetti — a lightweight canvas confetti burst.
    No dependencies. window.AsaConfetti.burst(canvas, opts) fires a short,
    self-cleaning shower of paper pieces in the brand palette. */
 (function () {

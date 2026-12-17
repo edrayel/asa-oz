@@ -37,7 +37,7 @@
 - **Responsive Grid**: CSS Grid for the arch placement. Each card’s `translateY`, `scale`, and `rotate` are set via CSS custom properties (`--arch-y`, `--arch-scale`, `--arch-rotate`) updated by JS mouse/touch handlers.
 
 ### Section Placement & Structure
-- Add a new `<section class="gallery" aria-label="Moments from AsaOZ">` after **What To Expect** and before **Who AsaOZ Is For**.
+- Add a new `<section class="gallery" aria-label="Moments from AsaOZ™">` after **What To Expect** and before **Who AsaOZ™ Is For**.
 - Copy reference: "Photos from cultural experiences, group discussions, nature, heritage sites, shared meals, workshops."
 - Heading: inline with existing serif style, e.g., "Moments of return."
 
@@ -119,7 +119,7 @@
 
 ### B. New HTML
 ```html
-<section class="gallery" aria-label="Moments from AsaOZ">
+<section class="gallery" aria-label="Moments from AsaOZ™">
   <h2 class="reveal">Moments of return</h2>
   <div class="gallery-stage reveal">
     <button class="gallery-nav prev" aria-label="Previous">←</button>
@@ -174,7 +174,7 @@
 ## 6. Open Decisions
 
 **Where should the gallery section live on the homepage?**
-- **Recommended**: Between **What To Expect** and **Who AsaOZ Is For**, because social proof naturally softens the transition from "what you get" to "who this is for."
+- **Recommended**: Between **What To Expect** and **Who AsaOZ™ Is For**, because social proof naturally softens the transition from "what you get" to "who this is for."
 - Alternative: Place after **Meet the Founder** so the founder’s personal photos bookend the testimonial ribbon.
 
 **Which image source do we use for the interim gallery?**

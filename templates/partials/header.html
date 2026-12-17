@@ -1,9 +1,9 @@
 {% from "partials/macros.html" import icon_svg as icon %}
 {# Explore mega-menu, rendered immediately after the About nav item so the
-   header follows: Home -> About -> Explore -> Stories -> FAQ -> Contact. #}
+   header follows: Home -> About -> Explore -> Blog -> FAQ -> Contact. #}
 {% macro explore_menu() %}
       <div class="nav-offerings" aria-label="Explore">
-        <button type="button" class="nav-offerings-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Explore AsaOZ">
+        <button type="button" class="nav-offerings-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Explore AsaOZ™">
           Explore
           <span class="nav-offerings-chevron">{{ icon('<polyline points="6 9 12 15 18 9"/>', 14) }}</span>
         </button>
@@ -21,22 +21,22 @@
             {% endfor %}
           {% else %}
             <a class="mega-card" href="{{ url_for('collective') }}" role="menuitem">
-              <span class="mega-card-title">AsaOZ Collective</span>
+              <span class="mega-card-title">AsaOZ™ Collective</span>
               <span class="mega-card-text">Membership community for cultural travel</span>
               <span class="mega-card-link">Explore &#8594;</span>
             </a>
             <a class="mega-card" href="{{ url_for('experiences') }}" role="menuitem">
-              <span class="mega-card-title">AsaOZ Experiences</span>
+              <span class="mega-card-title">AsaOZ™ Experiences</span>
               <span class="mega-card-text">Cultural hosting and adventures</span>
               <span class="mega-card-link">Explore &#8594;</span>
             </a>
             <a class="mega-card" href="{{ url_for('essentials') }}" role="menuitem">
-              <span class="mega-card-title">AsaOZ Essentials</span>
+              <span class="mega-card-title">AsaOZ™ Essentials</span>
               <span class="mega-card-text">Merchandise, journals and travel accessories</span>
               <span class="mega-card-link">Shop now &#8594;</span>
             </a>
             <a class="mega-card" href="{{ url_for('discover') }}" role="menuitem">
-              <span class="mega-card-title">AsaOZ Discover</span>
+              <span class="mega-card-title">AsaOZ™ Discover</span>
               <span class="mega-card-text">E-books, digital products and workshops</span>
               <span class="mega-card-link">Explore &#8594;</span>
             </a>
@@ -49,13 +49,13 @@
   <div class="header-inner">
     <div class="brand">
       <a href="{{ url_for('index') }}" class="brand-link">
-        <span class="brand-logo-fallback">Asa-OZ</span>
+        <span class="brand-logo-fallback">Asa-OZ™</span>
         {% if brand_settings.logo %}
-          <img class="brand-logo-img" src="{{ brand_settings.logo }}" alt="{{ brand_settings.logo_alt or 'Asa-OZ' }}"
+          <img class="brand-logo-img" src="{{ brand_settings.logo }}" alt="{{ brand_settings.logo_alt or 'Asa-OZ™' }}"
             onload="var f=this.previousElementSibling; if(f&&f.classList.contains('brand-logo-fallback'))f.style.display='none';"
             onerror="this.style.display='none';">
         {% else %}
-          <img class="brand-logo-img" src="/images/AsaOZ_black_logo_transparent.png" alt="Asa-OZ"
+          <img class="brand-logo-img" src="/images/AsaOZ_black_logo_transparent.png" alt="Asa-OZ™"
             onload="var f=this.previousElementSibling; if(f&&f.classList.contains('brand-logo-fallback'))f.style.display='none';"
             onerror="this.style.display='none';">
         {% endif %}
@@ -69,7 +69,7 @@
         {% if not explore_shown.done and (item.url or '').rstrip('/') == '/about' %}{{ explore_menu() }}{% set explore_shown.done = true %}{% endif %}
       {% endfor %}
       {% else %}
-      {% set items = [('index','Home'), ('about','About'), ('blog','Stories'), ('faq','FAQ'), ('contact','Contact')] %}
+      {% set items = [('index','Home'), ('about','About'), ('blog','Blog'), ('faq','FAQ'), ('contact','Contact')] %}
       {% for endpoint, label in items %}
         <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active"{% endif %}>{{ label }}</a>
         {% if endpoint == 'about' %}{{ explore_menu() }}{% set explore_shown.done = true %}{% endif %}

@@ -1,4 +1,4 @@
-"""Asa-OZ — Flask + Jinja2 + SQLite + HTMX application.
+"""Asa-OZ™ — Flask + Jinja2 + SQLite + HTMX application.
 
 Migration of the legacy static site (index/store/product/about/faq/terms/
 privacy/contact/admin) into a server-rendered, dynamic app:
@@ -82,7 +82,7 @@ app.config.update(
     SEND_FILE_MAX_AGE_DEFAULT=60 * 60 * 24 * 7,  # 1 week for /images, /static
     # Pick up template edits without a restart outside production, so the CMS
     # chrome can be changed while the dev server is running.
-    TEMPLATES_AUTO_RELOAD=os.environ.get("FLASK_ENV") != "production",
+    TEMPLATES_AUTO_RELOAD=os.environ.get("APP_ENV") != "prod",
 )
 
 
@@ -509,7 +509,7 @@ def inject_globals():
         # Feedback form copy (now rendered on /contact, sourced from home CMS).
         "cms_feedback": cms.resolve("home", db.get_page_sections("home")).get("feedback") or {},
         # Brand strapline shown in the page loader (formerly the hero eyebrow).
-        "hero_strapline": (cms.resolve("home", db.get_page_sections("home")).get("hero") or {}).get("eyebrow") or "Asa-OZ · Culture · Community · Belonging",
+        "hero_strapline": (cms.resolve("home", db.get_page_sections("home")).get("hero") or {}).get("eyebrow") or "Asa-OZ™ · Culture · Community · Belonging",
         # Latest published community story, shown on the offering pages.
         "latest_story": (db.list_blog_posts(status="published", limit=1) or [None])[0],
         "captcha_on": lambda: captcha.enabled(),
@@ -2315,7 +2315,10 @@ def admin_settings():
         boolean_keys = [k for k in db.DEFAULT_SETTINGS.keys()
                         if k not in ("popup_image", "popup_delay",
                                      "announcement_text", "announcement_shopify_url",
-                                     "announcement_etsy_url", "christmas_deals_config")]
+                                     "announcement_etsy_url", "christmas_deals_config",
+                                     "social_instagram_url", "social_facebook_url",
+                                     "social_x_url", "social_tiktok_url",
+                                     "social_youtube_url", "social_linkedin_url")]
         mapping = {k: ("1" if k in request.form else "0") for k in boolean_keys}
         mapping["popup_image"] = (request.form.get("popup_image", "") or "").strip() \
             or db.DEFAULT_SETTINGS.get("popup_image", "")
@@ -2325,6 +2328,11 @@ def admin_settings():
             or db.DEFAULT_SETTINGS.get("announcement_shopify_url", "")
         mapping["announcement_etsy_url"] = (request.form.get("announcement_etsy_url", "") or "").strip() \
             or db.DEFAULT_SETTINGS.get("announcement_etsy_url", "")
+        _current = db.get_settings()
+        for _key in ("social_instagram_url", "social_facebook_url", "social_x_url",
+                     "social_tiktok_url", "social_youtube_url", "social_linkedin_url"):
+            _raw = request.form.get(_key)
+            mapping[_key] = (_raw if _raw is not None else _current.get(_key, "")).strip()
         try:
             delay = float(request.form.get("popup_delay", db.DEFAULT_SETTINGS.get("popup_delay", "2")))
         except (TypeError, ValueError):
@@ -2607,7 +2615,7 @@ def admin_brand():
         brand = json.loads(raw) if raw else {}
     except (ValueError, TypeError):
         brand = {}
-    defaults = {"logo": "/images/AsaOZ_black_logo_transparent.png", "logo_alt": "Asa-OZ", "favicon": ""}
+    defaults = {"logo": "/images/AsaOZ_black_logo_transparent.png", "logo_alt": "Asa-OZ™", "favicon": ""}
     defaults.update(brand)
     return render_template("admin/brand.html", brand=defaults, media=_media_library())
 
@@ -2624,7 +2632,7 @@ def _inject_nav_and_brand():
         brand = json.loads(raw) if isinstance(raw, str) else raw
     except (ValueError, TypeError):
         brand = {}
-    defaults = {"logo": "/images/AsaOZ_black_logo_transparent.png", "logo_alt": "Asa-OZ", "favicon": ""}
+    defaults = {"logo": "/images/AsaOZ_black_logo_transparent.png", "logo_alt": "Asa-OZ™", "favicon": ""}
     defaults.update(brand if brand else {})
     return {
         "nav_items": nav,

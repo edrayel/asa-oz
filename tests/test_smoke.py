@@ -83,6 +83,13 @@ def admin_templates():
     return sorted(out)
 
 
+def csrf_token(client, path):
+    html = client.get(path).get_data(as_text=True)
+    marker = 'name="_csrf" value="'
+    assert marker in html, "no CSRF token on %s" % path
+    return html.split(marker, 1)[1].split('"', 1)[0]
+
+
 def sign_in(client, username="admin"):
     """Sign a real account into the test client.
 
@@ -309,6 +316,129 @@ class PublicPagesRender(unittest.TestCase):
             % lists,
         )
         self.assertNotIn("<ul></ul>", body, "an empty list was rendered")
+
+
+class SocialLinksSettings(unittest.TestCase):
+    """Social icons are CMS controlled.
+
+    A platform with a valid http(s) URL renders a real link. An empty value,
+    "#", or any non-http(s) value hides that icon. The JSON-LD sameAs list
+    must contain only valid http(s) URLs - never "#", javascript:, or empty
+    values.
+    """
+
+    KEYS = (
+        "social_instagram_url", "social_facebook_url", "social_x_url",
+        "social_tiktok_url", "social_youtube_url", "social_linkedin_url",
+    )
+
+    def setUp(self):
+        flask_app.config["TESTING"] = True
+        self.client = flask_app.test_client()
+        self.saved = {k: database.get_settings().get(k, "") for k in self.KEYS}
+
+    def tearDown(self):
+        for k, v in self.saved.items():
+            database.set_setting(k, v)
+
+    def _set(self, **urls):
+        for k in self.KEYS:
+            database.set_setting(k, urls.get(k, ""))
+
+    def _social_links(self, body):
+        """Return [(label, href)] for every social icon anchor."""
+        out = []
+        for m in re.finditer(r'<a\s+([^>]*)>', body):
+            attrs = m.group(1)
+            label = re.search(r'aria-label="(Instagram|Facebook|X|TikTok|YouTube|LinkedIn)"', attrs)
+            if not label:
+                continue
+            href = re.search(r'href="([^"]*)"', attrs)
+            href = href.group(1) if href else None
+            out.append((label.group(1), href))
+        return out
+
+    def test_empty_urls_hide_icons(self):
+        self._set()
+        body = self.client.get("/").get_data(as_text=True)
+        self.assertEqual(self._social_links(body), [])
+        about = self.client.get("/about").get_data(as_text=True)
+        self.assertEqual(self._social_links(about), [])
+
+    def test_hash_and_invalid_urls_hide_icons(self):
+        self._set(
+            social_instagram_url="#",
+            social_facebook_url="javascript:alert(1)",
+            social_x_url="",
+            social_tiktok_url="ftp://example.com/x",
+            social_youtube_url="   ",
+            social_linkedin_url="#",
+        )
+        body = self.client.get("/").get_data(as_text=True)
+        self.assertEqual(self._social_links(body), [])
+
+    def test_valid_urls_render_live_icons(self):
+        self._set(
+            social_instagram_url="https://instagram.com/asa-oz",
+            social_facebook_url="https://facebook.com/asa-oz",
+            social_x_url="https://x.com/asa-oz",
+            social_tiktok_url="https://tiktok.com/@asa-oz",
+            social_youtube_url="https://youtube.com/@asa-oz",
+            social_linkedin_url="https://linkedin.com/company/asa-oz",
+        )
+        body = self.client.get("/").get_data(as_text=True)
+        links = self._social_links(body)
+        # Six platforms x three render slots (topbar, footer, mobile menu).
+        self.assertEqual(len(links), 18)
+        self.assertEqual(len({label for label, _ in links}), 6)
+        for label, href in links:
+            self.assertTrue(href.startswith("https://"), (label, href))
+        self.assertIn('target="_blank"', body)
+
+    def test_jsonld_sameas_mirrors_valid_urls(self):
+        self._set(
+            social_instagram_url="https://instagram.com/asa-oz",
+            social_facebook_url="#",
+            social_x_url="javascript:alert(1)",
+            social_tiktok_url="",
+            social_youtube_url="https://youtube.com/@asa-oz",
+            social_linkedin_url="",
+        )
+        import json
+        body = self.client.get("/").get_data(as_text=True)
+        match = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', body, re.S)
+        self.assertIsNotNone(match)
+        data = json.loads(match.group(1))
+        for url in ("https://instagram.com/asa-oz", "https://youtube.com/@asa-oz"):
+            self.assertIn(url, data["sameAs"])
+        for bad in ("#", "javascript:alert(1)"):
+            self.assertNotIn(bad, data["sameAs"])
+        self.assertTrue(all(u.startswith("http") for u in data["sameAs"]))
+
+    def test_admin_settings_persist_and_hide_on_hash_or_empty(self):
+        """Saving the settings form stores URLs; empty/# hides the icon."""
+        self._set()
+        client = flask_app.test_client()
+        sign_in(client)
+        token = csrf_token(client, "/admin/settings")
+        data = {"_csrf": token, "show_signup": "1"}
+        for k in self.KEYS:
+            data[k] = ""
+        data["social_instagram_url"] = "https://instagram.com/asa-oz"
+        data["social_facebook_url"] = "#"
+        response = client.post("/admin/settings", data=data)
+        self.assertEqual(response.status_code, 302)
+        saved = database.get_settings()
+        self.assertEqual(saved["social_instagram_url"], "https://instagram.com/asa-oz")
+        self.assertEqual(saved["social_facebook_url"], "#")
+        self.assertEqual(saved["social_x_url"], "")
+        body = client.get("/").get_data(as_text=True)
+        links = self._social_links(body)
+        labels = [label for label, _ in links]
+        # Instagram appears in all three slots; Facebook/# and empties do not.
+        self.assertEqual(labels.count("Instagram"), 3)
+        self.assertNotIn("Facebook", labels)
+        self.assertNotIn("X", labels)
 
 
 class TemplateIntegrity(unittest.TestCase):

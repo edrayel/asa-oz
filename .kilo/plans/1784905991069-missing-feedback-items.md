@@ -12,10 +12,10 @@
 | Tagline: "Identity • Culture • Belonging" | ✅ eyebrow in hero |
 | H1: "Return to Self." | ✅ hero h1 |
 | Value proposition + supporting line | ✅ hero lede + supporting |
-| "A AsaOZ" typo | ✅ already fixed |
+| "A AsaOZ™" typo | ✅ already fixed |
 | How It Works (4-step) | ✅ in-page section |
 | What To Expect (5 items) | ✅ in-page section |
-| Who AsaOZ Is For (5 bullets) | ✅ in-page section |
+| Who AsaOZ™ Is For (5 bullets) | ✅ in-page section |
 | Founder bio (Ifeoma Adaora) | ✅ in .founder block |
 | Trust note / not therapy disclaimer | ✅ FAQ + earmarked |
 | Social proof rotator (text only) | ✅ testimonial ribbon |

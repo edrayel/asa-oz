@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ collective_hero.title }} | Asa-OZ{% endblock %}
+{% block title %}{{ collective_hero.title }} | Asa-OZ™{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">{% endblock %}
 {% block main %}
       <section class="store-hero">
@@ -31,14 +31,14 @@
           </div>
           <div class="collective-media reveal">
             <figure class="film-frame coll-film-frame">
-              <video class="film-video" poster="/images/journeys/about-asa-oz-short-poster.jpg" preload="metadata" autoplay muted loop playsinline aria-label="Asa-OZ community film">
+              <video class="film-video" poster="/images/journeys/about-asa-oz-short-poster.jpg" preload="metadata" autoplay muted loop playsinline aria-label="Asa-OZ™ community film">
                 <source src="/images/journeys/about-asa-oz-short.mp4" type="video/mp4">
               </video>
             </figure>
             {% if marquee_images %}
             <div class="coll-photo-pair">
-              {% if marquee_images[0] %}<img class="coll-photo" src="{{ marquee_images[0] }}" alt="Asa-OZ members sharing a journey" loading="lazy" decoding="async" />{% endif %}
-              {% if marquee_images[1] %}<img class="coll-photo coll-photo-offset" src="{{ marquee_images[1] }}" alt="Asa-OZ members together" loading="lazy" decoding="async" />{% endif %}
+              {% if marquee_images[0] %}<img class="coll-photo" src="{{ marquee_images[0] }}" alt="Asa-OZ™ members sharing a journey" loading="lazy" decoding="async" />{% endif %}
+              {% if marquee_images[1] %}<img class="coll-photo coll-photo-offset" src="{{ marquee_images[1] }}" alt="Asa-OZ™ members together" loading="lazy" decoding="async" />{% endif %}
             </div>
             {% endif %}
             <figcaption class="coll-caption">Travel, culture, and people who feel like old friends — the Collective in a sentence.</figcaption>

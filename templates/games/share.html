@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Sudoku Score | Asa-OZ{% endblock %}
+{% block title %}Sudoku Score | Asa-OZ™{% endblock %}
 {% block head %}
-<meta property="og:title" content="I scored {{ row['score'] }} on Asa-OZ Sudoku" />
+<meta property="og:title" content="I scored {{ row['score'] }} on Asa-OZ™ Sudoku" />
 <meta property="og:description" content="A quiet puzzle for a curious mind. Can you beat my score?" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="{{ url_for('sudoku_share', score_id=row['id'], _external=True) }}" />
 <meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="I scored {{ row['score'] }} on Asa-OZ Sudoku" />
+<meta name="twitter:title" content="I scored {{ row['score'] }} on Asa-OZ™ Sudoku" />
 <meta name="twitter:description" content="Can you beat my score?" />
 {% endblock %}
 {% block main %}

@@ -1,4 +1,4 @@
-# Asa-OZ — Agent Guide
+# Asa-OZ™ — Agent Guide
 
 Flask + SQLite + HTMX site and CMS. Production runs on the VPS (Docker Compose behind Traefik); `DEPLOY.md` is the full production runbook (§ 11 covers the VPS).
 

@@ -47,5 +47,5 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5000"))
     host = os.environ.get("HOST", "127.0.0.1")
     debug = APP_ENV == "dev" and os.environ.get("FLASK_DEBUG", "1") == "1"
-    print("Asa-OZ: %s on http://%s:%s (debug=%s)" % (APP_ENV, host, port, debug))
+    print("Asa-OZ™: %s on http://%s:%s (debug=%s)" % (APP_ENV, host, port, debug))
     app.run(host=host, port=port, debug=debug, use_reloader=debug)

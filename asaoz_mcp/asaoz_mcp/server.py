@@ -1,4 +1,4 @@
-"""Asa-OZ MCP server (stdio).
+"""Asa-OZ™ MCP server (stdio).
 
 Wraps the /api/v1 REST API. Reads ASAOZ_BASE_URL and ASAOZ_API_KEY from env.
 """

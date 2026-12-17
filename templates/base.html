@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   {# Marks the document as script-capable so reveal animations only hide content when JS can restore it. #}
   <script>document.documentElement.classList.add('js');</script>
-  <title>{% block title %}Asa-OZ | Explore. Experience. Connect.{% endblock %}</title>
-  <meta name="description" content="{% block description %}Asa-OZ is a members' club for adults aged 45 and over. Join for cultural experiences, group trips and offers, and book directly with the provider.{% endblock %}" />
+  <title>{% block title %}Asa-OZ™ | Explore. Experience. Connect.{% endblock %}</title>
+  <meta name="description" content="{% block description %}Asa-OZ™ is a members' club for adults aged 45 and over. Join for cultural experiences, group trips and offers, and book directly with the provider.{% endblock %}" />
   <meta name="theme-color" content="#2b2118" />
   {% block og_meta %}
   <meta property="og:type" content="website" />
@@ -14,31 +14,30 @@
   <meta property="og:description" content="{{ self.description() }}" />
   <meta property="og:image" content="{{ og_image_url }}" />
   <meta property="og:url" content="{{ base_url }}{{ request.path }}" />
-  <meta property="og:site_name" content="Asa-OZ" />
+  <meta property="og:site_name" content="Asa-OZ™" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{{ self.title() }}" />
   <meta name="twitter:description" content="{{ self.description() }}" />
   <meta name="twitter:image" content="{{ og_image_url }}" />
   {% endblock %}
   {% block jsonld %}
+  {% set _social_keys = ['social_instagram_url', 'social_facebook_url', 'social_x_url',
+                        'social_tiktok_url', 'social_youtube_url', 'social_linkedin_url'] %}
+  {% set _ns = namespace(vals=[]) %}
+  {% for _k in _social_keys %}
+    {% set _u = (settings.get(_k, '') or '')|trim %}
+    {% if _u.startswith('http://') or _u.startswith('https://') %}{% set _ns.vals = _ns.vals + [_u] %}{% endif %}
+  {% endfor %}
+  {% set same_as = (_ns.vals + [settings.get('announcement_shopify_url', ''), settings.get('announcement_etsy_url', '')]) | reject('equalto', '') | unique | list %}
   <script type="application/ld+json">
   {{ {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "Asa-OZ",
+    "name": "Asa-OZ™",
     "url": base_url,
     "logo": base_url + "/static/images/logo.svg",
     "description": "Culture, community and belonging for adults 45 and over.",
-    "sameAs": [
-      "https://instagram.com/asa-oz",
-      "https://facebook.com/asa-oz",
-      "https://x.com/asa-oz",
-      "https://tiktok.com/@asa-oz",
-      "https://youtube.com/@asa-oz",
-      "https://linkedin.com/company/asa-oz",
-      settings.get('announcement_shopify_url', ''),
-      settings.get('announcement_etsy_url', '')
-    ]
+    "sameAs": same_as
   } | tojson }}
   </script>
   {% endblock %}
@@ -71,7 +70,7 @@
 <body>
   <div class="page-loader" id="pageLoader" aria-hidden="true">
     <div class="page-loader-inner">
-      <span class="page-loader-fallback">Asa-OZ</span>
+      <span class="page-loader-fallback">Asa-OZ™</span>
       <img class="page-loader-logo" src="/images/AsaOZ_black_logo_transparent.png" alt="" onerror="this.style.display='none'; var f=this.previousElementSibling; if(f)f.style.display='block';" />
       <p class="page-loader-strapline">{{ hero_strapline }}</p>
       <span class="page-loader-bar" aria-hidden="true"></span>
@@ -202,7 +201,7 @@
     <div class="xmas-card">
       <button class="xmas-close" id="xmasClose" type="button" aria-label="Close">&times;</button>
       <p class="xmas-eyebrow">The Christmas Season</p>
-      <h2 class="xmas-title">Deals at the Asa-OZ Store</h2>
+      <h2 class="xmas-title">Deals at the Asa-OZ™ Store</h2>
       <p class="xmas-lede">Celebrate the season with offers across the store — and save more the more you shop.</p>
       <div class="xmas-categories">
         {% for cat in xmas.categories %}

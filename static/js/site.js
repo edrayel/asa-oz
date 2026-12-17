@@ -1,4 +1,4 @@
-/* Asa-OZ shared site behavior (replaces legacy shared.js client-side chrome).
+/* Asa-OZ™ shared site behavior (replaces legacy shared.js client-side chrome).
  * Server now renders header/footer/mobile menu; this wires interactions.
  */
 (function () {

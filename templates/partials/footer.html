@@ -2,31 +2,35 @@
 <footer>
   <div class="footer-grid">
     <div class="footer-brand">
-      <b>{{ brand_settings.logo_alt or 'Asa-OZ' }}</b>
+      <a href="{{ url_for('index') }}" class="footer-brand-link" aria-label="{{ brand_settings.logo_alt or 'Asa-OZ™' }}">
+        {% if brand_settings.logo %}
+          <img class="footer-brand-logo" src="{{ brand_settings.logo }}" alt="{{ brand_settings.logo_alt or 'Asa-OZ™' }}">
+        {% else %}
+          <img class="footer-brand-logo" src="/images/AsaOZ_black_logo_transparent.png" alt="Asa-OZ™">
+        {% endif %}
+      </a>
       <p class="footer-tagline">{{ cms_site.tagline }}</p>
-      <div class="social-icons" aria-label="Social media">{{ social_links(18) }}</div>
+      <div class="social-icons" aria-label="Social media">{{ social_links(18, settings) }}</div>
     </div>
-    <div class="footer-contact">
-      <h4>Contact</h4>
-      <p>{{ cms_site.legal }}</p>
-      <p>{{ cms_site.rc }}</p>
-      <p><a href="mailto:{{ cms_site.email }}">{{ cms_site.email }}</a></p>
-      {% if cms_site.phone %}<p>Phone: <span class="phone-obf" data-tel="{{ cms_site.phone | b64 }}"></span></p>{% endif %}
+    <div class="footer-proof">
+      <h4>Links</h4>
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('about') }}">About</a>
+      <a href="{{ url_for('faq') }}">FAQ</a>
+      <a href="{{ url_for('contact') }}">Contact</a>
     </div>
     <div class="footer-proof">
       <h4>Explore</h4>
-      {% if nav_items %}
-      {% for item in nav_items %}
-      <a href="{{ item.url }}">{{ item.label }}</a>
+      {% if explore_items %}
+      {% for item in explore_items %}
+      {% set href = '/essentials' if item.url == '/store' else item.url %}
+      <a href="{{ href }}">{{ item.name }}</a>
       {% endfor %}
       {% else %}
-      <a href="{{ url_for('about') }}">About</a>
-      <a href="{{ url_for('essentials') }}">Essentials</a>
-      <a href="{{ url_for('faq') }}">FAQ</a>
-      <a href="{{ url_for('contact') }}">Contact</a>
-      <a href="{{ url_for('terms') }}">Terms</a>
-      <a href="{{ url_for('privacy') }}">Privacy</a>
-      <a href="{{ url_for('policies') }}">Policies</a>
+      <a href="{{ url_for('collective') }}">AsaOZ™ Collective</a>
+      <a href="{{ url_for('experiences') }}">AsaOZ™ Experiences</a>
+      <a href="{{ url_for('essentials') }}">AsaOZ™ Essentials</a>
+      <a href="{{ url_for('discover') }}">AsaOZ™ Discover</a>
       {% endif %}
     </div>
     <div class="footer-proof">
@@ -34,13 +38,18 @@
       <a href="{{ url_for('index') }}#signup">Join the club</a>
       <a href="{{ url_for('index') }}#testimonials">Read testimonials</a>
       <a href="{{ url_for('account') if current_user else url_for('account_login') }}">{{ 'My account' if current_user else 'Member sign in' }}</a>
-      <a href="{{ url_for('about') }}">Community stories</a>
+      <a href="{{ url_for('blog') }}">Blog</a>
       {% if settings.get('announcement_shopify_url') %}<a href="{{ settings.get('announcement_shopify_url') }}" target="_blank" rel="noopener">Shop on Shopify &#8599;</a>{% endif %}
       {% if settings.get('announcement_etsy_url') %}<a href="{{ settings.get('announcement_etsy_url') }}" target="_blank" rel="noopener">Shop on Etsy &#8599;</a>{% endif %}
     </div>
   </div>
   <div class="footer-legal">
-    <p class="copy">&copy; <span id="year"></span> Asa-OZ. All rights reserved.</p>
+    <p class="copy">&copy; <span id="year"></span> Asa-OZ™. All rights reserved.</p>
+    <p class="footer-legal-links">
+      <a href="{{ url_for('terms') }}">Terms</a>
+      <a href="{{ url_for('privacy') }}">Privacy</a>
+      <a href="{{ url_for('policies') }}">Policies</a>
+    </p>
     <p class="footer-credit">Site design by <a href="https://edwardrajah.com" target="_blank" rel="noopener">Edward Rajah</a></p>
   </div>
 </footer>

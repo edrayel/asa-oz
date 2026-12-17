@@ -1,4 +1,4 @@
-"""Small, dependency-free games for the Asa-OZ members' lounge."""
+"""Small, dependency-free games for the Asa-OZ™ members' lounge."""
 
 import random
 

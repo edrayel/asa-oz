@@ -4,7 +4,7 @@
 
 ### Tales of Culture and Connection
 
-*Asa-OZ — Explore. Experience. Connect.*
+*Asa-OZ™ — Explore. Experience. Connect.*
 
 <div style=\"page-break-after: always;\"></div>
 
@@ -204,4 +204,4 @@ Go and find yours.
 
 ---
 
-*This book is an independent publication by Asa-OZ. The stories are works of fiction; any resemblance to real persons or events is coincidental.*
+*This book is an independent publication by Asa-OZ™. The stories are works of fiction; any resemblance to real persons or events is coincidental.*

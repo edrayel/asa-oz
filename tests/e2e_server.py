@@ -1,6 +1,6 @@
 """Local E2E test server.
 
-Starts the Asa-OZ app against an isolated SQLite database and upload
+Starts the Asa-OZ™ app against an isolated SQLite database and upload
 directory so an end-to-end run never touches the real data, and never
 sends mail.
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Set your password | Asa-OZ{% endblock %}
+{% block title %}Set your password | Asa-OZ™{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/faq.css') }}">{% endblock %}
 {% block main %}
       <section class="store-hero">
@@ -11,7 +11,7 @@
         <p class="eyebrow reveal">Welcome{{ ', ' ~ user.full_name if user.full_name else '' }}</p>
         <h1 class="reveal">Set your password</h1>
         <p class="lede reveal">
-          You have been invited to the Asa-OZ admin as
+          You have been invited to the Asa-OZ™ admin as
           <strong>{{ roles.label(user.role) }}</strong>. Choose a password of at least
           12 characters to activate the account.
         </p>

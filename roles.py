@@ -1,4 +1,4 @@
-"""Roles and permissions for the Asa-OZ CMS.
+"""Roles and permissions for the Asa-OZ™ CMS.
 
 Five roles, ranked. A user may only hand out roles at or below their own,
 and may only manage accounts strictly below their own rank — that is what

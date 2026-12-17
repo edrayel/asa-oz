@@ -58,13 +58,13 @@ MARKETING_KINDS = {"newsletter_welcome"}
 # Used only when the CMS subject field is left blank, so a message never sends
 # with an empty subject.
 FALLBACK_SUBJECTS = {
-    "newsletter_confirm": "Confirm your email | Asa-OZ",
-    "newsletter_welcome": "You are on the list | Asa-OZ",
-    "contact_ack": "We have your message | Asa-OZ",
-    "booking_confirm": "Your discovery call | Asa-OZ",
-    "order_confirm": "Your Asa-OZ order | Asa-OZ",
-    "story_ack": "We have your story | Asa-OZ",
-    "admin": "Asa-OZ notification",
+    "newsletter_confirm": "Confirm your email | Asa-OZ™",
+    "newsletter_welcome": "You are on the list | Asa-OZ™",
+    "contact_ack": "We have your message | Asa-OZ™",
+    "booking_confirm": "Your discovery call | Asa-OZ™",
+    "order_confirm": "Your Asa-OZ™ order | Asa-OZ™",
+    "story_ack": "We have your story | Asa-OZ™",
+    "admin": "Asa-OZ™ notification",
 }
 
 _env = Environment(
@@ -178,7 +178,7 @@ def render(kind, ctx=None):
     )
     context.setdefault("unsubscribe_url", "")
     html_body = _env.get_template("%s.html" % kind).render(**context)
-    subject = (section.get("subject") or "").strip() or FALLBACK_SUBJECTS.get(kind, "Asa-OZ")
+    subject = (section.get("subject") or "").strip() or FALLBACK_SUBJECTS.get(kind, "Asa-OZ™")
     return subject, _html_to_text(html_body), html_body
 
 
@@ -254,7 +254,7 @@ def _deliver(kind, recipient, subject, text, html_body, marketing, unsub_url="")
         return _deliver_rest(kind, recipient, subject, text, html_body, marketing, unsub_url)
 
     message = MIMEMultipart("alternative")
-    message["From"] = formataddr(("Asa-OZ", _sender()))
+    message["From"] = formataddr(("Asa-OZ™", _sender()))
     message["To"] = recipient
     message["Subject"] = subject
     if _reply_to():
@@ -376,14 +376,14 @@ def send_user_invite(recipient, name, invite_url, role_label, kind="user_invite"
             invite_url=invite_url or "",
             base_url=base_url(),
             site_email=(_site().get("email", "")),
-            section={"subject": "Your Asa-OZ admin invitation"},
+            section={"subject": "Your Asa-OZ™ admin invitation"},
             footer={},
         )
     except Exception as exc:  # noqa: BLE001
         logger.error("mailer: invite render failed for %s (%s)", recipient, type(exc).__name__)
         _log(kind, recipient, "", "failed", "render:" + type(exc).__name__)
         return False
-    subject = f"You have been invited to the Asa-OZ admin as {role_label}"
+    subject = f"You have been invited to the Asa-OZ™ admin as {role_label}"
     return _dispatch(kind, recipient, subject, _html_to_text(html_body), html_body, False, "")
 
 

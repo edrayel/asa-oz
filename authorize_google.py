@@ -109,7 +109,7 @@ class _CallbackHandler(http.server.BaseHTTPRequestHandler):
         else:
             note = "<p>Consent received. You can close this tab and return to the terminal.</p>"
         html = (
-            "<!doctype html><meta charset=utf-8><title>Asa-OZ Google authorisation</title>"
+            "<!doctype html><meta charset=utf-8><title>Asa-OZ™ Google authorisation</title>"
             "<body style=\"font-family:system-ui;margin:4rem auto;max-width:32rem;line-height:1.5\">"
             "<h1 style=\"font-size:1.1rem\">Google authorisation</h1>%s</body>" % note
         )

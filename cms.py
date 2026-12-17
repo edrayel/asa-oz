@@ -24,7 +24,7 @@ keeps working with an empty database.
 # Owned here so the schema default and the db copy-refresh that replaces the
 # previous wording cannot drift apart.
 SITE_TAGLINE = (
-    "Asa-OZ is a members-only club for adults aged 45 and over who are open to "
+    "Asa-OZ™ is a members-only club for adults aged 45 and over who are open to "
     "exploring the world, reconnecting with their culture, and rediscovering who "
     "they are with like-minded people who feel like old friends."
 )
@@ -150,7 +150,7 @@ PAGES = {
                 "label": "Countdown bar",
                 "fields": [
                     _lt("prefix", "Prefix label", default="Our website launches in"),
-                    _lt("mid", "Between timer and date", default="and Asa-OZ goes live on"),
+                    _lt("mid", "Between timer and date", default="and Asa-OZ™ goes live on"),
                     _lt("date", "Launch date text", default="Monday, 3 August 2026"),
                 ],
             },
@@ -158,12 +158,12 @@ PAGES = {
                 "key": "hero",
                 "label": "Hero",
                 "fields": [
-                    _lt("eyebrow", "Brand strapline (page loader)", default="Asa-OZ · Culture · Community · Belonging"),
+                    _lt("eyebrow", "Brand strapline (page loader)", default="Asa-OZ™ · Culture · Community · Belonging"),
                     _lt("title", "Headline", default="Travel with old friends"),
-                    _rt("lede", "Intro paragraph", default="Asa-OZ is a members-only community and holistic ecosystem blending curated products, e-commerce, education, and heritage experiences for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. Built to restore belonging, strengthen cultural identity, and reduce social isolation, it turns connection into lasting wellbeing."),
+                    _rt("lede", "Intro paragraph", default="Asa-OZ™ is a members-only community and holistic ecosystem blending curated products, e-commerce, education, and heritage experiences for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. Built to restore belonging, strengthen cultural identity, and reduce social isolation, it turns connection into lasting wellbeing."),
                     _rt("supporting", "Supporting copy", default="More than just a travel brand, we help you uncover extraordinary journeys, access exclusive opportunities, and find everything you need to travel with confidence, comfort, and purpose."),
                     _lt("not_this_title", "“What this is not” title", default="What this is not."),
-                    _rt("not_this_body", "“What this is not” body", default="Asa-OZ is a members' travel club, not a tour operator. We bring the offers, the group and the culture. You book your own tickets and travel on your own terms."),
+                    _rt("not_this_body", "“What this is not” body", default="Asa-OZ™ is a members' travel club, not a tour operator. We bring the offers, the group and the culture. You book your own tickets and travel on your own terms."),
                     _lt("cta_label", "Primary button label", default="Join the Collective"),
                     _lt("cta_url", "Primary button URL", default="/collective"),
                 ],
@@ -206,7 +206,7 @@ PAGES = {
                 "label": "How it works",
                 "fields": [
                     _lt("title", "Heading", default="How it works"),
-                    _ta("lede", "Intro", default="Once you join as an Asa-OZ member, here is how it works."),
+                    _ta("lede", "Intro", default="Once you join as an Asa-OZ™ member, here is how it works."),
                     {
                         "key": "steps",
                         "label": "Steps",
@@ -216,7 +216,7 @@ PAGES = {
                             "body": {"label": "Body", "type": "text"},
                         },
                         "default": [
-                            {"title": "Join as a member", "body": "Sign up and you will receive an order confirmation email plus a separate Asa-OZ welcome email, including how to join our community."},
+                            {"title": "Join as a member", "body": "Sign up and you will receive an order confirmation email plus a separate Asa-OZ™ welcome email, including how to join our community."},
                             {"title": "Receive member offers", "body": "Exclusive member offers are sent to you by email, or you can sign in to browse them on our website."},
                             {"title": "Choose what you love", "body": "Pick the offers that appeal to you, from stays and experiences to group trips."},
                             {"title": "Book directly", "body": "Book directly with the hotel or travel provider. All members book their own tickets, so you stay in control."},
@@ -227,9 +227,9 @@ PAGES = {
             },
             {
                 "key": "pillars",
-                "label": "What Asa-OZ offers (simple mode off)",
+                "label": "What Asa-OZ™ offers (simple mode off)",
                 "fields": [
-                    _lt("title", "Heading", default="What Asa-OZ offers"),
+                    _lt("title", "Heading", default="What Asa-OZ™ offers"),
                     {
                         "key": "entries",
                         "label": "Pillars",
@@ -299,9 +299,9 @@ PAGES = {
                 "label": "Testimonials",
                 "fields": [
                     *_imga("photo", "Photo (URL or media library)", alt_label="Photo alt text"),
-                    _rt("quote", "Quote", default="“I booked one trip and came home with a crowd I would travel with again.”"),
-                    _lt("author", "Author", default="Margaret"),
-                    _lt("role", "Role", default="Community Member"),
+                    _rt("quote", "Quote", default=""),
+                    _lt("author", "Author", default=""),
+                    _lt("role", "Role", default=""),
                 ],
             },
             {
@@ -336,10 +336,10 @@ PAGES = {
                         "default": "/images/founder/WhatsApp%20Image%202026-08-08%20at%2010.57.48.jpeg",
                         "hint": "Small round portrait shown above the promise line. Clear it to hide the avatar.",
                     },
-                    _lt("avatar_alt", "Avatar alt text", default="Ifeoma Adaora, founder of Asa-OZ"),
+                    _lt("avatar_alt", "Avatar alt text", default="Ifeoma Adaora, founder of Asa-OZ™"),
                     _rt("quote", "Quote", default="The journeys that change us start with"),
                     _rt("quote_highlight", "Quote highlight", default="a rediscovery of who we were"),
-                    _lt("from", "Attribution", default="The Asa-OZ Promise"),
+                    _lt("from", "Attribution", default="The Asa-OZ™ Promise"),
                     {
                         "key": "not",
                         "type": "list",
@@ -374,7 +374,7 @@ PAGES = {
                     _rt("quote2", "Second quote", default="I find the offers, plan the trips and travel with the group, so nobody has to work out who to go with."),
                     _lt("signature", "Signature line", default="Come for the trip. Stay for the people."),
                     _vid("video", "Featured video", hint="Paste a YouTube or Vimeo URL to embed a video."),
-                    _lt("more", "More-about link label", default="More about Asa-OZ and the story behind it"),
+                    _lt("more", "More-about link label", default="More about Asa-OZ™ and the story behind it"),
                 ],
             },
             {
@@ -392,11 +392,11 @@ PAGES = {
                             "a": {"label": "Answer", "type": "textarea"},
                         },
                         "default": [
-                            {"q": "What is Asa-OZ?", "a": "A members' club for adults aged 45 and over who want to travel, reconnect with their culture and rebuild a sense of belonging. Members receive hand-picked offers and group trips, and book directly with the hotel, airline or travel provider."},
+                            {"q": "What is Asa-OZ™?", "a": "A members' club for adults aged 45 and over who want to travel, reconnect with their culture and rebuild a sense of belonging. Members receive hand-picked offers and group trips, and book directly with the hotel, airline or travel provider."},
                             {"q": "How does it work?", "a": "Join as a member and offers arrive by email, or sign in to browse them on the site. You choose what you love and book directly with the provider. Regular Members get current offers in their welcome email; Group Trip Members start receiving offers with the next Group Trip email."},
                             {"q": "How much does it cost?", "a": "Regular Membership is €20 a year, Group Trip Membership is €30, and both together are €45."},
                             {"q": "Can I come on a group trip on my own?", "a": "Yes, and many of our members do. Solo travellers are the heart of the club, and every trip has a WhatsApp group so you can meet everyone before you fly."},
-                            {"q": "Do you sell travel packages?", "a": "No. Asa-OZ is not a travel-booking site. All members book their own tickets and pay the provider directly. We bring you the offers and the community."},
+                            {"q": "Do you sell travel packages?", "a": "No. Asa-OZ™ is not a travel-booking site. All members book their own tickets and pay the provider directly. We bring you the offers and the community."},
                         ],
                     },
                 ],
@@ -497,10 +497,10 @@ PAGES = {
                             "image": {"label": "Image (URL or media library)", "type": "image", "default": ""},
                         },
                         "default": [
-                            {"name": "AsaOZ Collective", "tagline": "Membership community for cultural travel", "url": "/collective", "image": ""},
-                            {"name": "AsaOZ Experiences", "tagline": "Cultural hosting and adventures", "url": "/experiences", "image": ""},
-                            {"name": "AsaOZ Essentials", "tagline": "Merchandise, journals and travel accessories", "url": "/essentials", "image": ""},
-                            {"name": "AsaOZ Discover", "tagline": "E-books, digital products and workshops", "url": "/discover", "image": ""},
+                            {"name": "AsaOZ™ Collective", "tagline": "Membership community for cultural travel", "url": "/collective", "image": ""},
+                            {"name": "AsaOZ™ Experiences", "tagline": "Cultural hosting and adventures", "url": "/experiences", "image": ""},
+                            {"name": "AsaOZ™ Essentials", "tagline": "Merchandise, journals and travel accessories", "url": "/essentials", "image": ""},
+                            {"name": "AsaOZ™ Discover", "tagline": "E-books, digital products and workshops", "url": "/discover", "image": ""},
                         ],
                     },
                 ],
@@ -524,16 +524,16 @@ PAGES = {
                 "key": "hero",
                 "label": "Hero",
                 "fields": [
-                    _lt("eyebrow", "Eyebrow", default="About Asa-OZ"),
+                    _lt("eyebrow", "Eyebrow", default="About Asa-OZ™"),
                     _lt("title", "Headline", default="Culture, community and the journeys between."),
-                    _ta("lede", "Intro paragraph", default="Asa-OZ is a members' club for adults aged 45 and over, built around travel, cultural identity and genuine belonging. Join for hand-picked offers and group trips, and travel with a crowd that feels like home."),
+                    _ta("lede", "Intro paragraph", default="Asa-OZ™ is a members' club for adults aged 45 and over, built around travel, cultural identity and genuine belonging. Join for hand-picked offers and group trips, and travel with a crowd that feels like home."),
                 ],
             },
             {
                 "key": "why",
-                "label": "Why Asa-OZ exists",
+                "label": "Why Asa-OZ™ exists",
                 "fields": [
-                    _lt("heading", "Heading", default="Why Asa-OZ exists"),
+                    _lt("heading", "Heading", default="Why Asa-OZ™ exists"),
                     {
                         "key": "paragraphs",
                         "label": "Paragraphs",
@@ -541,17 +541,17 @@ PAGES = {
                         "default": [
                             "Travel changes when you have people to share it with. Most of us keep a list of places we mean to see and never quite get there, because going alone is harder than it sounds.",
                             "It also changes when you go looking for where you came from. Many of us reach midlife feeling displaced from our own culture, and unsure what the next chapter is meant to look like.",
-                            "Asa-OZ exists to close both gaps. It is a club that brings culture, community and travel together, so there is always somewhere to go, someone to go with, and room to rediscover who you are.",
+                            "Asa-OZ™ exists to close both gaps. It is a club that brings culture, community and travel together, so there is always somewhere to go, someone to go with, and room to rediscover who you are.",
                         ],
                     },
                 ],
             },
             {
                 "key": "what",
-                "label": "What Asa-OZ is",
+                "label": "What Asa-OZ™ is",
                 "fields": [
-                    _lt("heading", "Heading", default="What Asa-OZ is"),
-                    _lt("intro", "Intro", default="Asa-OZ brings people together around six things:"),
+                    _lt("heading", "Heading", default="What Asa-OZ™ is"),
+                    _lt("intro", "Intro", default="Asa-OZ™ brings people together around six things:"),
                     {
                         "key": "pillars",
                         "label": "Values",
@@ -575,11 +575,11 @@ PAGES = {
             {
                 "key": "film",
                 "label": "The film",
-                "hint": "The portrait film sits between the “What Asa-OZ is” and “Who it is for” copy.",
+                "hint": "The portrait film sits between the “What Asa-OZ™ is” and “Who it is for” copy.",
                 "fields": [
                     _cb("enabled", "Show the film", default=True),
                     _lt("kicker", "Kicker", default="The film"),
-                    _lt("summary", "Summary line", default="What Asa-OZ is, and who it is for. One minute."),
+                    _lt("summary", "Summary line", default="What Asa-OZ™ is, and who it is for. One minute."),
                     _lt("source", "Video file or direct URL",
                         default="/images/journeys/about-asa-oz-short.mp4",
                         hint="A direct .mp4 or .webm link. Files placed in images/journeys/ work as /images/journeys/name.mp4."),
@@ -587,7 +587,7 @@ PAGES = {
                         default="/images/journeys/about-asa-oz-short-poster.jpg",
                         hint="Shown before playback and when autoplay is off."),
                     _lt("label", "Accessible label",
-                        default="A one minute film about Asa-OZ: what the club is and who it is for."),
+                        default="A one minute film about Asa-OZ™: what the club is and who it is for."),
                 ],
             },
             {
@@ -607,7 +607,7 @@ PAGES = {
                          [("1.4", "Calm (slower)"), ("1", "Normal"), ("0.65", "Lively (faster)")],
                          default="1.4",
                          hint="How fast the photo rows scroll on this section."),
-                    _rt("proof_footnote", "Marquee footnote", default="No renderings, no stock shots. Just meals, markets and conversations from real Asa-OZ trips."),
+                    _rt("proof_footnote", "Marquee footnote", default="No renderings, no stock shots. Just meals, markets and conversations from real Asa-OZ™ trips."),
                 ],
             },
             {
@@ -638,7 +638,7 @@ PAGES = {
                         "type": "listlines",
                         "default": [
                             "My name is Ifeoma Adaora, and for almost 30 years I have travelled between Ireland, Nigeria and further afield. I have learned that the kind of travel that matters is not the kind that rushes from one attraction to the next, but the kind that slows you down and roots you in a place and its people.",
-                            "Along the way I met a lot of adults over 45 who wanted to see more of the world but had nobody to go with, many of them after years of looking after everyone else. I met women who had lost touch with their own culture, and with the parts of themselves they set aside to get through life. Asa-OZ is what I built for them: a club that finds the offers, plans the trips and brings the group together, so nobody has to work out who to travel with, and nobody has to do the rediscovering alone.",
+                            "Along the way I met a lot of adults over 45 who wanted to see more of the world but had nobody to go with, many of them after years of looking after everyone else. I met women who had lost touch with their own culture, and with the parts of themselves they set aside to get through life. Asa-OZ™ is what I built for them: a club that finds the offers, plans the trips and brings the group together, so nobody has to work out who to travel with, and nobody has to do the rediscovering alone.",
                         ],
                     },
                     _lt("story_label", "Read-more label", default="Read the full story"),
@@ -658,31 +658,31 @@ PAGES = {
                         "default": "/images/founder/WhatsApp%20Image%202026-08-08%20at%2010.59.58%20(1).jpeg",
                         "hint": "Shown to the right of the story on wide screens, below it on small ones. Clear it to hide the portrait.",
                     },
-                    _lt("photo_alt", "Portrait alt text", default="Ifeoma Adaora, founder of Asa-OZ"),
+                    _lt("photo_alt", "Portrait alt text", default="Ifeoma Adaora, founder of Asa-OZ™"),
                 ],
             },
             {
                 "key": "not",
-                "label": "What Asa-OZ is not",
+                "label": "What Asa-OZ™ is not",
                 "fields": [
-                    _lt("heading", "Heading", default="What Asa-OZ is not"),
+                    _lt("heading", "Heading", default="What Asa-OZ™ is not"),
                     {
                         "key": "paragraphs",
                         "label": "Paragraphs",
                         "type": "listlines",
                         "default": [
-                            "Asa-OZ is a members' club. It is not a tour operator, a travel agency or a booking site.",
-                            "We do not sell travel packages. All members book their own tickets, and Asa-OZ brings the offers, the community and the hosting that make a trip worth taking.",
+                            "Asa-OZ™ is a members' club. It is not a tour operator, a travel agency or a booking site.",
+                            "We do not sell travel packages. All members book their own tickets, and Asa-OZ™ brings the offers, the community and the hosting that make a trip worth taking.",
                         ],
                     },
                 ],
             },
             {
                 "key": "divisions",
-                "label": "Four divisions (AsaOZ Collective, Experiences, Essentials, Discover)",
+                "label": "Four divisions (AsaOZ™ Collective, Experiences, Essentials, Discover)",
                 "fields": [
-                    _lt("heading", "Section heading", default="The four divisions of Asa-OZ"),
-                    _lt("lede", "Intro text", default="Asa-OZ is built around four interconnected offerings. Each serves a different part of the journey — and together they form a complete cultural travel ecosystem."),
+                    _lt("heading", "Section heading", default="The four divisions of Asa-OZ™"),
+                    _lt("lede", "Intro text", default="Asa-OZ™ is built around four interconnected offerings. Each serves a different part of the journey — and together they form a complete cultural travel ecosystem."),
                     {
                         "key": "items",
                         "label": "Divisions",
@@ -693,10 +693,10 @@ PAGES = {
                             "url": {"label": "URL", "type": "text"},
                         },
                         "default": [
-                            {"name": "AsaOZ Collective", "tagline": "Membership community for cultural travel — offers, group trips and belonging", "url": "/collective"},
-                            {"name": "AsaOZ Experiences", "tagline": "Cultural hosting and adventures — hosted trips, not packaged tours", "url": "/experiences"},
-                            {"name": "AsaOZ Essentials", "tagline": "Merchandise, journals and travel accessories — take a piece of the trip home", "url": "/essentials"},
-                            {"name": "AsaOZ Discover", "tagline": "E-books, digital products and workshops — learn and explore from anywhere", "url": "/discover"},
+                            {"name": "AsaOZ™ Collective", "tagline": "Membership community for cultural travel — offers, group trips and belonging", "url": "/collective"},
+                            {"name": "AsaOZ™ Experiences", "tagline": "Cultural hosting and adventures — hosted trips, not packaged tours", "url": "/experiences"},
+                            {"name": "AsaOZ™ Essentials", "tagline": "Merchandise, journals and travel accessories — take a piece of the trip home", "url": "/essentials"},
+                            {"name": "AsaOZ™ Discover", "tagline": "E-books, digital products and workshops — learn and explore from anywhere", "url": "/discover"},
                         ],
                     },
                 ],
@@ -739,8 +739,8 @@ PAGES = {
                             "a": {"label": "Answer", "type": "textarea"},
                         },
                         "default": [
-                            {"group": "Getting started", "q": "What is Asa-OZ?", "a": "Asa-OZ is a members' club for adults aged 45 and over who want to travel, reconnect with their culture and rebuild a sense of belonging. Members receive hand-picked offers and group trips, and book directly with the hotel, airline or travel provider."},
-                            {"group": "Getting started", "q": "What happens when I join?", "a": "You'll get an order confirmation email straight away, then a separate Asa-OZ welcome email. The welcome email explains how the club works, how to access member offers, which membership you have, and how to join our community."},
+                            {"group": "Getting started", "q": "What is Asa-OZ™?", "a": "Asa-OZ™ is a members' club for adults aged 45 and over who want to travel, reconnect with their culture and rebuild a sense of belonging. Members receive hand-picked offers and group trips, and book directly with the hotel, airline or travel provider."},
+                            {"group": "Getting started", "q": "What happens when I join?", "a": "You'll get an order confirmation email straight away, then a separate Asa-OZ™ welcome email. The welcome email explains how the club works, how to access member offers, which membership you have, and how to join our community."},
                             {"group": "Getting started", "q": "How does it work?", "a": "Offers are sent to members by email, or you can sign in to browse them on our website. You choose the offers you love and book directly with the provider. Regular Members receive current offers through their welcome email. Group Trip Members start receiving offers with the next Group Trip email, which includes any group trips with availability at the time."},
                             {"group": "Getting started", "q": "Do I need to sign in to see offers?", "a": "No. Everything is emailed to you. Signing in is optional, and it is simply a place to browse current offers in one spot."},
                             {"group": "Getting started", "q": "I haven't received an email. What should I do?", "a": "Check your spam, junk and promotions folders first, as member emails sometimes land there. Searching for info@asa-oz.com usually finds them. If you still can't see anything, contact us and we'll sort it out."},
@@ -756,14 +756,14 @@ PAGES = {
                             {"group": "Group trips", "q": "How is my data protected in the WhatsApp group and calls?", "a": "You are only added when you ask us to, and only after you have joined as a Group Trip Member. Your number is shared within that trip group so members can get to know each other. We never pass your details to anyone else, and you can leave the group once the trip is over."},
                             {"group": "Group trips", "q": "Why can't I send a message in the WhatsApp group?", "a": "The group for your trip may not be open yet. We open groups for international trips a few weeks before departure, and Ireland trips closer to the date."},
                             {"group": "Group trips", "q": "What should I prepare before a group trip?", "a": "Save your booking details and dates, arrange travel insurance, check your passport and any visa requirements, and note your baggage allowance. For Ireland trips, check your travel to the hotel and your check-in times. Then join the WhatsApp group and say hello."},
-                            {"group": "Group trips", "q": "Will I need vaccines?", "a": "That depends on your destination. Asa-OZ is not a medical organisation, so please speak to your GP or a travel clinic about what is recommended for where you are going."},
+                            {"group": "Group trips", "q": "Will I need vaccines?", "a": "That depends on your destination. Asa-OZ™ is not a medical organisation, so please speak to your GP or a travel clinic about what is recommended for where you are going."},
                             {"group": "Group trips", "q": "What happens if a group trip is cancelled?", "a": "Because you book your own flights and stays, any refund or change is handled by the airline, hotel or provider you booked with. We'll tell the group in the WhatsApp group and help where we can."},
                             {"group": "Group trips", "q": "Can I cancel a group trip?", "a": "Yes. Check the cancellation terms of whoever you booked with. Their deposit and fare rules decide what you get back."},
-                            {"group": "About Asa-OZ", "q": "Do you sell travel packages?", "a": "No. Asa-OZ is not a travel-booking site. All members book their own tickets and pay the hotel, airline or travel provider directly. We bring you the offers and the community."},
-                            {"group": "About Asa-OZ", "q": "What kind of trips are they?", "a": "Culture-first trips: cities, markets, food, music and history, with free time built in. Some are guided, some are more independent, and every trip is described clearly before you book."},
-                            {"group": "About Asa-OZ", "q": "Is there an age limit?", "a": "Asa-OZ is for adults aged 45 and over. There is no upper age limit, and group trips are adult experiences rather than family holidays."},
-                            {"group": "About Asa-OZ", "q": "Where do you travel?", "a": "Ireland, Nigeria, West Africa and beyond. Destinations and dates are shared with Group Trip Members as each trip is confirmed."},
-                            {"group": "About Asa-OZ", "q": "Can I join from anywhere?", "a": "Yes. Member offers and the community are open internationally. Some group trips start in Ireland, and you are welcome to join us there."},
+                            {"group": "About Asa-OZ™", "q": "Do you sell travel packages?", "a": "No. Asa-OZ™ is not a travel-booking site. All members book their own tickets and pay the hotel, airline or travel provider directly. We bring you the offers and the community."},
+                            {"group": "About Asa-OZ™", "q": "What kind of trips are they?", "a": "Culture-first trips: cities, markets, food, music and history, with free time built in. Some are guided, some are more independent, and every trip is described clearly before you book."},
+                            {"group": "About Asa-OZ™", "q": "Is there an age limit?", "a": "Asa-OZ™ is for adults aged 45 and over. There is no upper age limit, and group trips are adult experiences rather than family holidays."},
+                            {"group": "About Asa-OZ™", "q": "Where do you travel?", "a": "Ireland, Nigeria, West Africa and beyond. Destinations and dates are shared with Group Trip Members as each trip is confirmed."},
+                            {"group": "About Asa-OZ™", "q": "Can I join from anywhere?", "a": "Yes. Member offers and the community are open internationally. Some group trips start in Ireland, and you are welcome to join us there."},
                         ],
                     },
                 ],
@@ -789,7 +789,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="Terms & Conditions"),
                     _lt("title", "Headline", default="Terms & Conditions"),
-                    _ta("lede", "Intro paragraph", default="The terms that govern your use of the Asa-OZ members' club, its cultural experiences, reflection circles and hosted gatherings."),
+                    _ta("lede", "Intro paragraph", default="The terms that govern your use of the Asa-OZ™ members' club, its cultural experiences, reflection circles and hosted gatherings."),
                 ],
             },
             {
@@ -805,21 +805,21 @@ PAGES = {
                             "body": {"label": "Body", "type": "textarea"},
                         },
                         "default": [
-                            {"heading": "1. Introduction", "body": "These Terms & Conditions (the \"Terms\") govern your use of the Asa-OZ digital membership network, members' club, cultural experiences, reflection circles and nonpackage travel hosting services. By accessing the website or taking part in Asa-OZ activities, you agree to these Terms.\nAsa-OZ is designed for adults aged 45 and over who are seeking cultural identity restoration, community belonging and meaningful companionship.\nAsa-OZ is operated by Ifeoma, trading as Asa-OZ, a sole trader based in Drogheda, Co. Louth, Ireland. Contact us at info@asa-oz.com."},
-                            {"heading": "2. Definitions", "body": "\"Asa-OZ\" means the digital membership platform, the cultural programmes and the hosted experiences.\n\"Member\" means any individual with an active subscription.\n\"Events\" means cultural experiences, reflection circles, gatherings and hosted activities.\n\"Nonpackage travel hosting\" means Asa-OZ does not arrange travel, accommodation or transport. Participants organise their own travel logistics.\n\"Platform\" means the digital membership system, the website and our communication channels."},
-                            {"heading": "3. Membership eligibility and access", "body": "Membership is open to adults aged 45 and over. There is no upper age limit. To access Asa-OZ services you must:\n• Maintain an active subscription\n• Provide accurate registration information\n• Agree to our Community Conduct Policy\n• Use the platform responsibly and respectfully\nMembership is personal and non-transferable."},
-                            {"heading": "4. Subscription fees and billing", "body": "Subscription fees are payable in advance and are non-refundable once activated. Fees may change, and members will receive notice before any change takes effect.\nPayments are processed securely by third-party providers. Asa-OZ does not store card details.\nBookings are confirmed by email. There is no instant online booking, and enquiries are handled personally.\nFailure to maintain payment may result in suspension or termination of membership."},
-                            {"heading": "5. Nonpackage travel hosting", "body": "Asa-OZ does not act as a travel agent or tour operator, and does not sell travel packages. Members are responsible for:\n• Booking their own flights, accommodation, transport and insurance\n• Managing visas, documentation and personal travel risks\n• Ensuring they are physically able to participate in the activities they choose\nAsa-OZ provides cultural experiences, reflection circles and companionship only."},
-                            {"heading": "6. Events, gatherings and cultural experiences", "body": "Some events require preregistration or an additional fee. Attendance is voluntary and subject to capacity limits.\nHosts may adjust activities for safety, cultural appropriateness or operational reasons.\nMembers must disclose accessibility needs in advance so reasonable accommodations can be arranged.\nAsa-OZ may cancel or reschedule events. Where Asa-OZ cancels, members will receive a credit or refund where the stated window applies."},
+                            {"heading": "1. Introduction", "body": "These Terms & Conditions (the \"Terms\") govern your use of the Asa-OZ™ digital membership network, members' club, cultural experiences, reflection circles and nonpackage travel hosting services. By accessing the website or taking part in Asa-OZ™ activities, you agree to these Terms.\nAsa-OZ™ is designed for adults aged 45 and over who are seeking cultural identity restoration, community belonging and meaningful companionship.\nAsa-OZ™ is operated by Ifeoma, trading as Asa-OZ™, a sole trader based in Drogheda, Co. Louth, Ireland. Contact us at info@asa-oz.com."},
+                            {"heading": "2. Definitions", "body": "\"Asa-OZ™\" means the digital membership platform, the cultural programmes and the hosted experiences.\n\"Member\" means any individual with an active subscription.\n\"Events\" means cultural experiences, reflection circles, gatherings and hosted activities.\n\"Nonpackage travel hosting\" means Asa-OZ™ does not arrange travel, accommodation or transport. Participants organise their own travel logistics.\n\"Platform\" means the digital membership system, the website and our communication channels."},
+                            {"heading": "3. Membership eligibility and access", "body": "Membership is open to adults aged 45 and over. There is no upper age limit. To access Asa-OZ™ services you must:\n• Maintain an active subscription\n• Provide accurate registration information\n• Agree to our Community Conduct Policy\n• Use the platform responsibly and respectfully\nMembership is personal and non-transferable."},
+                            {"heading": "4. Subscription fees and billing", "body": "Subscription fees are payable in advance and are non-refundable once activated. Fees may change, and members will receive notice before any change takes effect.\nPayments are processed securely by third-party providers. Asa-OZ™ does not store card details.\nBookings are confirmed by email. There is no instant online booking, and enquiries are handled personally.\nFailure to maintain payment may result in suspension or termination of membership."},
+                            {"heading": "5. Nonpackage travel hosting", "body": "Asa-OZ™ does not act as a travel agent or tour operator, and does not sell travel packages. Members are responsible for:\n• Booking their own flights, accommodation, transport and insurance\n• Managing visas, documentation and personal travel risks\n• Ensuring they are physically able to participate in the activities they choose\nAsa-OZ™ provides cultural experiences, reflection circles and companionship only."},
+                            {"heading": "6. Events, gatherings and cultural experiences", "body": "Some events require preregistration or an additional fee. Attendance is voluntary and subject to capacity limits.\nHosts may adjust activities for safety, cultural appropriateness or operational reasons.\nMembers must disclose accessibility needs in advance so reasonable accommodations can be arranged.\nAsa-OZ™ may cancel or reschedule events. Where Asa-OZ™ cancels, members will receive a credit or refund where the stated window applies."},
                             {"heading": "7. Behaviour and community standards", "body": "Members must:\n• Treat others with respect, dignity and cultural sensitivity\n• Maintain confidentiality within reflection circles\n• Avoid discriminatory, aggressive or exclusionary behaviour\n• Refrain from promoting external businesses or political agendas\n• Follow host instructions during events\nA breach of these standards may result in suspension or termination of membership. The full detail sits in our Community Conduct Policy."},
-                            {"heading": "8. Safety and welfare", "body": "Asa-OZ prioritises emotional, cultural and physical safety. Hosts facilitate group dynamics but do not provide medical or psychological services, and nothing we offer is therapy or counselling.\nMembers must ensure they are physically capable of participating and must follow safety instructions during walks, cultural activities and group movement.\nAsa-OZ is not liable for injuries, accidents or incidents arising from personal travel or participation."},
-                            {"heading": "9. Privacy and data protection", "body": "Asa-OZ complies with the General Data Protection Regulation. Personal data is used only for membership management, event coordination and communication.\nReflection circles are never recorded.\nMembers may request deletion or correction of their data at any time.\nData is not sold or shared with third parties except essential operational partners.\nThe full policy is on our Privacy Notice page."},
-                            {"heading": "10. Intellectual property", "body": "All content, branding, cultural materials and digital resources provided by Asa-OZ are protected by copyright. Members may not:\n• Copy, distribute or reproduce content\n• Use Asa-OZ materials for commercial purposes\n• Record or share reflection circle content\nSome images on this site are placeholders or stock photography used in the interim before photographs from real experiences are available."},
-                            {"heading": "11. Refunds and cancellations", "body": "Subscription fees are non-refundable.\nFor paid events and trips:\n• A full refund applies up to 48 hours before the event\n• No refund applies within 48 hours of the event start\n• If Asa-OZ cancels an event, members receive a credit or refund\nNo refunds are given for missed events due to personal travel issues. Places are limited, so we recommend booking early."},
-                            {"heading": "12. Hospitality promotion", "body": "Asa-OZ may highlight accommodation or hospitality providers for cultural relevance. These promotions are informational only.\n• Asa-OZ does not act as a booking agent\n• Members engage directly with providers\n• Asa-OZ is not responsible for external services\nAny recommendation is optional and non-binding."},
-                            {"heading": "13. Limitation of liability", "body": "Asa-OZ is not liable for:\n• Travel delays, cancellations or disruptions\n• Injuries or incidents during independently arranged travel\n• Loss of personal property\n• Actions of third-party providers\n• Member-to-member interactions\nTo the fullest extent permitted by Irish law, Asa-OZ accepts no liability arising from membership, attendance at events or use of the platform."},
-                            {"heading": "14. Termination of membership", "body": "Asa-OZ may suspend or terminate membership for:\n• Breach of these Terms\n• Unsafe or disruptive behaviour\n• Non-payment\n• Misuse of the platform or community spaces\nMembers may cancel their subscription at any time by emailing info@asa-oz.com. Access continues to the end of the paid year, and refunds do not apply."},
-                            {"heading": "15. Changes to these terms", "body": "Asa-OZ may update these Terms to reflect operational, legal or safety changes. Members will be notified of significant updates, and the latest version will always be available on this page."},
+                            {"heading": "8. Safety and welfare", "body": "Asa-OZ™ prioritises emotional, cultural and physical safety. Hosts facilitate group dynamics but do not provide medical or psychological services, and nothing we offer is therapy or counselling.\nMembers must ensure they are physically capable of participating and must follow safety instructions during walks, cultural activities and group movement.\nAsa-OZ™ is not liable for injuries, accidents or incidents arising from personal travel or participation."},
+                            {"heading": "9. Privacy and data protection", "body": "Asa-OZ™ complies with the General Data Protection Regulation. Personal data is used only for membership management, event coordination and communication.\nReflection circles are never recorded.\nMembers may request deletion or correction of their data at any time.\nData is not sold or shared with third parties except essential operational partners.\nThe full policy is on our Privacy Notice page."},
+                            {"heading": "10. Intellectual property", "body": "All content, branding, cultural materials and digital resources provided by Asa-OZ™ are protected by copyright. Members may not:\n• Copy, distribute or reproduce content\n• Use Asa-OZ™ materials for commercial purposes\n• Record or share reflection circle content\nSome images on this site are placeholders or stock photography used in the interim before photographs from real experiences are available."},
+                            {"heading": "11. Refunds and cancellations", "body": "Subscription fees are non-refundable.\nFor paid events and trips:\n• A full refund applies up to 48 hours before the event\n• No refund applies within 48 hours of the event start\n• If Asa-OZ™ cancels an event, members receive a credit or refund\nNo refunds are given for missed events due to personal travel issues. Places are limited, so we recommend booking early."},
+                            {"heading": "12. Hospitality promotion", "body": "Asa-OZ™ may highlight accommodation or hospitality providers for cultural relevance. These promotions are informational only.\n• Asa-OZ™ does not act as a booking agent\n• Members engage directly with providers\n• Asa-OZ™ is not responsible for external services\nAny recommendation is optional and non-binding."},
+                            {"heading": "13. Limitation of liability", "body": "Asa-OZ™ is not liable for:\n• Travel delays, cancellations or disruptions\n• Injuries or incidents during independently arranged travel\n• Loss of personal property\n• Actions of third-party providers\n• Member-to-member interactions\nTo the fullest extent permitted by Irish law, Asa-OZ™ accepts no liability arising from membership, attendance at events or use of the platform."},
+                            {"heading": "14. Termination of membership", "body": "Asa-OZ™ may suspend or terminate membership for:\n• Breach of these Terms\n• Unsafe or disruptive behaviour\n• Non-payment\n• Misuse of the platform or community spaces\nMembers may cancel their subscription at any time by emailing info@asa-oz.com. Access continues to the end of the paid year, and refunds do not apply."},
+                            {"heading": "15. Changes to these terms", "body": "Asa-OZ™ may update these Terms to reflect operational, legal or safety changes. Members will be notified of significant updates, and the latest version will always be available on this page."},
                             {"heading": "16. Governing law", "body": "These Terms are governed by the laws of Ireland. Any disputes will be handled under Irish jurisdiction."},
                         ],
                     },
@@ -849,7 +849,7 @@ PAGES = {
                 "key": "body",
                 "label": "Content",
                 "fields": [
-                    _ta("intro", "Intro", default="Asa-OZ (\"we\", \"our\", \"the Club\") is committed to protecting the privacy and personal data of every member, participant and website user. This notice explains how we collect, use, store and protect your information under the General Data Protection Regulation (GDPR) and Irish data protection law."),
+                    _ta("intro", "Intro", default="Asa-OZ™ (\"we\", \"our\", \"the Club\") is committed to protecting the privacy and personal data of every member, participant and website user. This notice explains how we collect, use, store and protect your information under the General Data Protection Regulation (GDPR) and Irish data protection law."),
                     {
                         "key": "sections",
                         "label": "Sections",
@@ -859,10 +859,10 @@ PAGES = {
                             "body": {"label": "Body", "type": "textarea"},
                         },
                         "default": [
-                            {"heading": "1. Scope and introduction", "body": "This notice applies to all Asa-OZ digital platforms, membership systems, events, reflection circles, cultural experiences and communications. Asa-OZ is operated by Ifeoma, trading as Asa-OZ, a sole trader in Drogheda, Co. Louth, Ireland, who is the Data Controller and is responsible for all decisions regarding personal data processing.\nAsa-OZ is strictly for adults aged 45 and over. We do not knowingly collect data from anyone under 18."},
-                            {"heading": "2. Contact details", "body": "Data Controller: Ifeoma, trading as Asa-OZ, Drogheda, Co. Louth, Ireland.\nEmail: info@asa-oz.com. The address is also provided to members on registration.\nYou may contact us at any time to make a data access request, or to raise a concern."},
-                            {"heading": "3. What personal data we collect", "body": "We collect only the information necessary to operate the membership network and deliver cultural identity restoration experiences:\n• Identity data: name, age range, nationality, and cultural background where you choose to share it\n• Contact data: email address and phone number\n• Membership data: subscription status, event attendance and preferences\n• Payment data: processed securely by our payment providers. Asa-OZ does not store card details\n• Community interaction data: messages, posts or contributions within the platform\n• Reflection circle participation: notes on attendance only. No session content is recorded\n• Technical data: IP address, device type, login activity and cookies\nOur booking and store systems also record your booking preferences and order details."},
-                            {"heading": "4. Special category data", "body": "Asa-OZ may process limited cultural or identity-related information that you choose to share voluntarily during sessions or at registration. This is handled with strict confidentiality and used only to support cultural identity restoration activities.\nWe do not collect health data or psychological assessments, and we do not ask for sensitive information unless you volunteer it. Hosts are not trained or authorised to provide therapy or counselling."},
+                            {"heading": "1. Scope and introduction", "body": "This notice applies to all Asa-OZ™ digital platforms, membership systems, events, reflection circles, cultural experiences and communications. Asa-OZ™ is operated by Ifeoma, trading as Asa-OZ™, a sole trader in Drogheda, Co. Louth, Ireland, who is the Data Controller and is responsible for all decisions regarding personal data processing.\nAsa-OZ™ is strictly for adults aged 45 and over. We do not knowingly collect data from anyone under 18."},
+                            {"heading": "2. Contact details", "body": "Data Controller: Ifeoma, trading as Asa-OZ™, Drogheda, Co. Louth, Ireland.\nEmail: info@asa-oz.com. The address is also provided to members on registration.\nYou may contact us at any time to make a data access request, or to raise a concern."},
+                            {"heading": "3. What personal data we collect", "body": "We collect only the information necessary to operate the membership network and deliver cultural identity restoration experiences:\n• Identity data: name, age range, nationality, and cultural background where you choose to share it\n• Contact data: email address and phone number\n• Membership data: subscription status, event attendance and preferences\n• Payment data: processed securely by our payment providers. Asa-OZ™ does not store card details\n• Community interaction data: messages, posts or contributions within the platform\n• Reflection circle participation: notes on attendance only. No session content is recorded\n• Technical data: IP address, device type, login activity and cookies\nOur booking and store systems also record your booking preferences and order details."},
+                            {"heading": "4. Special category data", "body": "Asa-OZ™ may process limited cultural or identity-related information that you choose to share voluntarily during sessions or at registration. This is handled with strict confidentiality and used only to support cultural identity restoration activities.\nWe do not collect health data or psychological assessments, and we do not ask for sensitive information unless you volunteer it. Hosts are not trained or authorised to provide therapy or counselling."},
                             {"heading": "5. How we use your data", "body": "We process personal data for the following purposes:\n• Membership management\n• Subscription billing and account access\n• Event coordination and communication\n• Cultural identity restoration sessions and reflection circles\n• Community belonging activities\n• Safety and welfare during gatherings\n• Platform security and fraud prevention\n• Legal compliance and recordkeeping\nWe do not use your data for automated decision-making or profiling."},
                             {"heading": "6. Legal basis for processing", "body": "Under the GDPR we rely on the following lawful bases:\n• Contract: to provide membership services and digital access\n• Consent: for optional cultural background information, cookies and marketing communications. You may withdraw consent at any time\n• Legitimate interest: to maintain community safety and platform integrity\n• Legal obligation: for tax, accounting and regulatory compliance"},
                             {"heading": "7. How we store and protect your data", "body": "We use secure digital systems with encryption, access controls and regular security reviews. Data is stored within the EU, or in GDPR-compliant environments.\nReflection circles and cultural sessions are never recorded. Community content is protected and monitored for safety.\nForms you submit are stored securely so we can respond to you, and payment details never touch our servers."},
@@ -888,7 +888,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="Operational Policies"),
                     _lt("title", "Headline", default="How we run the club"),
-                    _ta("lede", "Intro paragraph", default="The eleven policies that govern day-to-day life at Asa-OZ. They sit alongside our Terms & Conditions and our Privacy Notice, and they are what we ask every member to read and agree to."),
+                    _ta("lede", "Intro paragraph", default="The eleven policies that govern day-to-day life at Asa-OZ™. They sit alongside our Terms & Conditions and our Privacy Notice, and they are what we ask every member to read and agree to."),
                 ],
             },
             {
@@ -904,16 +904,16 @@ PAGES = {
                             "body": {"label": "Body", "type": "textarea"},
                         },
                         "default": [
-                            {"heading": "Membership policy", "body": "Asa-OZ operates as a digital subscription network and members' club. Membership is open to adults aged 45 and over who seek cultural identity restoration, community belonging and meaningful travel companionship. There is no upper age limit.\nMembers must maintain an active subscription to access events, circles and community spaces.\nMembership is personal and non-transferable.\nMembers are responsible for arranging their own travel, accommodation and insurance for any gathering.\nAsa-OZ reserves the right to pause or terminate membership for behaviour that breaches our community guidelines or disrupts group safety."},
-                            {"heading": "Community conduct policy", "body": "Asa-OZ is a respectful, culturally grounded community. All members must:\n• Engage with others in a way that promotes belonging, dignity and cultural respect\n• Avoid discriminatory, aggressive or exclusionary behaviour\n• Honour confidentiality within reflection circles and identity-restoration sessions\n• Follow host instructions during group activities and gatherings\n• Refrain from promoting external businesses, political agendas or personal fundraising within Asa-OZ spaces"},
-                            {"heading": "Nonpackage travel hosting policy", "body": "Asa-OZ does not sell travel packages, arrange transport or act as a travel agent.\nParticipants arrange their own flights, accommodation, visas, insurance and logistics.\nAsa-OZ provides cultural experiences, reflection circles, companionship and social integration coordination only.\nAny recommendations for hotels or hospitality providers are optional and non-binding.\nAsa-OZ is not responsible for cancellations, delays or changes to travel arrangements made independently by participants."},
-                            {"heading": "Event and gathering policy", "body": "Events are designed to support cultural identity restoration and community belonging.\nAttendance is voluntary and subject to capacity limits.\nSome events may require preregistration or an additional fee.\nHosts may adjust schedules or activities to ensure safety or cultural appropriateness.\nMembers must disclose any accessibility needs in advance so reasonable accommodations can be arranged.\nAsa-OZ may cancel or reschedule events due to safety, weather or operational reasons."},
-                            {"heading": "Safety and welfare policy", "body": "Asa-OZ prioritises emotional, cultural and physical safety.\nHosts are trained to manage group dynamics and support respectful engagement.\nMembers must follow safety instructions during walks, cultural activities and group movement.\nAsa-OZ does not provide medical, psychological or crisis intervention services, and nothing we offer is therapy or counselling.\nMembers must ensure they are physically able to participate in chosen activities.\nAny behaviour that compromises group welfare may result in removal from an event or suspension of membership."},
-                            {"heading": "Privacy and data protection policy", "body": "Asa-OZ complies with the GDPR and protects member information.\nPersonal data is used only for membership management, event coordination and communication.\nReflection circles and cultural sessions are confidential, and no recordings are permitted.\nMembers may request deletion or correction of their data at any time.\nData is not shared with third parties except essential operational partners, such as payment processors.\nThe full detail sits in our Privacy Notice."},
-                            {"heading": "Refund and cancellation policy", "body": "Subscription fees are non-refundable once activated.\nEvent fees may be refundable where cancellation falls within the stated window.\nIf Asa-OZ cancels an event, members will receive a credit or refund.\nNo refunds are provided for missed events due to personal travel issues."},
-                            {"heading": "Hospitality promotion policy", "body": "Asa-OZ may collaborate with hospitality and accommodation providers.\nPromotions are informational only, and Asa-OZ does not act as a booking agent.\nMembers engage directly with providers for reservations or payments.\nAsa-OZ is not responsible for the quality, availability or delivery of external services."},
-                            {"heading": "Cultural identity restoration policy", "body": "This is the core of Asa-OZ's mission.\nSessions are designed to support cultural reconnection, belonging and personal reflection.\nParticipation is voluntary and may involve group dialogue, storytelling and guided reflection.\nMembers must respect cultural differences and avoid invalidating others' experiences.\nHosts facilitate but do not provide therapy or counselling."},
-                            {"heading": "Digital platform use policy", "body": "Members must keep their login details secure.\nContent shared in private groups must remain within the community.\nSpam, harassment and unauthorised advertising are prohibited.\nAsa-OZ may remove content that breaches these guidelines or threatens community safety."},
+                            {"heading": "Membership policy", "body": "Asa-OZ™ operates as a digital subscription network and members' club. Membership is open to adults aged 45 and over who seek cultural identity restoration, community belonging and meaningful travel companionship. There is no upper age limit.\nMembers must maintain an active subscription to access events, circles and community spaces.\nMembership is personal and non-transferable.\nMembers are responsible for arranging their own travel, accommodation and insurance for any gathering.\nAsa-OZ™ reserves the right to pause or terminate membership for behaviour that breaches our community guidelines or disrupts group safety."},
+                            {"heading": "Community conduct policy", "body": "Asa-OZ™ is a respectful, culturally grounded community. All members must:\n• Engage with others in a way that promotes belonging, dignity and cultural respect\n• Avoid discriminatory, aggressive or exclusionary behaviour\n• Honour confidentiality within reflection circles and identity-restoration sessions\n• Follow host instructions during group activities and gatherings\n• Refrain from promoting external businesses, political agendas or personal fundraising within Asa-OZ™ spaces"},
+                            {"heading": "Nonpackage travel hosting policy", "body": "Asa-OZ™ does not sell travel packages, arrange transport or act as a travel agent.\nParticipants arrange their own flights, accommodation, visas, insurance and logistics.\nAsa-OZ™ provides cultural experiences, reflection circles, companionship and social integration coordination only.\nAny recommendations for hotels or hospitality providers are optional and non-binding.\nAsa-OZ™ is not responsible for cancellations, delays or changes to travel arrangements made independently by participants."},
+                            {"heading": "Event and gathering policy", "body": "Events are designed to support cultural identity restoration and community belonging.\nAttendance is voluntary and subject to capacity limits.\nSome events may require preregistration or an additional fee.\nHosts may adjust schedules or activities to ensure safety or cultural appropriateness.\nMembers must disclose any accessibility needs in advance so reasonable accommodations can be arranged.\nAsa-OZ™ may cancel or reschedule events due to safety, weather or operational reasons."},
+                            {"heading": "Safety and welfare policy", "body": "Asa-OZ™ prioritises emotional, cultural and physical safety.\nHosts are trained to manage group dynamics and support respectful engagement.\nMembers must follow safety instructions during walks, cultural activities and group movement.\nAsa-OZ™ does not provide medical, psychological or crisis intervention services, and nothing we offer is therapy or counselling.\nMembers must ensure they are physically able to participate in chosen activities.\nAny behaviour that compromises group welfare may result in removal from an event or suspension of membership."},
+                            {"heading": "Privacy and data protection policy", "body": "Asa-OZ™ complies with the GDPR and protects member information.\nPersonal data is used only for membership management, event coordination and communication.\nReflection circles and cultural sessions are confidential, and no recordings are permitted.\nMembers may request deletion or correction of their data at any time.\nData is not shared with third parties except essential operational partners, such as payment processors.\nThe full detail sits in our Privacy Notice."},
+                            {"heading": "Refund and cancellation policy", "body": "Subscription fees are non-refundable once activated.\nEvent fees may be refundable where cancellation falls within the stated window.\nIf Asa-OZ™ cancels an event, members will receive a credit or refund.\nNo refunds are provided for missed events due to personal travel issues."},
+                            {"heading": "Hospitality promotion policy", "body": "Asa-OZ™ may collaborate with hospitality and accommodation providers.\nPromotions are informational only, and Asa-OZ™ does not act as a booking agent.\nMembers engage directly with providers for reservations or payments.\nAsa-OZ™ is not responsible for the quality, availability or delivery of external services."},
+                            {"heading": "Cultural identity restoration policy", "body": "This is the core of Asa-OZ™'s mission.\nSessions are designed to support cultural reconnection, belonging and personal reflection.\nParticipation is voluntary and may involve group dialogue, storytelling and guided reflection.\nMembers must respect cultural differences and avoid invalidating others' experiences.\nHosts facilitate but do not provide therapy or counselling."},
+                            {"heading": "Digital platform use policy", "body": "Members must keep their login details secure.\nContent shared in private groups must remain within the community.\nSpam, harassment and unauthorised advertising are prohibited.\nAsa-OZ™ may remove content that breaches these guidelines or threatens community safety."},
                             {"heading": "Compliance", "body": "These policies sit alongside our Terms & Conditions and our Privacy Notice. Where they differ, the Terms & Conditions prevail.\nIf anything here is unclear, email info@asa-oz.com and we will explain it."},
                         ],
                     },
@@ -952,7 +952,7 @@ PAGES = {
                     _lt("call_label", "Discovery-call line", default="Prefer to talk first? Use “Talk to us” at the top of the page."),
                     _lt("location_label", "Location label", default="Find us:"),
                     _lt("location", "Location", default="Ireland, with plans to expand."),
-                    _lt("legal_line", "Legal line", default="Sole Trader: Ifeoma t/a Asa-OZ · Ireland"),
+                    _lt("legal_line", "Legal line", default="Sole Trader: Ifeoma t/a Asa-OZ™ · Ireland"),
                 ],
             },
             {
@@ -981,7 +981,7 @@ PAGES = {
                     _lt("tagline", "Footer tagline", default=SITE_TAGLINE),
                     _lt("email", "Contact email", default="info@asa-oz.com"),
                     _lt("phone", "Contact phone", default=""),
-                    _lt("legal", "Legal line (footer)", default="Sole Trader: Ifeoma t/a Asa-OZ · Ireland"),
+                    _lt("legal", "Legal line (footer)", default="Sole Trader: Ifeoma t/a Asa-OZ™ · Ireland"),
                     _lt("rc", "Registration number line (footer)", default="RC No: Not applicable (sole trader)"),
                 ],
             },
@@ -995,7 +995,7 @@ PAGES = {
                 "key": "store",
                 "label": "Store copy",
                 "fields": [
-                    _lt("hero_title", "Store hero title", default="AsaOZ Essentials"),
+                    _lt("hero_title", "Store hero title", default="AsaOZ™ Essentials"),
                     _ta("hero_lede", "Store hero lede", default="Merchandise, travel accessories, journals and keepsakes from the places we go. Our shop now runs on Shopify and Etsy — choose where to buy below."),
                     _lt("similar_title", "“You may also like” title (product pages)", default="You may also like"),
                 ],
@@ -1003,14 +1003,14 @@ PAGES = {
         ],
     },
     "collective": {
-        "label": "AsaOZ Collective",
+        "label": "AsaOZ™ Collective",
         "hint": "The membership community page. Hero, what it is, features, CTA, and related products.",
         "sections": [
             {
                 "key": "hero",
                 "label": "Hero",
                 "fields": [
-                    _lt("eyebrow", "Eyebrow", default="AsaOZ Collective"),
+                    _lt("eyebrow", "Eyebrow", default="AsaOZ™ Collective"),
                     _lt("title", "Headline", default="A membership community for cultural travel"),
                     _rt("lede", "Intro paragraph", default="A members' club for adults 45+ to explore the world, reconnect with culture, and rediscover who you are — with people who feel like old friends."),
                 ],
@@ -1020,7 +1020,7 @@ PAGES = {
                 "label": "What the Collective is",
                 "fields": [
                     _lt("heading", "Heading", default="What the Collective is"),
-                    _rt("body", "Body", default="The Collective is the heart of Asa-OZ. It is a membership community built around three things: cultural identity restoration through travel, a group to travel with, and hand-picked offers that make the journey worthwhile. Members receive monthly offers, access to group trips, community meetups in Ireland, and a private members group where conversations continue between trips."),
+                    _rt("body", "Body", default="The Collective is the heart of Asa-OZ™. It is a membership community built around three things: cultural identity restoration through travel, a group to travel with, and hand-picked offers that make the journey worthwhile. Members receive monthly offers, access to group trips, community meetups in Ireland, and a private members group where conversations continue between trips."),
                     {
                         "key": "pillars",
                         "label": "Pillars",
@@ -1071,16 +1071,16 @@ PAGES = {
         ],
     },
     "experiences": {
-        "label": "AsaOZ Experiences",
+        "label": "AsaOZ™ Experiences",
         "hint": "Cultural hosting and adventures page. Hero, what it is, features, CTA, and related products.",
         "sections": [
             {
                 "key": "hero",
                 "label": "Hero",
                 "fields": [
-                    _lt("eyebrow", "Eyebrow", default="AsaOZ Experiences"),
+                    _lt("eyebrow", "Eyebrow", default="AsaOZ™ Experiences"),
                     _lt("title", "Headline", default="Cultural hosting and adventures"),
-                    _rt("lede", "Intro paragraph", default="AsaOZ Experiences are culture-first trips and hosted adventures — cities, markets, food, music and history, with free time built in. Some are guided, some are more independent, and every experience is described clearly before you register your interest."),
+                    _rt("lede", "Intro paragraph", default="AsaOZ™ Experiences are culture-first trips and hosted adventures — cities, markets, food, music and history, with free time built in. Some are guided, some are more independent, and every experience is described clearly before you register your interest."),
                 ],
             },
             {
@@ -1139,16 +1139,16 @@ PAGES = {
         ],
     },
     "discover": {
-        "label": "AsaOZ Discover",
+        "label": "AsaOZ™ Discover",
         "hint": "E-books, digital products and workshops page. Hero, what it is, features, CTA, and related products.",
         "sections": [
             {
                 "key": "hero",
                 "label": "Hero",
                 "fields": [
-                    _lt("eyebrow", "Eyebrow", default="AsaOZ Discover"),
+                    _lt("eyebrow", "Eyebrow", default="AsaOZ™ Discover"),
                     _lt("title", "Headline", default="E-books, digital products and workshops"),
-                    _rt("lede", "Intro paragraph", default="AsaOZ Discover brings you digital guides, e-books, printable journals and online workshops — created from the trips, stories and cultural knowledge we gather on the road. Download instantly, learn at your own pace, and take the journey with you wherever you go."),
+                    _rt("lede", "Intro paragraph", default="AsaOZ™ Discover brings you digital guides, e-books, printable journals and online workshops — created from the trips, stories and cultural knowledge we gather on the road. Download instantly, learn at your own pace, and take the journey with you wherever you go."),
                 ],
             },
             {
@@ -1156,7 +1156,7 @@ PAGES = {
                 "label": "What Discover is",
                 "fields": [
                     _lt("heading", "Heading", default="What Discover is"),
-                    _rt("body", "Body", default="Discover is the digital arm of Asa-OZ: travel guides, cultural e-books, printable journals, recipe collections and online workshops. These are products you can buy once and keep forever — no subscription, no expiry. Some are free for members, others are available to everyone."),
+                    _rt("body", "Body", default="Discover is the digital arm of Asa-OZ™: travel guides, cultural e-books, printable journals, recipe collections and online workshops. These are products you can buy once and keep forever — no subscription, no expiry. Some are free for members, others are available to everyone."),
                     {
                         "key": "pillars",
                         "label": "Pillars",
@@ -1248,7 +1248,7 @@ PAGES = {
                 "label": "Stories page",
                 "fields": [
                     _lt("title", "Heading", default="Stories"),
-                    _ta("lede", "Intro", default="Reports from the road, written by members and the Asa-OZ team."),
+                    _ta("lede", "Intro", default="Reports from the road, written by members and the Asa-OZ™ team."),
                     _rt("cta", "Call to action", default="Have a trip worth telling? Send us your story."),
                 ],
             },
@@ -1265,80 +1265,80 @@ PAGES = {
                 "key": "newsletter_confirm",
                 "label": "Newsletter: confirm your email",
                 "fields": [
-                    _lt("subject", "Subject", default="Confirm your email | Asa-OZ"),
+                    _lt("subject", "Subject", default="Confirm your email | Asa-OZ™"),
                     _lt("heading", "Heading", default="One click and you are in"),
-                    _ta("body", "Body", default="Thanks for asking to join the Asa-OZ list.\n\nConfirm your email address and we will send you member offers, group trip dates and stories from the road."),
+                    _ta("body", "Body", default="Thanks for asking to join the Asa-OZ™ list.\n\nConfirm your email address and we will send you member offers, group trip dates and stories from the road."),
                     _lt("button", "Button label", default="Confirm my email"),
-                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ"),
+                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ™"),
                 ],
             },
             {
                 "key": "newsletter_welcome",
                 "label": "Newsletter: welcome",
                 "fields": [
-                    _lt("subject", "Subject", default="You are on the list | Asa-OZ"),
+                    _lt("subject", "Subject", default="You are on the list | Asa-OZ™"),
                     _lt("heading", "Heading", default="You are on the list"),
                     _ta("body", "Body", default="Your email is confirmed, so you will hear from us when new offers and group trips are ready.\n\nIn the meantime, the Stories page has reports from members and from the team."),
-                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ"),
+                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ™"),
                 ],
             },
             {
                 "key": "contact_ack",
                 "label": "Contact form: acknowledgement",
                 "fields": [
-                    _lt("subject", "Subject", default="We have your message | Asa-OZ"),
+                    _lt("subject", "Subject", default="We have your message | Asa-OZ™"),
                     _lt("heading", "Heading", default="Thanks for writing to us"),
                     _ta("body", "Body", default="We have your message and we will reply as soon as we can.\n\nIf it is urgent, you can call us instead."),
-                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ"),
+                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ™"),
                 ],
             },
             {
                 "key": "booking_confirm",
                 "label": "Call request: confirmation",
                 "fields": [
-                    _lt("subject", "Subject", default="Your call request | Asa-OZ"),
+                    _lt("subject", "Subject", default="Your call request | Asa-OZ™"),
                     _lt("heading", "Heading", default="We've received your request"),
                     _ta("body", "Body", default="Thanks for getting in touch. Here are the details we have. We'll be in touch within 24 hours to arrange your call.\n\nIf anything needs to change, just reply to this email."),
-                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ"),
+                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ™"),
                 ],
             },
             {
                 "key": "order_confirm",
                 "label": "Order: confirmation",
                 "fields": [
-                    _lt("subject", "Subject", default="Your Asa-OZ order | Asa-OZ"),
+                    _lt("subject", "Subject", default="Your Asa-OZ™ order | Asa-OZ™"),
                     _lt("heading", "Heading", default="Your order has been received"),
                     _ta("body", "Body", default="Thank you. Here is what you asked for.\n\nWe will be in touch by email with the next steps. Members book their own travel directly with the provider, so nothing here is a ticket."),
-                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ"),
+                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ™"),
                 ],
             },
             {
                 "key": "member_verify",
                 "label": "Member account: confirm your email",
                 "fields": [
-                    _lt("subject", "Subject", default="Confirm your email | Asa-OZ"),
+                    _lt("subject", "Subject", default="Confirm your email | Asa-OZ™"),
                     _lt("heading", "Heading", default="One click and your account is confirmed"),
-                    _ta("body", "Body", default="Thanks for creating an Asa-OZ account.\n\nConfirm your email address and your orders, stories and feedback will all be in one place."),
+                    _ta("body", "Body", default="Thanks for creating an Asa-OZ™ account.\n\nConfirm your email address and your orders, stories and feedback will all be in one place."),
                     _lt("button", "Button label", default="Confirm my email"),
-                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ"),
+                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ™"),
                 ],
             },
             {
                 "key": "story_ack",
                 "label": "Story submission: acknowledgement",
                 "fields": [
-                    _lt("subject", "Subject", default="We have your story | Asa-OZ"),
+                    _lt("subject", "Subject", default="We have your story | Asa-OZ™"),
                     _lt("heading", "Heading", default="Thanks for sending your story"),
                     _ta("body", "Body", default="We have it and we will read it properly. If we publish it on the Stories page, we will be in touch first."),
-                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ"),
+                    _lt("signoff", "Sign off", default="Ifeoma, Asa-OZ™"),
                 ],
             },
             {
                 "key": "footer",
                 "label": "Email footer",
                 "fields": [
-                    _ta("legal", "Legal line", default="Sole Trader: Ifeoma t/a Asa-OZ, Ireland. RC No: Not applicable (sole trader)."),
-                    _ta("note", "Footer note", default="You received this email because you contacted Asa-OZ or joined the club at asa-oz.com."),
+                    _ta("legal", "Legal line", default="Sole Trader: Ifeoma t/a Asa-OZ™, Ireland. RC No: Not applicable (sole trader)."),
+                    _ta("note", "Footer note", default="You received this email because you contacted Asa-OZ™ or joined the club at asa-oz.com."),
                     _lt("unsubscribe_label", "Unsubscribe link label", default="Unsubscribe from the newsletter"),
                     _lt("contact_label", "Contact link label", default="Contact us"),
                 ],

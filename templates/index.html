@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/macros.html" import story_card with context %}
-{% block title %}Asa-OZ | Explore. Experience. Connect.{% endblock %}
+{% block title %}Asa-OZ™ | Explore. Experience. Connect.{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">{% endblock %}
 
 {% block main %}
@@ -59,13 +59,13 @@
                 {% if row_idx % 2 == 1 %}
                   {% for rep in range(repeat_count) %}
                     {% for url in marquee_images | reverse %}
-                      <img src="{{ url }}" alt="Community moment from the Asa-OZ wall" loading="lazy" decoding="async" />
+                      <img src="{{ url }}" alt="Community moment from the Asa-OZ™ wall" loading="lazy" decoding="async" />
                     {% endfor %}
                   {% endfor %}
                 {% else %}
                   {% for rep in range(repeat_count) %}
                     {% for url in marquee_images %}
-                      <img src="{{ url }}" alt="Community moment from the Asa-OZ wall" loading="lazy" decoding="async" />
+                      <img src="{{ url }}" alt="Community moment from the Asa-OZ™ wall" loading="lazy" decoding="async" />
                     {% endfor %}
                   {% endfor %}
                 {% endif %}
@@ -212,7 +212,7 @@
     <div class="wall-ambience" aria-hidden="true">
       <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
     </div>
-    <div class="wall-brand" aria-hidden="true">Asa-OZ</div>
+    <div class="wall-brand" aria-hidden="true">Asa-OZ™</div>
     <div class="wall-canvas-wrap" id="wallCanvasWrap"></div>
     <div class="wall-loading" id="wallLoading" aria-hidden="true"></div>
     <button class="wall-close" id="wallClose" aria-label="Close wall" type="button">&#10005;</button>

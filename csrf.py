@@ -1,4 +1,4 @@
-"""Lightweight CSRF protection for the Asa-OZ Flask app.
+"""Lightweight CSRF protection for the Asa-OZ™ Flask app.
 
 Generates a per-session token at first use; the token is rendered into every
 POST form via ``{{ csrf_input() }}`` (a Jinja global registered in app.py) and

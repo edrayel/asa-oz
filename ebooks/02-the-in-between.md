@@ -4,7 +4,7 @@
 
 ### A Self-Discovery Journal for the Second Half
 
-*Asa-OZ — Explore. Experience. Connect.*
+*Asa-OZ™ — Explore. Experience. Connect.*
 
 <div style=\"page-break-after: always;\"></div>
 
@@ -231,4 +231,4 @@ The second half is not a smaller version of the first. It is a different country
 
 ---
 
-*This journal is an independent publication by Asa-OZ. It is intended for personal reflection and inspiration, and is not a substitute for professional advice of any kind.*
+*This journal is an independent publication by Asa-OZ™. It is intended for personal reflection and inspiration, and is not a substitute for professional advice of any kind.*

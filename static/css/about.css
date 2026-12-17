@@ -5,7 +5,7 @@
       --glass-gutter: clamp(1.4rem, 5vw, 4rem);
 
       /* The content measure: the film band's inner width, so the text of every
-         section starts where "What Asa-OZ is" starts and ends where "Who it is
+         section starts where "What Asa-OZ™ is" starts and ends where "Who it is
          for" ends, rather than at the outer glass edge. Derived from the same
          tokens the band uses, so the two stay in step. */
       --content-measure: calc(min(1400px, 100vw) - 2 * var(--glass-gutter) - 2 * max(1.4rem, 5vw));
@@ -248,7 +248,7 @@
      .store-hero .lede {
        margin-top: 1rem;
        font-size: clamp(1rem, 1.6vw, 1.15rem);
-       max-width: 62ch;
+       max-width: 92ch;
        margin-left: auto;
        margin-right: auto;
        color: var(--ink);

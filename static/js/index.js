@@ -1,4 +1,4 @@
-/* Asa-OZ homepage behaviors (countdown, cookie bar, testimonial rotator,
+/* Asa-OZ™ homepage behaviors (countdown, cookie bar, testimonial rotator,
  * founder carousel). Server-driven forms and cart/booking chrome live in
  * site.js.
  */
@@ -108,7 +108,7 @@
       var diff = TARGET - Date.now();
       if (diff <= 0) {
         cd.bar.classList.add('is-past');
-        cd.bar.querySelector('.cd-label').innerHTML = 'The Asa-OZ website is live. Welcome to the club.';
+        cd.bar.querySelector('.cd-label').innerHTML = 'The Asa-OZ™ website is live. Welcome to the club.';
         clearInterval(timer);
         return;
       }

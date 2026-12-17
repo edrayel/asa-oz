@@ -1,4 +1,4 @@
-"""End-to-end audit of the Asa-OZ site and CMS.
+"""End-to-end audit of the Asa-OZ™ site and CMS.
 
 Reproducible Playwright sweep over every public and admin page at three
 viewports, plus interaction tests (menus, drawers, modals, accordions,
@@ -560,7 +560,7 @@ class Audit:
         events.clear()
         brand = page.locator("form[action*='brand']")
         if brand.count():
-            brand.locator("input[name='logo_alt']").fill("Asa-OZ")
+            brand.locator("input[name='logo_alt']").fill("Asa-OZ™")
             brand.locator("button[type=submit], input[type=submit]").first.click()
             page.wait_for_load_state("domcontentloaded")
         self.absorb(events, base + "/admin/brand", "interact")
@@ -660,7 +660,7 @@ class Audit:
         events.clear()
         brand = page.locator("form[action*='brand']")
         if brand.count():
-            brand.locator("input[name='logo_alt']").fill("Asa-OZ")
+            brand.locator("input[name='logo_alt']").fill("Asa-OZ™")
             brand.locator("button[type=submit], input[type=submit]").first.click()
             page.wait_for_load_state("domcontentloaded")
         self.absorb(events, base + "/admin/brand", "interact")

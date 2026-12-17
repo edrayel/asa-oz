@@ -4,7 +4,7 @@
 The `.ethos` section currently uses a 2-column grid (`grid-template-columns: 1.1fr 1fr; align-items: center`). The right column (founder narrative) is much taller than the left (quote + promise + not-list). `align-items: center` leaves large empty space above/below the left column, making the layout feel unbalanced.
 
 ## Research Findings
-Browsed editorial/magazine layouts for long-form founder stories. Two patterns stood out as compatible with AsaOZ’s design system:
+Browsed editorial/magazine layouts for long-form founder stories. Two patterns stood out as compatible with AsaOZ™’s design system:
 
 1. **Sticky sidebar** (Shadcn blog + minimalist editorial grids): Wide reading column left, sticky metadata/aside right. The aside stays visible while the main narrative scrolls, creating a "compass" effect.
 2. **Asymmetric callout column** (Chun layout, Design Rails editorial): 65/35 or 40/60 split with the shorter content given visual weight via borders/sticky positioning.
@@ -14,7 +14,7 @@ Flip the visual weight to the **left column** as a sticky promise card, with the
 
 ### What changes
 - **Grid**: Keep `.ethos` as a 2-column grid, but change `align-items` from `center` to `start`.
-- **Left column**: Add `position: sticky; top: clamp(2rem, 5vh, 4rem);` so the AsaOZ Promise and not-list stay anchored while scrolling.
+- **Left column**: Add `position: sticky; top: clamp(2rem, 5vh, 4rem);` so the AsaOZ™ Promise and not-list stay anchored while scrolling.
 - **Visual separator**: Add a subtle right border (`1px solid rgba(111, 90, 63, 0.18)`) to the left column to give it editorial sidebar weight.
 - **Mobile**: Stack naturally—promise block above the founder story (`flex-direction: column` at `< 860px`).
 - **Preserved**: Fonts (Fraunces/Jost), palette (`--espresso`, `--sage-deep`, etc.), reveal animations, responsive breakpoints, and all existing copy.

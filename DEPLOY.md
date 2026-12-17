@@ -1,4 +1,4 @@
-# Deploying Asa-OZ
+# Deploying Asa-OZ™
 
 Flask + SQLite + HTMX. Production runs on the VPS (Docker Compose behind
 Traefik — see § 11). Render was retired on 20 October 2026 and the Render
@@ -57,7 +57,7 @@ feature degrades gracefully (no email sent, no payment, no Drive, no ads).
 If any of these are unset, every notification (booking / contact / feedback
 / waitlist / order) is silently skipped — the form still saves to the DB.
 
-Asa-OZ uses **Zoho Mail** for transactional email. The mailbox lives on
+Asa-OZ™ uses **Zoho Mail** for transactional email. The mailbox lives on
 Zoho's **EU** data centre — `asa-oz.com` is verified there
 (`zoho-verification=…zmverify.zoho.eu`), so the SMTP host is `smtppro.zoho.eu`.
 Use `smtp.zoho.eu` for a plain personal account, or swap the `eu` for `com` /

@@ -1,7 +1,7 @@
 {# Shared "learn more" sections: How it works, What to expect, Things to take
    with you. Rendered on the about page under "The longer story".
    Expects `home_cms` (resolved home CMS) and `products` in context. #}
-<section class="how-it-works" aria-label="How Asa-OZ works">
+<section class="how-it-works" aria-label="How Asa-OZ™ works">
   <h2 class="reveal">{{ home_cms.how.title }}</h2>
   {% if home_cms.how.lede %}<p class="how-lede reveal">{{ home_cms.how.lede }}</p>{% endif %}
   <div class="steps">
@@ -22,7 +22,9 @@
 </section>{% endif %}
 
 {# The teaser now points at the Essentials hub (Shopify/Etsy), so it is no
-   longer gated on the retired on-site cart (`show_store`). #}
+   longer gated on the retired on-site cart (`show_store`). Hidden when
+   there are no products to show. #}
+{% if products %}
 <section class="tools" aria-label="Things to take with you">
   <h2 class="reveal">{{ home_cms.storeteaser.heading }}</h2>
   <div class="tools-grid" id="toolsGrid">
@@ -36,3 +38,4 @@
   </div>
   <p class="tools-cta reveal"><a href="{{ url_for('essentials') }}">{{ home_cms.tools_products.visit_store_label }}</a></p>
 </section>
+{% endif %}

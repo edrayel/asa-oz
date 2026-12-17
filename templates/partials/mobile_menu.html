@@ -3,8 +3,8 @@
   <div class="mobile-menu-inner">
     <div class="mobile-menu-header">
       <a href="{{ url_for('index') }}" class="brand-link">
-        <span class="brand-logo-fallback">Asa-OZ</span>
-        <img class="brand-logo-img" src="/images/AsaOZ_black_logo_transparent.png" alt="Asa-OZ"
+        <span class="brand-logo-fallback">Asa-OZ™</span>
+        <img class="brand-logo-img" src="/images/AsaOZ_black_logo_transparent.png" alt="Asa-OZ™"
           onload="var f=this.previousElementSibling; if(f&&f.classList.contains('brand-logo-fallback'))f.style.display='none';"
           onerror="this.style.display='none';">
       </a>
@@ -18,12 +18,12 @@
         <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active"{% endif %}>{{ label }}</a>
       {% endfor %}
       <div class="mobile-menu-divider" aria-hidden="true"></div>
-      <a href="{{ url_for('collective') }}"{% if request.endpoint == 'collective' %} class="active"{% endif %}>AsaOZ Collective</a>
-      <a href="{{ url_for('experiences') }}"{% if request.endpoint == 'experiences' %} class="active"{% endif %}>AsaOZ Experiences</a>
-      <a href="{{ url_for('essentials') }}"{% if request.endpoint == 'essentials' %} class="active"{% endif %}>AsaOZ Essentials</a>
-      <a href="{{ url_for('discover') }}"{% if request.endpoint == 'discover' %} class="active"{% endif %}>AsaOZ Discover</a>
+      <a href="{{ url_for('collective') }}"{% if request.endpoint == 'collective' %} class="active"{% endif %}>AsaOZ™ Collective</a>
+      <a href="{{ url_for('experiences') }}"{% if request.endpoint == 'experiences' %} class="active"{% endif %}>AsaOZ™ Experiences</a>
+      <a href="{{ url_for('essentials') }}"{% if request.endpoint == 'essentials' %} class="active"{% endif %}>AsaOZ™ Essentials</a>
+      <a href="{{ url_for('discover') }}"{% if request.endpoint == 'discover' %} class="active"{% endif %}>AsaOZ™ Discover</a>
       <div class="mobile-menu-divider" aria-hidden="true"></div>
-      {% set items = [('blog','Stories'), ('faq','FAQ'), ('contact','Contact')] %}
+      {% set items = [('blog','Blog'), ('faq','FAQ'), ('contact','Contact')] %}
       {% for endpoint, label in items %}
         <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active"{% endif %}>{{ label }}</a>
       {% endfor %}
@@ -31,6 +31,6 @@
     <div class="mobile-menu-account">
       <a href="{{ url_for('account') if current_user else url_for('account_login') }}">{{ 'My account' if current_user else 'Sign in' }}</a>
     </div>
-    <div class="mobile-menu-social">{{ social_links(20) }}</div>
+    <div class="mobile-menu-social">{{ social_links(20, settings) }}</div>
   </div>
 </div>

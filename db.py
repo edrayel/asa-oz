@@ -1,4 +1,4 @@
-"""SQLite data layer for Asa-OZ.
+"""SQLite data layer for Asa-OZ™.
 
 Thin helpers on top of stdlib sqlite3. The DB file lives at DATABASE (default
 instance/asaoz.sqlite3) and is auto-created + seeded on first import.
@@ -258,7 +258,7 @@ DEFAULT_SETTINGS = {
     "show_store": "0",
     "simple_mode": "0",
     "show_not_this": "0",
-    "show_testimonials": "1",
+    "show_testimonials": "0",
     # Membership pricing is not final, so it is hidden unless an admin turns it
     # on. Applies to every fresh database, including production.
     "show_pricing": "0",
@@ -293,9 +293,18 @@ DEFAULT_SETTINGS = {
     # The text and the two storefront URLs are editable here (these are
     # text/URL keys, not toggles).
     "announcement_enabled": "0",
-    "announcement_text": "The Asa-OZ store is now also on Shopify and Etsy.",
+    "announcement_text": "The Asa-OZ™ store is now also on Shopify and Etsy.",
     "announcement_shopify_url": "https://asaoz.myshopify.com",
-    "announcement_etsy_url": "https://www.etsy.com/shop/AsaOZ",
+    "announcement_etsy_url": "https://www.etsy.com/shop/AsaOZTravelEssential",
+    # Social profile links, one per platform. Empty by default: the icon is
+    # hidden until an admin sets a full http(s) URL. "#" or any non-http(s)
+    # value also hides it. These are URL keys, not toggles.
+    "social_instagram_url": "",
+    "social_facebook_url": "",
+    "social_x_url": "",
+    "social_tiktok_url": "",
+    "social_youtube_url": "",
+    "social_linkedin_url": "",
     # Christmas deals. Off by default: "1" shows a confetti + deals modal
     # advertising the December season (Flash Sales, Pre-Orders, Christmas
     # Specials, Bundles). Re-enable from /admin/settings if needed.
@@ -340,19 +349,19 @@ DEFAULT_PRODUCTS = [
 ]
 
 
-# The founder's own account of why Asa-OZ exists, in her voice. This is the
+# The founder's own account of why Asa-OZ™ exists, in her voice. This is the
 # long-form companion to the shorter founder excerpt on the about page, which
 # links here. Wording is the founder's, with the site's no-dashes rule applied.
 FOUNDER_STORY_BODY = """
 <p>My name is Ifeoma Adaora, and for almost 30 years I have travelled the world searching for meaning, connection, and the quiet places where a woman can hear her own voice again. I didn\u2019t always know these journeys were shaping a calling. I only knew that every time I stepped into a new culture, something inside me softened, opened, and remembered itself.</p>
 
-<p>I created Asa-OZ because I know what it feels like to reach a stage in life where you have given so much, to family, to work, to survival, that you begin to lose sight of who you are becoming. I know what it feels like to carry strength on the outside while your inner world is asking for gentleness, clarity, and renewal. And I know the quiet ache of wanting to start a new chapter, but not knowing where to begin.</p>
+<p>I created Asa-OZ™ because I know what it feels like to reach a stage in life where you have given so much, to family, to work, to survival, that you begin to lose sight of who you are becoming. I know what it feels like to carry strength on the outside while your inner world is asking for gentleness, clarity, and renewal. And I know the quiet ache of wanting to start a new chapter, but not knowing where to begin.</p>
 
 <p>Travel changed that for me. Not the kind of travel that rushes from one attraction to the next, but the kind that slows you down, roots you in culture, and reminds you of your own dignity. The kind that heals you in motion. The kind that restores identity.</p>
 
 <p>Across continents, I met countless adults, especially women, who felt unseen, lonely, stuck, or unsure how to begin again. Women who had spent years holding families together, navigating transitions, surviving heartbreak, or rebuilding after life shifted unexpectedly. Women who were ready for joy but didn\u2019t know how to access it.</p>
 
-<p>Asa-OZ was born from them. From us. From the truth that healing is not a luxury. It is a return to self.</p>
+<p>Asa-OZ™ was born from them. From us. From the truth that healing is not a luxury. It is a return to self.</p>
 
 <p>This is not a travel company. It is a cultural wellness space. A place where identity is restored, confidence is rebuilt, and belonging is rediscovered. A place where adults can breathe, reconnect, and rise into the next chapter with dignity and purpose.</p>
 
@@ -360,7 +369,7 @@ FOUNDER_STORY_BODY = """
 
 <p>You don\u2019t have to start over alone. You don\u2019t have to carry everything by yourself. You don\u2019t have to shrink to fit the life you\u2019ve outgrown.</p>
 
-<p>Asa-OZ is your invitation to return to yourself. To travel with purpose. To heal with dignity. To rediscover the person you are becoming.</p>
+<p>Asa-OZ™ is your invitation to return to yourself. To travel with purpose. To heal with dignity. To rediscover the person you are becoming.</p>
 """.strip()
 
 
@@ -512,11 +521,9 @@ def init_db():
 
     seed = conn.execute("SELECT COUNT(*) AS c FROM products").fetchone()["c"]
     if seed == 0:
-        conn.executemany(
-            "INSERT INTO products (id, name, type, price, img, desc, sort) "
-            "VALUES (:id, :name, :type, :price, :img, :desc, :sort)",
-            [{**p, "sort": i} for i, p in enumerate(DEFAULT_PRODUCTS)],
-        )
+        # Placeholder products intentionally not seeded. Add real products via
+        # Admin → Products (or the storefront integration).
+        pass
 
     listening_seed = conn.execute("SELECT COUNT(*) AS c FROM listening_programs").fetchone()["c"]
     if listening_seed == 0:
@@ -538,7 +545,7 @@ def init_db():
                    datetime('now'), datetime('now'), datetime('now'))""",
         (
             "the-story-behind-asa-oz",
-            "The story behind Asa-OZ",
+            "The story behind Asa-OZ™",
             "Our founder on almost 30 years of travel, and why she built a club "
             "for people who want to see the world with good company.",
             FOUNDER_STORY_BODY,

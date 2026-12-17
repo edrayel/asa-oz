@@ -48,6 +48,7 @@
 
 - Maintains secrets as one-file-per-credential under `~/.config/opencode/keys/` (e.g. `render_asa-oz_api_key`) and expects env vars to be populated from those files — e.g. shell rc exports like `export X="$(cat ~/.config/opencode/keys/<name> 2>/dev/null)"` — so rotating a credential is a one-file change instead of editing it in multiple places. Points the agent at the key file path so it can wire the env var up itself. Confidence: 0.7
 - Requires absolute links to use the canonical custom domain (`asa-oz.com`) and never the platform default host (`*.onrender.com`), even when `RENDER_EXTERNAL_URL` is available — applies to emailed links, logos, Stripe return URLs, OG tags and sitemaps. Confidence: 0.85
+- Uses headed Chrome for Testing Profile 2, wired with Playwright on the desktop, as the working browser for live store work: asks for pages to be launched/previewed with Playwright and screenshots taken from that profile, for the agent to work "like a human" in the headed session, and to continue from the exact screen state where the user stopped after doing a step manually (e.g. "Continue from where I've stopped on spreadconnect on the screen") rather than restarting in a fresh/headless context. Confidence: 0.85
 
 (`*.onrender.com`), even when `RENDER_EXTERNAL_URL` is available — applies to emailed links, logos, Stripe return URLs, OG tags and sitemaps. Confidence: 0.8
 

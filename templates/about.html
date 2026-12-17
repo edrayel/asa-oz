@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}About | Asa-OZ{% endblock %}
+{% block title %}About | Asa-OZ™{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">{% endblock %}
 {% block main %}
       <section class="store-hero">
@@ -93,7 +93,7 @@
         {% set moments_count = moments | length %}
         {% set moments_repeat = 1 if moments_count == 0 else ((18 + moments_count - 1) // moments_count) %}
 
-        <section class="moments-band" aria-label="Photos from real Asa-OZ trips">
+        <section class="moments-band" aria-label="Photos from real Asa-OZ™ trips">
           <div class="moments-marquee" aria-hidden="true" style="--marquee-speed: {{ cms.feels.speed or '1' }};">
             {% for row_idx in range(2) %}
             <div class="moments-row">

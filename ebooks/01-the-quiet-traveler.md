@@ -4,7 +4,7 @@
 
 ### A Guide to Cultural Journeys and Belonging
 
-*Asa-OZ — Explore. Experience. Connect.*
+*Asa-OZ™ — Explore. Experience. Connect.*
 
 <div style=\"page-break-after: always;\"></div>
 
@@ -209,4 +209,4 @@ Go slowly. Notice. Listen. Bring back a larger version of yourself.
 
 ---
 
-*This book is an independent publication by Asa-OZ. It is intended for general guidance and inspiration. Always check current travel advice, entry requirements, and local laws before you travel.*
+*This book is an independent publication by Asa-OZ™. It is intended for general guidance and inspiration. Always check current travel advice, entry requirements, and local laws before you travel.*

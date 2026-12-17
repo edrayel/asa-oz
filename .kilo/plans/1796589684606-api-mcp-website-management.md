@@ -2,7 +2,7 @@
 
 ## Goal
 
-Give an AI agent full control of the Asa-OZ site through a documented JSON API (`/api/v1`) and a stdio MCP server that wraps it. Scope = the entire admin surface (content, users, orders, media, settings, restore). Public/member self-service flows (cart, signup, blog submit) are out of scope.
+Give an AI agent full control of the Asa-OZ™ site through a documented JSON API (`/api/v1`) and a stdio MCP server that wraps it. Scope = the entire admin surface (content, users, orders, media, settings, restore). Public/member self-service flows (cart, signup, blog submit) are out of scope.
 
 ## Decisions (confirmed)
 

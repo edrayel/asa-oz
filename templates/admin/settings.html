@@ -1,5 +1,5 @@
 {% extends "admin/app.html" %}
-{% block title %}Settings - Asa-OZ Admin{% endblock %}
+{% block title %}Settings - Asa-OZ™ Admin{% endblock %}
 {% block page_title %}Settings{% endblock %}
 {% block page_actions %}<a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Back</a>{% endblock %}
 {% block content %}
@@ -74,6 +74,27 @@
       <div class="control-row">
         <div class="control-label">{{ label }}<small>{{ hint }}</small></div>
         <input type="checkbox" name="{{ key }}" value="1" {% if settings.get(key, '1') == '1' %}checked{% endif %} />
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <h2>Social links</h2>
+      <p class="sub" style="margin-bottom:0.8rem;color:var(--muted,#8c7d6d);font-size:0.9rem;">
+        Full profile URLs (https://…). Leave a field empty, or enter <code>#</code>,
+        to hide that icon from the site. Only valid http(s) links are shown.
+      </p>
+      {% for _key, _label in [
+        ('social_instagram_url', 'Instagram'),
+        ('social_facebook_url', 'Facebook'),
+        ('social_x_url', 'X'),
+        ('social_tiktok_url', 'TikTok'),
+        ('social_youtube_url', 'YouTube'),
+        ('social_linkedin_url', 'LinkedIn'),
+      ] %}
+      <div class="control-row">
+        <div class="control-label">{{ _label }} URL<small>Full profile URL; empty or # hides the icon</small></div>
+        <input type="text" name="{{ _key }}" value="{{ settings.get(_key, '') }}" style="width:100%;max-width:420px;" inputmode="url" autocomplete="off" />
       </div>
       {% endfor %}
     </div>
