@@ -1328,6 +1328,7 @@ _RATE_LIMITS = {
     "journey_email": (3, 3600, 3600),
     "signup": (5, 600, 900),         # per IP
     "signup_email": (3, 3600, 3600),
+    "api": (300, 60, 60),            # /api/v1 requests per IP per minute
 }
 
 
@@ -1383,6 +1384,25 @@ def _reset_rate_limits():
 def _rate_message(wait):
     minutes = max(1, (int(wait) + 59) // 60)
     return "Too many submissions. Please wait %d minute(s) and try again." % minutes
+
+
+@app.before_request
+def _api_rate_limit():
+    """Brake on /api/v1: a runaway Zapier poll must not hammer the site.
+
+    Keyed by client IP (the API has a single shared key, so keying by key
+    would give every caller the same bucket). Returns 429 + Retry-After.
+    """
+    if request.blueprint != "api":
+        return None
+    wait = _rate_wait([("api", _client_ip())])
+    if wait:
+        resp = jsonify({"error": "rate limited"})
+        resp.status_code = 429
+        resp.headers["Retry-After"] = str(wait)
+        return resp
+    _rate_record([("api", _client_ip())])
+    return None
 
 
 @app.route("/admin/login", methods=["GET", "POST"])

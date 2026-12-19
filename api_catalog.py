@@ -33,7 +33,7 @@ OPERATIONS = [
     # --- Settings / brand / navigation ---
     {"method": "GET", "path": "/settings", "summary": "Read all site settings.",
      "tag": "settings", "destructive": False},
-    {"method": "PATCH", "path": "/settings", "summary": "Merge site settings (prune unknown keys).",
+    {"method": "PATCH", "path": "/settings", "summary": "Merge site settings (unknown keys are ignored).",
      "tag": "settings", "destructive": False, "body": {"type": "object"}},
     {"method": "GET", "path": "/brand", "summary": "Read brand settings.",
      "tag": "settings", "destructive": False},

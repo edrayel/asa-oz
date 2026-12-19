@@ -1,11 +1,19 @@
-"""Tests for the /api/v1 management API."""
+"""Tests for the /api/v1 management API.
+
+Environment is configured before ``app`` is imported, because db.init_db() runs
+as a side effect of that import and would otherwise touch the real database.
+"""
 
 import json
 import os
+import tempfile
 import unittest
 
+_TMP = tempfile.mkdtemp(prefix="asaoz-api-")
 os.environ["APP_ENV"] = "test"
 os.environ["ASAOZ_API_KEY"] = "test-api-key-12345"
+os.environ["DATABASE"] = os.path.join(_TMP, "api.sqlite3")
+os.environ["UPLOAD_DIR"] = os.path.join(_TMP, "uploads")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-1234567890")
 os.environ.setdefault("ADMIN_PASSWORD", "abcdefghijklm")
 
@@ -59,6 +67,18 @@ class ApiAuth(unittest.TestCase):
         self.assertEqual(spec["openapi"], "3.1.0")
         self.assertIn("paths", spec)
 
+    def test_openapi_is_importable_by_zapier(self):
+        """Absolute server, unique operationIds and both auth schemes."""
+        spec = self.client.get("/api/v1/openapi.json", headers=HEADERS).get_json()
+        self.assertTrue(spec["servers"][0]["url"].startswith("http"))
+        self.assertTrue(spec["servers"][0]["url"].endswith("/api/v1"))
+        ids = [op["operationId"]
+               for path in spec["paths"].values() for op in path.values()]
+        self.assertEqual(len(ids), len(set(ids)))
+        schemes = spec["components"]["securitySchemes"]
+        self.assertIn("bearerAuth", schemes)
+        self.assertIn("apiKeyHeader", schemes)
+
 
 class ApiSettings(unittest.TestCase):
     def setUp(self):
@@ -72,6 +92,19 @@ class ApiSettings(unittest.TestCase):
         r = self.client.patch("/api/v1/settings", headers=HEADERS,
                               json={"site_title": "Test Site"})
         self.assertEqual(r.status_code, 200)
+
+    def test_patch_settings_is_merge_only(self):
+        """Partial PATCH must not delete unrelated settings (Zapier safety)."""
+        import db
+        db.set_setting("show_testimonials", "1")
+        db.set_setting("booking_enabled", "0")
+        r = self.client.patch("/api/v1/settings", headers=HEADERS,
+                              json={"site_title": "Merged"})
+        self.assertEqual(r.status_code, 200)
+        s = db.get_settings()
+        self.assertEqual(s.get("site_title"), "Merged")
+        self.assertEqual(s.get("show_testimonials"), "1")
+        self.assertEqual(s.get("booking_enabled"), "0")
 
 
 class ApiUsers(unittest.TestCase):
@@ -104,6 +137,30 @@ class ApiProducts(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
 
 
+class ApiFiles(unittest.TestCase):
+    def setUp(self):
+        import io
+        self.io = io
+        self.client = flask_app.test_client()
+
+    def test_upload_returns_public_url_and_relative_path(self):
+        data = {"file": (self.io.BytesIO(b"\x89PNG\r\n\x1a\n"), "pixel.png")}
+        r = self.client.post("/api/v1/files", headers=HEADERS, data=data,
+                             content_type="multipart/form-data")
+        self.assertEqual(r.status_code, 201)
+        body = r.get_json()
+        self.assertGreater(body["id"], 0)
+        self.assertFalse(body["path"].startswith("/"))
+        self.assertTrue(body["url"].startswith("http"))
+        self.assertIn("/media/", body["url"])
+
+    def test_upload_rejects_disallowed_extension(self):
+        data = {"file": (self.io.BytesIO(b"x"), "evil.exe")}
+        r = self.client.post("/api/v1/files", headers=HEADERS, data=data,
+                             content_type="multipart/form-data")
+        self.assertEqual(r.status_code, 400)
+
+
 class ApiAudit(unittest.TestCase):
     def setUp(self):
         self.client = flask_app.test_client()
@@ -111,6 +168,33 @@ class ApiAudit(unittest.TestCase):
     def test_audit_log(self):
         r = self.client.get("/api/v1/audit", headers=HEADERS)
         self.assertEqual(r.status_code, 200)
+
+    def test_audit_filters_are_applied(self):
+        import db
+        db.log_action(None, "tester", "api.test.filter", "t1")
+        r = self.client.get("/api/v1/audit", headers=HEADERS,
+                            query_string={"action": "api.test.filter"})
+        self.assertEqual(r.status_code, 200)
+        items = r.get_json()["items"]
+        self.assertTrue(items)
+        self.assertTrue(all(i["action"] == "api.test.filter" for i in items))
+
+
+class ApiRateLimit(unittest.TestCase):
+    def setUp(self):
+        self.client = flask_app.test_client()
+        application._reset_rate_limits()
+
+    def tearDown(self):
+        application._reset_rate_limits()
+
+    def test_api_requests_are_rate_limited(self):
+        limit = application._RATE_LIMITS["api"][0]
+        for _ in range(limit):
+            application._rate_record([("api", "127.0.0.1")])
+        r = self.client.get("/api/v1/meta", headers=HEADERS)
+        self.assertEqual(r.status_code, 429)
+        self.assertTrue(r.headers.get("Retry-After"))
 
 
 class ApiIdempotency(unittest.TestCase):

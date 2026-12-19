@@ -870,10 +870,25 @@ def log_action(actor_id, actor, action, target="", detail=""):
     conn.close()
 
 
-def list_audit(limit=50):
+def list_audit(limit=50, action=None, actor=None, since_id=None):
+    """Audit log, newest first. Filters are applied in SQL so ``limit`` counts
+    matching rows (a post-fetch filter would silently return fewer)."""
+    where = []
+    args = []
+    if action:
+        where.append("action = ?")
+        args.append(action)
+    if actor:
+        where.append("actor = ?")
+        args.append(actor)
+    if since_id is not None:
+        where.append("id > ?")
+        args.append(since_id)
+    clause = (" WHERE " + " AND ".join(where)) if where else ""
+    args.append(limit)
     conn = get_conn()
     rows = conn.execute(
-        "SELECT * FROM audit_log ORDER BY id DESC LIMIT ?", (limit,)
+        "SELECT * FROM audit_log" + clause + " ORDER BY id DESC LIMIT ?", args
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
@@ -1110,17 +1125,42 @@ def get_product(product_id):
 
 
 def save_product(product):
+    """Create or update a product. Merges with existing row when id exists."""
+    data = dict(product or {})
     conn = get_conn()
+    existing = None
+    pid = data.get("id")
+    if pid:
+        row = conn.execute("SELECT * FROM products WHERE id = ?", (pid,)).fetchone()
+        existing = dict(row) if row else None
+    if existing is None and not pid:
+        conn.close()
+        raise ValueError("product id is required")
+    merged = {
+        "id": pid,
+        "name": "",
+        "type": "physical",
+        "price": 0,
+        "img": "",
+        "desc": "",
+        "active": 1,
+        "sort": 0,
+        "offering": "essentials",
+    }
+    if existing:
+        merged.update(existing)
+    merged.update({k: v for k, v in data.items() if k in merged or k == "id"})
     conn.execute(
-        """INSERT INTO products (id, name, type, price, img, desc, active, sort)
-           VALUES (:id, :name, :type, :price, :img, :desc, :active, :sort)
+        """INSERT INTO products (id, name, type, price, img, desc, active, sort, offering)
+           VALUES (:id, :name, :type, :price, :img, :desc, :active, :sort, :offering)
            ON CONFLICT(id) DO UPDATE SET
              name=:name, type=:type, price=:price, img=:img,
-             desc=:desc, active=:active, sort=:sort""",
-        product,
+             desc=:desc, active=:active, sort=:sort, offering=:offering""",
+        merged,
     )
     conn.commit()
     conn.close()
+    return merged["id"]
 
 
 def delete_product(product_id):
@@ -1785,13 +1825,14 @@ def list_orders():
 def add_file(path, name="", kind="image", size=0, mime="", source="upload", drive_id="",
              photos_id=""):
     conn = get_conn()
-    conn.execute(
+    cur = conn.execute(
         "INSERT INTO files (path, name, kind, size, mime, source, drive_id, photos_id) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         (path, name, kind, size, mime, source, drive_id, photos_id),
     )
     conn.commit()
     conn.close()
+    return cur.lastrowid
 
 
 def list_files():

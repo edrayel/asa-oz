@@ -49,6 +49,8 @@ def require_api_key(f):
             return jsonify({"error": "API disabled"}), 503
         auth = request.headers.get("Authorization", "")
         token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+        if not token:
+            token = (request.headers.get("X-API-Key") or "").strip()
         if not token or not hmac.compare_digest(token, key):
             return jsonify({"error": "unauthorized"}), 401
         return f(*args, **kwargs)
@@ -91,12 +93,50 @@ def _json_body():
 
 
 def _paginate(query_fn, *args, **kwargs):
-    """Wrap a list-returning db function with limit/offset pagination."""
+    """Wrap a list-returning db function with limit/offset pagination.
+
+    Supports Zapier-friendly polling params:
+      - since_id / after_id: only rows with id greater than value
+      - sort: asc or desc by id when rows have an id (no sort unless requested)
+    """
     limit = min(int(request.args.get("limit", 50)), 200)
-    offset = int(request.args.get("offset", 0))
-    items = query_fn(*args, **kwargs)
-    # items may be a list or Row iterable
-    items = list(items)
+    offset = max(int(request.args.get("offset", 0)), 0)
+    items = list(query_fn(*args, **kwargs))
+
+    # since_id / after_id filter (polling)
+    since_raw = request.args.get("since_id")
+    if since_raw is None:
+        since_raw = request.args.get("after_id")
+    if since_raw is not None and str(since_raw).strip() != "":
+        try:
+            since_id = int(since_raw)
+            filtered = []
+            for r in items:
+                rid = r.get("id") if isinstance(r, dict) else r["id"]
+                try:
+                    rid = int(rid)
+                except Exception:
+                    continue
+                if rid > since_id:
+                    filtered.append(r)
+            items = filtered
+        except (TypeError, ValueError):
+            pass
+
+    # sort (for id-bearing rows) only when explicitly requested.
+    sort = (request.args.get("sort") or "").lower()
+    if items and sort in ("asc", "desc"):
+        first = items[0]
+        has_id = (isinstance(first, dict) and "id" in first) or (not isinstance(first, dict) and "id" in first.keys())
+        if has_id:
+            def _id_val(row):
+                v = (row.get("id") if isinstance(row, dict) else row["id"])
+                try:
+                    return (0, int(v))
+                except (TypeError, ValueError):
+                    return (1, str(v or ""))
+            items.sort(key=_id_val, reverse=(sort == "desc"))
+
     total = len(items)
     page = items[offset:offset + limit]
     return jsonify({"items": page, "total": total, "limit": limit, "offset": offset})
@@ -209,8 +249,9 @@ def patch_settings():
     data = _json_body()
     if not isinstance(data, dict):
         return _err("body must be an object", 400)
+    # Merge-only: update provided keys, never delete unrelated settings.
+    # (Pruning on partial PATCH would wipe the site configuration.)
     db.set_settings(data)
-    db.prune_settings(set(data.keys()))
     _audit("api.patch.settings", "settings", data)
     body = {"ok": True, "settings": db.get_settings()}
     _idempotency_store(200, body)
@@ -348,7 +389,7 @@ def page_versions(page):
 
 @api.route("/pages/<page>/revert/<int:version_id>", methods=["POST"])
 @require_api_key
-def revert_page(page):
+def revert_page(page, version_id):
     section = request.args.get("section", "")
     if not section:
         return _err("section query param required", 400)
@@ -585,12 +626,19 @@ def list_products():
 @require_api_key
 def create_product():
     data = _json_body()
-    pid = db.save_product(data)
+    if not isinstance(data, dict):
+        return _err("body must be an object", 400)
+    if not data.get("id"):
+        return _err("id is required", 400)
+    try:
+        pid = db.save_product(data)
+    except ValueError as e:
+        return _err(str(e), 400)
     _audit("api.post.products", str(pid), data)
     return jsonify({"ok": True, "id": pid}), 201
 
 
-@api.route("/products/<int:pid>", methods=["GET"])
+@api.route("/products/<string:pid>", methods=["GET"])
 @require_api_key
 def get_product(pid):
     p = db.get_product(pid)
@@ -599,17 +647,27 @@ def get_product(pid):
     return jsonify(dict(p))
 
 
-@api.route("/products/<int:pid>", methods=["PATCH"])
+@api.route("/products/<string:pid>", methods=["PATCH"])
 @require_api_key
 def update_product(pid):
     data = _json_body()
-    data["id"] = pid
-    db.save_product(data)
+    if not isinstance(data, dict):
+        return _err("body must be an object", 400)
+    existing = db.get_product(pid)
+    if not existing:
+        return _err("not found", 404)
+    merged = dict(existing)
+    merged.update(data)
+    merged["id"] = pid
+    try:
+        db.save_product(merged)
+    except ValueError as e:
+        return _err(str(e), 400)
     _audit("api.patch.products", str(pid), data)
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "product": db.get_product(pid)})
 
 
-@api.route("/products/<int:pid>", methods=["DELETE"])
+@api.route("/products/<string:pid>", methods=["DELETE"])
 @require_api_key
 def delete_product(pid):
     db.delete_product(pid)
@@ -810,7 +868,7 @@ def create_user():
         db.set_user_status(uid, data["status"])
     if data.get("send_invite"):
         token = db.create_invite(uid)
-        link = f"{db.base_url() if hasattr(db, 'base_url') else ''}/invite/{token}"
+        link = f"{_mailer_base_url()}/invite/{token}"
         import mailer
         mailer.send("user_invite", data.get("email", ""), {"invite_url": link})
     _audit("api.post.users", str(uid), {k: v for k, v in data.items() if k != "password"})
@@ -922,13 +980,16 @@ def set_user_password(uid):
 @require_api_key
 def get_audit():
     limit = min(int(request.args.get("limit", 50)), 200)
-    rows = db.list_audit(limit=limit)
-    action = request.args.get("action")
-    actor = request.args.get("actor")
-    if action:
-        rows = [r for r in rows if r.get("action") == action]
-    if actor:
-        rows = [r for r in rows if r.get("actor") == actor]
+    action = request.args.get("action") or None
+    actor = request.args.get("actor") or None
+    since_raw = request.args.get("since_id")
+    since_id = None
+    if since_raw not in (None, ""):
+        try:
+            since_id = int(since_raw)
+        except (TypeError, ValueError):
+            return _err("since_id must be an integer", 400)
+    rows = db.list_audit(limit=limit, action=action, actor=actor, since_id=since_id)
     return jsonify({"items": rows, "limit": limit, "offset": 0})
 
 
@@ -942,42 +1003,52 @@ def list_files():
 @api.route("/files", methods=["POST"])
 @require_api_key
 def upload_file():
-    # support multipart or JSON base64
+    # Reuse the app's storage helpers so an API upload is stored exactly like
+    # an admin upload: a relative <uuid8>/<name> path under UPLOAD_DIR, with
+    # extension and size validation. The response carries a public URL.
+    from app import (_store_upload, _new_rel_path, _save_stream, _ext_of,
+                     ALLOWED_EXT, IMAGE_EXT)
     if request.files:
         f = request.files.get("file")
         if not f:
             return _err("no file", 400)
-        import os as _os
-        import uuid as _uuid
-        upload_dir = os.environ.get("UPLOAD_DIR", "instance/uploads")
-        _os.makedirs(upload_dir, exist_ok=True)
-        filename = f.filename or "upload"
-        path = _os.path.join(upload_dir, f"{_uuid.uuid4().hex}_{filename}")
-        f.save(path)
-        import os as _os2
-        fid = db.add_file(path, name=filename, kind="file", size=_os2.path.getsize(path),
-                          mime=f.content_type or "", source="upload")
-        _audit("api.post.files", str(fid), {"filename": filename})
-        return jsonify({"ok": True, "id": fid, "path": path}), 201
+        try:
+            rel, kind, size, mime = _store_upload(f)
+        except (ValueError, OSError) as e:
+            return _err(str(e), 400)
+        fid = db.add_file(rel, name=f.filename or rel, kind=kind, size=size,
+                          mime=mime, source="upload")
+        _audit("api.post.files", str(fid), {"filename": f.filename, "path": rel})
+        return jsonify({"ok": True, "id": fid, "path": rel,
+                        "url": _media_public_url(rel)}), 201
     data = _json_body()
-    # base64
-    import base64
+    if not isinstance(data, dict):
+        return _err("body must be an object", 400)
     b64 = data.get("data", "")
     if not b64:
         return _err("no data", 400)
-    raw = base64.b64decode(b64)
-    import os as _os, uuid as _uuid
-    upload_dir = os.environ.get("UPLOAD_DIR", "instance/uploads")
-    _os.makedirs(upload_dir, exist_ok=True)
-    filename = data.get("filename", "upload")
-    path = _os.path.join(upload_dir, f"{_uuid.uuid4().hex}_{filename}")
-    with open(path, "wb") as fh:
-        fh.write(raw)
-    import os as _os2
-    fid = db.add_file(path, name=filename, kind="file", size=_os2.path.getsize(path),
-                      mime=data.get("content_type", "application/octet-stream"), source="upload")
-    _audit("api.post.files", str(fid), {"filename": filename})
-    return jsonify({"ok": True, "id": fid, "path": path}), 201
+    import base64
+    import io
+    import mimetypes as _mimetypes
+    try:
+        raw = base64.b64decode(b64)
+    except Exception:
+        return _err("invalid base64", 400)
+    filename = data.get("filename") or "upload"
+    ext = _ext_of(filename)
+    if ext not in ALLOWED_EXT:
+        return _err("file type .%s is not allowed" % ext, 400)
+    rel = _new_rel_path(filename)
+    try:
+        size = _save_stream(io.BytesIO(raw), rel)
+    except (ValueError, OSError) as e:
+        return _err(str(e), 400)
+    kind = "image" if ext in IMAGE_EXT else "document"
+    mime = data.get("content_type") or _mimetypes.guess_type(filename)[0] or "application/octet-stream"
+    fid = db.add_file(rel, name=filename, kind=kind, size=size, mime=mime, source="upload")
+    _audit("api.post.files", str(fid), {"filename": filename, "path": rel})
+    return jsonify({"ok": True, "id": fid, "path": rel,
+                    "url": _media_public_url(rel)}), 201
 
 
 @api.route("/files/<int:fid>", methods=["DELETE"])
@@ -1137,7 +1208,7 @@ def import_data():
         return jsonify({"ok": True, "dry_run": True, "keys": list(payload.keys())})
     # pre-restore backup
     import os as _os, json as _json, datetime as _dt
-    backup_dir = _os.path.join("instance", "backups")
+    backup_dir = _backup_dir()
     _os.makedirs(backup_dir, exist_ok=True)
     ts = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     backup_path = _os.path.join(backup_dir, f"pre_restore_{ts}.json")
@@ -1189,6 +1260,24 @@ def _mailer_base_url():
         return mailer.base_url().rstrip("/")
     except Exception:
         return os.environ.get("APP_URL", "https://asa-oz.com").rstrip("/")
+
+
+def _media_public_url(rel):
+    """Absolute public URL for a DB-stored relative media path."""
+    from flask import url_for
+    return _mailer_base_url() + url_for("media", filename=rel)
+
+
+def _backup_dir():
+    """Absolute directory for pre-restore backups (never CWD-relative)."""
+    override = os.environ.get("BACKUP_DIR")
+    if override:
+        return os.path.abspath(override)
+    try:
+        from app import BASE_DIR
+        return os.path.join(BASE_DIR, "instance", "backups")
+    except Exception:
+        return os.path.abspath(os.path.join("instance", "backups"))
 
 
 def _base_url():
