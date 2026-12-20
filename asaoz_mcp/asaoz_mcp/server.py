@@ -41,9 +41,15 @@ def asaoz_meta() -> str:
 
 
 @mcp.tool()
-def asaoz_request(method: str, path: str, params: dict = None, body: dict = None) -> str:
-    """Generic API caller. method: GET/POST/PATCH/DELETE. path: e.g. /orders."""
-    return json.dumps(_request(method, path, params=params, body=body), indent=2)
+def asaoz_request(method: str, path: str, params: dict = None, body: dict = None,
+                  confirm: bool = False) -> str:
+    """Generic API caller. method: GET/POST/PATCH/DELETE. path: e.g. /orders.
+
+    Pass confirm=True for destructive calls (DELETE, /import, /revert) — the
+    API rejects them without the X-Confirm header.
+    """
+    return json.dumps(_request(method, path, params=params, body=body, confirm=confirm),
+                      indent=2)
 
 
 # Convenience tools
@@ -148,5 +154,13 @@ def list_files() -> str:
     return json.dumps(_request("GET", "/files"), indent=2)
 
 
+def main():
+    # stdio for a local client (Kilo/Claude Desktop); streamable-http for a
+    # remote host (ChatGPT/Gemini). Configure the bind with FASTMCP_HOST and
+    # FASTMCP_PORT, and put the remote behind an authenticating proxy.
+    transport = (os.environ.get("ASAOZ_MCP_TRANSPORT") or "stdio").strip()
+    mcp.run(transport=transport)
+
+
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    main()

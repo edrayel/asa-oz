@@ -64,7 +64,7 @@ class ApiAuth(unittest.TestCase):
         r = self.client.get("/api/v1/openapi.json", headers=HEADERS)
         self.assertEqual(r.status_code, 200)
         spec = r.get_json()
-        self.assertEqual(spec["openapi"], "3.1.0")
+        self.assertEqual(spec["openapi"], "3.0.3")
         self.assertIn("paths", spec)
 
     def test_openapi_is_importable_by_zapier(self):
@@ -90,7 +90,7 @@ class ApiSettings(unittest.TestCase):
 
     def test_patch_settings(self):
         r = self.client.patch("/api/v1/settings", headers=HEADERS,
-                              json={"site_title": "Test Site"})
+                              json={"announcement_text": "Test text"})
         self.assertEqual(r.status_code, 200)
 
     def test_patch_settings_is_merge_only(self):
@@ -99,12 +99,18 @@ class ApiSettings(unittest.TestCase):
         db.set_setting("show_testimonials", "1")
         db.set_setting("booking_enabled", "0")
         r = self.client.patch("/api/v1/settings", headers=HEADERS,
-                              json={"site_title": "Merged"})
+                              json={"announcement_text": "Merged"})
         self.assertEqual(r.status_code, 200)
         s = db.get_settings()
-        self.assertEqual(s.get("site_title"), "Merged")
+        self.assertEqual(s.get("announcement_text"), "Merged")
         self.assertEqual(s.get("show_testimonials"), "1")
         self.assertEqual(s.get("booking_enabled"), "0")
+
+    def test_patch_settings_rejects_unknown_keys(self):
+        r = self.client.patch("/api/v1/settings", headers=HEADERS,
+                              json={"announcement_text": "ok", "not_a_real_key": "1"})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.get_json()["fields"]["unknown_keys"], ["not_a_real_key"])
 
 
 class ApiUsers(unittest.TestCase):
@@ -124,8 +130,43 @@ class ApiUsers(unittest.TestCase):
         uid = r.get_json()["id"]
         r = self.client.get(f"/api/v1/users/{uid}", headers=HEADERS)
         self.assertEqual(r.status_code, 200)
-        r = self.client.delete(f"/api/v1/users/{uid}", headers=HEADERS)
+        r = self.client.delete(f"/api/v1/users/{uid}", headers={**HEADERS, "X-Confirm": "true"})
         self.assertEqual(r.status_code, 200)
+
+    def test_destructive_call_requires_confirmation(self):
+        import db
+        import uuid
+        name = "confirmtest-%s" % uuid.uuid4().hex[:8]
+        uid = db.create_user(name, "%s@example.com" % name, password="secret123")[0]["id"]
+        try:
+            r = self.client.delete(f"/api/v1/users/{uid}", headers=HEADERS)
+            self.assertEqual(r.status_code, 428)
+            self.assertIn("X-Confirm", r.get_json()["error"])
+        finally:
+            db.delete_user(uid)
+
+    def test_user_payload_never_exposes_credentials(self):
+        """A third-party client must never receive hashes or live tokens."""
+        import db
+        import uuid
+        name = "leaktest-%s" % uuid.uuid4().hex[:8]
+        uid = db.create_user(name, "%s@example.com" % name, password="secret123")[0]["id"]
+        try:
+            r = self.client.get(f"/api/v1/users/{uid}", headers=HEADERS)
+            self.assertEqual(r.status_code, 200)
+            for field in ("password_hash", "invite_token", "verify_token", "auth_version"):
+                self.assertNotIn(field, r.get_json())
+            r = self.client.get("/api/v1/users", headers=HEADERS)
+            for user in r.get_json()["items"]:
+                for field in ("password_hash", "invite_token", "verify_token", "auth_version"):
+                    self.assertNotIn(field, user)
+            r = self.client.get("/api/v1/export", headers=HEADERS)
+            for user in r.get_json()["users"]:
+                for field in ("password_hash", "invite_token", "verify_token", "auth_version"):
+                    self.assertNotIn(field, user)
+            self.assertNotIn("webhook_secret", r.get_json()["settings"])
+        finally:
+            db.delete_user(uid)
 
 
 class ApiProducts(unittest.TestCase):
@@ -160,6 +201,16 @@ class ApiFiles(unittest.TestCase):
                              content_type="multipart/form-data")
         self.assertEqual(r.status_code, 400)
 
+    def test_list_files_includes_public_url(self):
+        import db
+        db.add_file("abc/photo.png", name="photo.png", kind="image", size=1,
+                    mime="image/png", source="upload")
+        r = self.client.get("/api/v1/files", headers=HEADERS)
+        items = r.get_json()["items"]
+        self.assertTrue(items)
+        self.assertTrue(items[0]["url"].startswith("http"))
+        self.assertIn("/media/", items[0]["url"])
+
 
 class ApiAudit(unittest.TestCase):
     def setUp(self):
@@ -178,6 +229,80 @@ class ApiAudit(unittest.TestCase):
         items = r.get_json()["items"]
         self.assertTrue(items)
         self.assertTrue(all(i["action"] == "api.test.filter" for i in items))
+
+    def test_email_log(self):
+        r = self.client.get("/api/v1/emails", headers=HEADERS)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("items", r.get_json())
+
+
+class ApiWebhooks(unittest.TestCase):
+    def setUp(self):
+        self.client = flask_app.test_client()
+
+    def test_get_webhooks_hides_secret(self):
+        import db
+        db.set_setting("webhook_url", "https://example.com/hook")
+        db.set_setting("webhook_secret", "topsecret")
+        r = self.client.get("/api/v1/webhooks", headers=HEADERS)
+        self.assertEqual(r.status_code, 200)
+        body = r.get_json()
+        self.assertEqual(body["url"], "https://example.com/hook")
+        self.assertTrue(body["has_secret"])
+        self.assertNotIn("secret", body)
+
+    def test_test_webhook_without_url_returns_400(self):
+        import db
+        db.set_setting("webhook_url", "")
+        r = self.client.post("/api/v1/webhooks/test", headers=HEADERS, json={})
+        self.assertEqual(r.status_code, 400)
+
+    def test_event_filter(self):
+        import webhooks
+        self.assertTrue(webhooks._wanted("order.created", ""))
+        self.assertTrue(webhooks._wanted("order.created", "order.created,booking.created"))
+        self.assertFalse(webhooks._wanted("feedback.created", "order.created"))
+
+    def test_delivery_signs_the_body(self):
+        import hashlib
+        import hmac
+        import http.server
+        import threading
+        import db
+        import webhooks
+
+        received = {}
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                n = int(self.headers.get("Content-Length", 0))
+                received["body"] = self.rfile.read(n)
+                received["sig"] = self.headers.get("X-AsaOZ-Signature", "")
+                received["ts"] = self.headers.get("X-AsaOZ-Timestamp", "")
+                received["event"] = self.headers.get("X-AsaOZ-Event", "")
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok")
+
+            def log_message(self, *args):
+                pass
+
+        srv = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            db.set_setting("webhook_url", "http://127.0.0.1:%d/hook" % srv.server_port)
+            db.set_setting("webhook_secret", "sekret")
+            ok, detail = webhooks.send("test", {"a": 1}, wait=True)
+            self.assertTrue(ok, detail)
+            self.assertEqual(received["event"], "test")
+            expected = hmac.new(
+                b"sekret", received["ts"].encode() + b"." + received["body"],
+                hashlib.sha256).hexdigest()
+            self.assertEqual(received["sig"], "sha256=" + expected)
+        finally:
+            db.set_setting("webhook_url", "")
+            db.set_setting("webhook_secret", "")
+            srv.shutdown()
 
 
 class ApiRateLimit(unittest.TestCase):
@@ -204,9 +329,9 @@ class ApiIdempotency(unittest.TestCase):
     def test_replay_returns_cached(self):
         key = "test-idempotency-key-1"
         r1 = self.client.patch("/api/v1/settings", headers={**HEADERS, "Idempotency-Key": key},
-                               json={"x": "y"})
+                               json={"announcement_text": "replay"})
         r2 = self.client.patch("/api/v1/settings", headers={**HEADERS, "Idempotency-Key": key},
-                               json={"x": "y"})
+                               json={"announcement_text": "replay"})
         self.assertEqual(r1.status_code, r2.status_code)
         self.assertEqual(r2.headers.get("X-Idempotent-Replay"), "true")
 

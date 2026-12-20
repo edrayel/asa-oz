@@ -44,6 +44,7 @@ import notify
 import photos
 import nh3
 import roles
+import webhooks
 try:
     from api import api as api_blueprint
 except Exception:
@@ -916,6 +917,8 @@ def waitlist():
     ok = db.add_waitlist(email, request.form.get("source", ""))
     if ok:
         notify.notify_waitlist(email, request.form.get("source", ""))
+        webhooks.send("waitlist.created", {"email": email,
+                                           "source": request.form.get("source", "")})
         return render_template("partials/waitlist_result.html")
     return render_template("partials/waitlist_result.html", problem="You're already on the list — we'll be in touch.")
 
@@ -987,6 +990,7 @@ def booking():
         "message": (request.form.get("message") or "").strip(),
     }
     notify.notify_booking(notice)
+    webhooks.send("booking.created", notice)
     if db.setting_bool("email_booking_confirm", "1"):
         mailer.send("booking_confirm", email, {"booking": notice})
     return render_template("partials/booking_confirm.html")
@@ -1008,6 +1012,7 @@ def feedback():
         return render_template("partials/feedback_result.html", problem="Please write a little something first.")
     db.add_feedback(category, text)
     notify.notify_feedback(category, text)
+    webhooks.send("feedback.created", {"category": category, "text": text})
     return render_template("partials/feedback_result.html")
 
 
@@ -1029,6 +1034,7 @@ def contact_msg():
         return render_template("partials/contact_result.html", problem="Please fill in every field.")
     db.add_contact(name, email, message)
     notify.notify_contact(name, email, message)
+    webhooks.send("contact.created", {"name": name, "email": email, "message": message})
     if db.setting_bool("email_contact_ack", "1"):
         mailer.send("contact_ack", email, {"name": name, "message": message})
     return render_template("partials/contact_result.html")
@@ -1067,6 +1073,8 @@ def journey_subscribe():
     sub = db.subscribe_journey(email, name, journey_stage, source)
     if sub["is_new"]:
         notify.notify_subscriber(sub["email"], name, source)
+        webhooks.send("journey.subscribed", {"email": sub["email"], "name": name,
+                                             "stage": journey_stage, "source": source})
 
     if sub["status"] == "pending":
         if db.setting_bool("email_confirm", "1"):
@@ -1216,6 +1224,8 @@ def checkout():
 
     order_id = db.add_order(items, total, customer_email=email, user_id=member_id)
     notify.notify_order(items, total, customer_email=email)
+    webhooks.send("order.created", {"id": order_id, "items": items, "total": total,
+                                    "customer_email": email})
     _send_order_confirm(order_id, items, total, email)
     session["order_id"] = order_id
     return redirect(url_for("checkout_success", order_id=order_id, token=_order_token(order_id)))
@@ -2852,6 +2862,9 @@ def account_testimonial():
             return render_template("account/testimonial.html", user=user, quote=quote)
         db.add_testimonial(user["id"], user["full_name"] or user["username"], quote,
                            request.form.get("role") or "Community member")
+        webhooks.send("testimonial.created", {
+            "user_id": user["id"], "name": user["full_name"] or user["username"],
+            "quote": quote, "role": request.form.get("role") or "Community member"})
         flash("Thank you. We will read it before it goes on the site.", "success")
         return redirect(url_for("account"))
     return render_template("account/testimonial.html", user=user, quote="")

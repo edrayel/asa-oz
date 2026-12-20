@@ -1,0 +1,18 @@
+# Outbound MCP server for Asa-OZ.
+#
+# Binds to localhost only: publish it through Traefik (or another proxy) with
+# authentication before exposing it to ChatGPT/Gemini. The server itself has
+# no login; the API key it holds is a full superadmin credential.
+services:
+  asaoz-mcp:
+    build: .
+    container_name: asaoz-mcp
+    restart: unless-stopped
+    environment:
+      ASAOZ_BASE_URL: ${ASAOZ_BASE_URL:-https://asa-oz.com}
+      ASAOZ_API_KEY: ${ASAOZ_API_KEY:?ASAOZ_API_KEY is required}
+      ASAOZ_MCP_TRANSPORT: streamable-http
+      FASTMCP_HOST: 0.0.0.0
+      FASTMCP_PORT: "8000"
+    ports:
+      - "127.0.0.1:8765:8000"

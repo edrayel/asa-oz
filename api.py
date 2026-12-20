@@ -17,6 +17,7 @@ import uuid
 from flask import Blueprint, g, jsonify, request
 
 import db
+import webhooks
 
 def _api_key():
     return os.environ.get("ASAOZ_API_KEY", "").strip()
@@ -56,6 +57,28 @@ def require_api_key(f):
         return f(*args, **kwargs)
 
     return wrapper
+
+
+# ---------- Confirmation gate for destructive operations ----------
+def _needs_confirmation():
+    if request.method == "DELETE":
+        return True
+    path = request.path
+    return path.endswith("/import") or "/revert/" in path
+
+
+@api.before_request
+def _require_confirmation():
+    """Destructive calls must opt in with ``X-Confirm: true``.
+
+    The API key already grants full access, so this is not an authorisation
+    boundary; it stops an automation from deleting or restoring by accident.
+    """
+    if not _needs_confirmation():
+        return None
+    if (request.headers.get("X-Confirm") or "").strip().lower() != "true":
+        return jsonify({"error": "confirmation required: send X-Confirm: true"}), 428
+    return None
 
 
 # ---------- Request ID middleware ----------
@@ -233,11 +256,19 @@ def openapi_yaml():
 # ---------- Settings / brand ----------
 @api.route("/settings", methods=["GET"])
 @require_api_key
+def _public_settings():
+    """Settings for API responses: the webhook signing key is write-only."""
+    settings = db.get_settings()
+    secret = settings.pop("webhook_secret", "")
+    settings["webhook_secret_set"] = bool(secret)
+    return settings
+
+
 def get_settings():
     replay = _idempotency_check()
     if replay:
         return replay
-    return jsonify(db.get_settings())
+    return jsonify(_public_settings())
 
 
 @api.route("/settings", methods=["PATCH"])
@@ -251,9 +282,17 @@ def patch_settings():
         return _err("body must be an object", 400)
     # Merge-only: update provided keys, never delete unrelated settings.
     # (Pruning on partial PATCH would wipe the site configuration.)
+    # Unknown keys are rejected rather than stored: the admin settings page
+    # prunes anything outside DEFAULT_SETTINGS, so a typo would otherwise
+    # create a setting that silently vanishes on the next admin save.
+    valid = set(db.DEFAULT_SETTINGS)
+    unknown = sorted(k for k in data if k not in valid)
+    if unknown:
+        return _err("unknown setting keys: %s" % ", ".join(unknown), 400,
+                    fields={"unknown_keys": unknown})
     db.set_settings(data)
     _audit("api.patch.settings", "settings", data)
-    body = {"ok": True, "settings": db.get_settings()}
+    body = {"ok": True, "settings": _public_settings()}
     _idempotency_store(200, body)
     return jsonify(body)
 
@@ -844,13 +883,25 @@ def delete_journey(sid):
 
 
 # ---------- Users ----------
+# Credential material that must never leave the API: a third-party client
+# (Zapier, an MCP host) would persist it in its own logs and storage.
+_SENSITIVE_USER_FIELDS = ("password_hash", "invite_token", "verify_token", "auth_version")
+
+
+def _public_user(user):
+    if not isinstance(user, dict):
+        return user
+    return {k: v for k, v in user.items() if k not in _SENSITIVE_USER_FIELDS}
+
+
 @api.route("/users", methods=["GET"])
 @require_api_key
 def list_users():
     role = request.args.get("role")
     status = request.args.get("status")
     q = request.args.get("q")
-    return _paginate(lambda: db.list_users(role=role, status=status, search=q))
+    return _paginate(lambda: [_public_user(r) for r in
+                              db.list_users(role=role, status=status, search=q)])
 
 
 @api.route("/users", methods=["POST"])
@@ -881,7 +932,7 @@ def get_user(uid):
     u = db.get_user(uid)
     if not u:
         return _err("not found", 404)
-    return jsonify(dict(u))
+    return jsonify(_public_user(dict(u)))
 
 
 @api.route("/users/<int:uid>", methods=["PATCH"])
@@ -993,11 +1044,43 @@ def get_audit():
     return jsonify({"items": rows, "limit": limit, "offset": 0})
 
 
+@api.route("/emails", methods=["GET"])
+@require_api_key
+def list_emails():
+    """Outbound email log (what the site sent, and whether it was accepted)."""
+    limit = min(int(request.args.get("limit", 100)), 500)
+    rows = db.list_email_log(limit)
+    return jsonify({"items": rows, "total": len(rows), "limit": limit, "offset": 0})
+
+
+# ---------- Outbound webhooks (Zapier instant triggers) ----------
+@api.route("/webhooks", methods=["GET"])
+@require_api_key
+def get_webhooks():
+    s = db.get_settings()
+    return jsonify({
+        "url": s.get("webhook_url", ""),
+        "events": s.get("webhook_events", ""),
+        "has_secret": bool(s.get("webhook_secret", "")),
+        "subscribed_events": list(webhooks.EVENTS),
+    })
+
+
+@api.route("/webhooks/test", methods=["POST"])
+@require_api_key
+def test_webhook():
+    ok, detail = webhooks.send("test", {"message": "Asa-OZ test webhook"}, wait=True)
+    if not ok:
+        return _err(detail, 400)
+    return jsonify({"ok": True, "detail": detail})
+
+
 # ---------- Files / media ----------
 @api.route("/files", methods=["GET"])
 @require_api_key
 def list_files():
-    return _paginate(lambda: db.list_files())
+    return _paginate(lambda: [dict(r, url=_media_public_url(r["path"]))
+                              for r in db.list_files()])
 
 
 @api.route("/files", methods=["POST"])
@@ -1054,7 +1137,16 @@ def upload_file():
 @api.route("/files/<int:fid>", methods=["DELETE"])
 @require_api_key
 def delete_file(fid):
+    row = db.get_file(fid)
     db.delete_file(fid)
+    # Local bytes are ours to remove; Drive/Photos-backed rows are streamed and
+    # have no file on disk.
+    if row and row.get("source") in ("upload", "drive-import", "photos"):
+        try:
+            from app import _upload_abs
+            os.remove(_upload_abs(row["path"]))
+        except Exception:
+            pass
     _audit("api.delete.files", str(fid))
     return jsonify({"ok": True})
 
@@ -1077,33 +1169,89 @@ def drive_browse():
 @api.route("/drive/import", methods=["POST"])
 @require_api_key
 def drive_import():
+    """Download Drive files into UPLOAD_DIR and record them (source=drive-import)."""
+    from app import (_new_rel_path, _save_stream, _ext_of, _discard_partial,
+                     ALLOWED_EXT, IMAGE_EXT)
     data = _json_body()
-    # Import logic mirrors admin drive import; for API we accept file_ids list
-    file_ids = data.get("file_ids", [])
-    imported = []
+    if not isinstance(data, dict):
+        return _err("body must be an object", 400)
+    file_ids = data.get("file_ids") or ([data["file_id"]] if data.get("file_id") else [])
+    if not file_ids:
+        return _err("file_id or file_ids required", 400)
     try:
-        import drive, os as _os
-        for fid in file_ids:
-            meta = drive.get_metadata(fid)
-            # download and save locally
-            imported.append({"id": fid, "name": meta.get("name")})
-        _audit("api.post.drive.import", "drive", {"count": len(file_ids)})
-        return jsonify({"ok": True, "imported": imported})
+        import drive
     except Exception as e:
         return _err(str(e), 500)
+    imported, errors = [], []
+    for fid in file_ids:
+        resp = None
+        rel = None
+        try:
+            meta = drive.get_metadata(fid)
+            if meta.get("is_folder") or not meta.get("is_binary"):
+                raise drive.DriveError("Google-native or folder items cannot be imported")
+            ext = _ext_of(meta.get("name") or "")
+            if ext not in ALLOWED_EXT:
+                raise drive.DriveError("file type .%s is not allowed" % ext)
+            rel = _new_rel_path(meta.get("name") or "file")
+            resp = drive.stream_download(fid)
+            size = _save_stream(resp.raw, rel)
+            kind = "image" if ext in IMAGE_EXT else "document"
+            mime = meta.get("mimeType") or resp.headers.get("Content-Type", "")
+            row_id = db.add_file(rel, name=meta.get("name") or rel, kind=kind, size=size,
+                                 mime=mime, source="drive-import", drive_id=fid)
+            imported.append({"id": row_id, "name": meta.get("name"), "path": rel,
+                             "url": _media_public_url(rel)})
+        except Exception as e:
+            errors.append("%s: %s" % (fid, e))
+            _discard_partial(rel)
+        finally:
+            if resp is not None:
+                resp.close()
+    _audit("api.post.drive.import", "drive", {"imported": len(imported), "errors": len(errors)})
+    return jsonify({"ok": not errors, "imported": imported, "errors": errors})
 
 
 @api.route("/drive/link", methods=["POST"])
 @require_api_key
 def drive_link():
+    """Register Drive files that are streamed live through /media/drive/..."""
+    from app import _ext_of
+    from werkzeug.utils import secure_filename
     data = _json_body()
+    if not isinstance(data, dict):
+        return _err("body must be an object", 400)
+    file_ids = data.get("file_ids") or ([data["file_id"]] if data.get("file_id") else [])
+    if not file_ids:
+        return _err("file_id or file_ids required", 400)
     try:
         import drive
-        result = drive.link_folder(data)
-        _audit("api.post.drive.link", "drive", data)
-        return jsonify({"ok": True, "result": result})
     except Exception as e:
         return _err(str(e), 500)
+    linked, errors = [], []
+    for fid in file_ids:
+        try:
+            meta = drive.get_metadata(fid)
+            if meta.get("is_folder") or not meta.get("is_binary"):
+                raise drive.DriveError("Google-native or folder items cannot be linked")
+            name = meta.get("name") or "file"
+            rel = "drive/%s/%s" % (fid, secure_filename(name) or "file")
+            existing = db.get_file_by_path(rel)
+            if existing:
+                linked.append({"id": existing["id"], "name": name, "path": rel,
+                               "url": _media_public_url(rel), "duplicate": True})
+                continue
+            mime = meta.get("mimeType") or ""
+            kind = "image" if mime.startswith("image/") else "document"
+            size = int(meta.get("size") or 0)
+            row_id = db.add_file(rel, name=name, kind=kind, size=size, mime=mime,
+                                 source="drive", drive_id=fid)
+            linked.append({"id": row_id, "name": name, "path": rel,
+                           "url": _media_public_url(rel)})
+        except Exception as e:
+            errors.append("%s: %s" % (fid, e))
+    _audit("api.post.drive.link", "drive", {"linked": len(linked), "errors": len(errors)})
+    return jsonify({"ok": not errors, "linked": linked, "errors": errors})
 
 
 @api.route("/photos/session", methods=["POST"])
@@ -1136,15 +1284,67 @@ def photos_cancel():
 @api.route("/photos/import", methods=["POST"])
 @require_api_key
 def photos_import():
+    """Import every picked item from a Google Photos session into the library."""
+    from app import (_new_rel_path, _save_stream, _discard_partial, IMAGE_EXT,
+                     _photos_extension)
     data = _json_body()
-    sid = data.get("session_id", "")
+    if not isinstance(data, dict):
+        return _err("body must be an object", 400)
+    sid = (data.get("session_id") or "").strip()
+    if not sid:
+        return _err("session_id required", 400)
+    import photos
+    import sqlite3 as _sqlite3
     try:
-        import photos
-        items = photos.all_media_items(sid) if sid else []
-        _audit("api.post.photos.import", "photos", {"count": len(items)})
-        return jsonify({"ok": True, "items": items})
+        live = photos.get_session(sid)
+        if not live.get("mediaItemsSet"):
+            return _err("nothing picked yet", 409)
+        items = photos.all_media_items(sid)
     except Exception as e:
-        return _err(str(e), 500)
+        return _err("Google Photos error: %s" % e, 502)
+    added, duplicates, skipped, errors, imported = 0, 0, 0, [], []
+    for item in items:
+        media = item.get("mediaFile") or {}
+        media_id = (item.get("id") or "").strip()
+        if media_id and db.get_file_by_photos_id(media_id):
+            duplicates += 1
+            continue
+        ext = _photos_extension(media)
+        if not ext or not media.get("baseUrl"):
+            skipped += 1
+            continue
+        name = media.get("filename") or "photo.%s" % ext
+        resp = None
+        rel = None
+        try:
+            rel = _new_rel_path(name)
+            resp = photos.download(media["baseUrl"])
+            size = _save_stream(resp.raw, rel)
+            row_id = db.add_file(rel, name=name,
+                                 kind="image" if ext in IMAGE_EXT else "document",
+                                 size=size, mime=media.get("mimeType") or "",
+                                 source="photos", photos_id=media_id)
+            imported.append({"id": row_id, "name": name, "path": rel,
+                             "url": _media_public_url(rel)})
+            added += 1
+        except _sqlite3.IntegrityError:
+            duplicates += 1
+            _discard_partial(rel)
+        except Exception as e:
+            errors.append("%s: %s" % (name, e))
+            _discard_partial(rel)
+        finally:
+            if resp is not None:
+                resp.close()
+    if not errors:
+        try:
+            photos.delete_session(sid)
+        except Exception:
+            pass
+    _audit("api.post.photos.import", "photos",
+           {"added": added, "duplicates": duplicates, "errors": len(errors)})
+    return jsonify({"ok": not errors, "added": added, "duplicates": duplicates,
+                    "skipped": skipped, "errors": errors, "imported": imported})
 
 
 # ---------- Export / import ----------
@@ -1158,10 +1358,20 @@ def export_all():
         "bookings": [dict(r) for r in db.list_bookings()],
         "contacts": [dict(r) for r in db.list_contacts()],
         "orders": [dict(r) for r in db.list_orders()],
-        "settings": db.get_settings(),
+        "settings": {k: v for k, v in db.get_settings().items() if k != "webhook_secret"},
         "products": [dict(r) for r in db.list_products(active_only=False)],
         "files": [dict(r) for r in db.list_files()],
-        "users": [dict(r) for r in db.list_users()],
+        "cms": db.export_cms(),
+        "journey_subscribers": [dict(r) for r in db.list_journey_subscribers()],
+        "users": [_public_user(dict(r)) for r in db.list_users()],
+        "blog_posts": [dict(r) for r in db.list_blog_posts(limit=100000)],
+        "testimonials": [dict(r) for r in db.list_testimonials()],
+        "navigation": [dict(r) for r in db.list_navigation(active_only=False)],
+        "dynamic_pages": [dict(r) for r in db.list_dynamic_pages(active_only=False)],
+        "listening_programs": [dict(r) for r in db.list_listening_programs(active_only=False)],
+        "redemption_codes": [dict(r) for r in db.list_redemption_codes(limit=100000)],
+        "game_scores": [dict(r) for r in db.list_game_scores(limit=100000)],
+        "email_log": [dict(r) for r in db.list_email_log(limit=100000)],
     }
     return jsonify(payload)
 
@@ -1218,9 +1428,20 @@ def import_data():
         "bookings": [dict(r) for r in db.list_bookings()],
         "contacts": [dict(r) for r in db.list_contacts()],
         "orders": [dict(r) for r in db.list_orders()],
+        "journey_subscribers": [dict(r) for r in db.list_journey_subscribers()],
         "settings": db.get_settings(),
         "products": [dict(r) for r in db.list_products(active_only=False)],
         "files": [dict(r) for r in db.list_files()],
+        "cms": db.export_cms(),
+        "users": [dict(r) for r in db.list_users()],
+        "blog_posts": [dict(r) for r in db.list_blog_posts(limit=100000)],
+        "testimonials": [dict(r) for r in db.list_testimonials()],
+        "navigation": [dict(r) for r in db.list_navigation(active_only=False)],
+        "dynamic_pages": [dict(r) for r in db.list_dynamic_pages(active_only=False)],
+        "listening_programs": [dict(r) for r in db.list_listening_programs(active_only=False)],
+        "redemption_codes": [dict(r) for r in db.list_redemption_codes(limit=100000)],
+        "game_scores": [dict(r) for r in db.list_game_scores(limit=100000)],
+        "email_log": [dict(r) for r in db.list_email_log(limit=100000)],
     }
     with open(backup_path, "w") as fh:
         _json.dump(export_payload, fh)

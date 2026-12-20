@@ -33,7 +33,7 @@ OPERATIONS = [
     # --- Settings / brand / navigation ---
     {"method": "GET", "path": "/settings", "summary": "Read all site settings.",
      "tag": "settings", "destructive": False},
-    {"method": "PATCH", "path": "/settings", "summary": "Merge site settings (unknown keys are ignored).",
+    {"method": "PATCH", "path": "/settings", "summary": "Merge site settings (unknown keys are rejected).",
      "tag": "settings", "destructive": False, "body": {"type": "object"}},
     {"method": "GET", "path": "/brand", "summary": "Read brand settings.",
      "tag": "settings", "destructive": False},
@@ -177,6 +177,12 @@ OPERATIONS = [
      "tag": "users", "destructive": False, "body": {"type": "object"}},
     {"method": "GET", "path": "/audit", "summary": "Read audit log (filterable).",
      "tag": "users", "destructive": False},
+    {"method": "GET", "path": "/emails", "summary": "List recent outbound email log entries.",
+     "tag": "users", "destructive": False},
+    {"method": "GET", "path": "/webhooks", "summary": "Read outbound webhook configuration.",
+     "tag": "meta", "destructive": False},
+    {"method": "POST", "path": "/webhooks/test", "summary": "Send a test webhook to the configured URL.",
+     "tag": "meta", "destructive": False, "body": {"type": "object"}},
 
     # --- Media ---
     {"method": "GET", "path": "/files", "summary": "List media files.",

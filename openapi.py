@@ -1,4 +1,4 @@
-"""OpenAPI 3.1 spec generator.
+"""OpenAPI 3.0.3 spec generator.
 
 Derives the spec from api_catalog.OPERATIONS so the catalog stays the single
 source of truth. Endpoint metadata (params, body, responses) is enriched here.
@@ -113,6 +113,14 @@ def generate_spec():
                  "description": "Sort by id; omit for the endpoint's default order.",
                  "schema": {"type": "string", "enum": ["asc", "desc"]}},
             ])
+        # destructive operations require an explicit confirmation header
+        if (op.get("destructive") or method == "delete"
+                or path.endswith("/import") or "/revert/" in path):
+            params.append({
+                "name": "X-Confirm", "in": "header", "required": True,
+                "description": "Must be 'true' for destructive operations.",
+                "schema": {"type": "string", "enum": ["true"]},
+            })
         # explicit params declared in the catalog
         for p in op.get("params", []):
             params.append({
@@ -135,7 +143,7 @@ def generate_spec():
         paths[path][method] = entry
 
     spec = {
-        "openapi": "3.1.0",
+        "openapi": "3.0.3",
         "info": {"title": _TITLE, "version": _VERSION, "description": _DESCRIPTION},
         "servers": [{"url": _server_url()}],
         "components": {

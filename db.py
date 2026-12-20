@@ -318,6 +318,12 @@ DEFAULT_SETTINGS = {
     # Categories drive the modal; preorder_tiers drive the cart discount by
     # total quantity. Editable from /admin/settings.
     "christmas_deals_config": '{"categories":[{"name":"Flash Sales","desc":"Limited-time drops at sharp prices. When the timer ends, they are gone."},{"name":"Pre-Orders","desc":"Reserve ahead and save from 5% up. The bigger the order, the deeper the discount."},{"name":"Christmas Specials","desc":"Seasonal editions and gift-ready sets, made for the holidays."},{"name":"Bundle & Save","desc":"Pair favourites and pay less. Buy together, save together."}],"preorder_enabled":"1","preorder_tiers":[{"min":1,"max":2,"discount":5},{"min":3,"max":4,"discount":10},{"min":5,"max":9,"discount":15},{"min":10,"max":null,"discount":20}]}',
+    # Outbound webhooks (Zapier / any HTTP endpoint). Empty URL disables
+    # delivery; the secret signs X-AsaOZ-Signature; an empty event list means
+    # every event. See webhooks.py.
+    "webhook_url": "",
+    "webhook_secret": "",
+    "webhook_events": "",
 }
 
 DEFAULT_LISTENING_PROGRAMS = [
@@ -1662,6 +1668,29 @@ BACKUP_TABLES = {
     "files": ("files", [
         "id", "path", "name", "kind", "size", "mime", "source", "drive_id", "photos_id",
         "created_at"]),
+    # Accounts are restored without credential material: a restored user has
+    # no password and no live invite/verify token, so they must be re-invited
+    # or given a new password. Existing rows are never overwritten.
+    "users": ("users", [
+        "id", "username", "email", "full_name", "role", "status", "invited_by",
+        "invite_expires_at", "created_at", "last_login_at", "updated_at"]),
+    "blog_posts": ("blog_posts", [
+        "id", "slug", "title", "summary", "body", "author", "author_email", "image",
+        "category", "status", "user_id", "published_at", "created_at", "updated_at"]),
+    "testimonials": ("testimonials", [
+        "id", "user_id", "name", "quote", "role", "status", "created_at"]),
+    "navigation": ("navigation", [
+        "id", "label", "url", "position", "active"]),
+    "dynamic_pages": ("dynamic_pages", [
+        "slug", "title", "description", "template", "active", "created_at", "updated_at"]),
+    "listening_programs": ("listening_programs", [
+        "id", "title", "description", "url", "sort", "active"]),
+    "redemption_codes": ("redemption_codes", [
+        "code", "product", "order_id", "used", "used_at", "created_at"]),
+    "game_scores": ("game_scores", [
+        "id", "game", "player_name", "score", "seconds", "mistakes", "created_at"]),
+    "email_log": ("email_log", [
+        "id", "kind", "recipient", "subject", "status", "error", "created_at"]),
 }
 
 
@@ -1886,6 +1915,17 @@ def get_page_sections(page):
         r["section"]: {"content": json.loads(r["content"] or "{}"), "active": bool(r["active"])}
         for r in rows
     }
+
+
+def export_cms():
+    """All CMS page sections as {page: {section: {field: value}}}."""
+    conn = get_conn()
+    rows = conn.execute("SELECT page, section, content FROM page_sections").fetchall()
+    conn.close()
+    out = {}
+    for r in rows:
+        out.setdefault(r["page"], {})[r["section"]] = json.loads(r["content"] or "{}")
+    return out
 
 
 def save_page_section(page, section, content, active=True):

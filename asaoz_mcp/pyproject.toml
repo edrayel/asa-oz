@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asaoz-mcp"
+version = "1.0.0"
+description = "MCP server for the Asa-OZ management API"
+requires-python = ">=3.10"
+dependencies = [
+  "mcp>=1.30.0",
+  "httpx>=0.27.0",
+]
+
+[project.scripts]
+asaoz-mcp = "asaoz_mcp.server:main"
+
+[tool.setuptools]
+packages = ["asaoz_mcp"]
