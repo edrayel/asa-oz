@@ -1,5 +1,12 @@
 {
   "$schema": "https://app.kilo.ai/config.json",
+  "mcp": {
+    "zapier-asaoz": {
+      "type": "remote",
+      "url": "https://mcp.zapier.com/api/v1/connect?token={file:/home/edrayel/dev/asa-oz/.kilo/keys/zapier_asaoz_mcp_token}",
+      "enabled": true
+    }
+  },
   "watcher": {
     "ignore": [
       "**/graphify-out/**",

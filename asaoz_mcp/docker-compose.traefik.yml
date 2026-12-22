@@ -1,0 +1,43 @@
+# Production MCP server behind Traefik.
+#
+# The streamable-http path carries a secret token (MCP_PATH_TOKEN), so the
+# URL itself is the credential for clients that cannot send headers (Gemini
+# DevMode). The container runs unprivileged on the dedicated asaoz-net, which
+# is not the shared proxy network.
+services:
+  mcp:
+    build: .
+    container_name: asaoz-mcp
+    user: "${ASAOZ_RUN_UID:-995}:${ASAOZ_RUN_GID:-985}"
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+    env_file:
+      - .env.mcp
+    environment:
+      ASAOZ_BASE_URL: https://asa-oz.com
+      ASAOZ_MCP_TRANSPORT: streamable-http
+      FASTMCP_HOST: 0.0.0.0
+      FASTMCP_PORT: "8000"
+      FASTMCP_STREAMABLE_HTTP_PATH: /${MCP_PATH_TOKEN}/mcp
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.asaoz-mcp.rule=Host(`mcp.asa-oz.com`)"
+      - "traefik.http.routers.asaoz-mcp.entrypoints=websecure"
+      - "traefik.http.routers.asaoz-mcp.tls=true"
+      - "traefik.http.routers.asaoz-mcp.tls.certresolver=cf"
+      - "traefik.http.services.asaoz-mcp.loadbalancer.server.port=8000"
+    networks:
+      - asaoz-net
+
+networks:
+  asaoz-net:
+    external: true

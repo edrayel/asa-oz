@@ -17,7 +17,14 @@ if not API_KEY:
     print("ASAOZ_API_KEY is required", file=sys.stderr)
     sys.exit(1)
 
-mcp = FastMCP("asaoz")
+# FastMCP's constructor defaults override its env settings, so read the
+# deployment knobs explicitly.
+mcp = FastMCP(
+    "asaoz",
+    host=os.environ.get("FASTMCP_HOST", "127.0.0.1"),
+    port=int(os.environ.get("FASTMCP_PORT", "8000")),
+    streamable_http_path=os.environ.get("FASTMCP_STREAMABLE_HTTP_PATH", "/mcp"),
+)
 
 
 def _request(method, path, params=None, body=None, confirm=False):

@@ -590,11 +590,82 @@ is served from this site — so no visitor data goes to a third party.
   protection);
 - the `altcha` package is in `requirements.txt`, so the image installs it.
 
-### 11.7 Deferred: the container runs as root
+### 11.7 Isolation (OS/sandbox)
 
-`asaoz-web` has no `USER` directive, so gunicorn runs as uid 0 and anything
-it writes into `/data` becomes root-owned. This is not app-specific — every
-container on this VPS runs the same way — so it was left alone on
-20 October 2026 as out of scope for this app. Revisit it when the host's
-container baseline is revisited: the fix is a non-root `USER` in the
-`Dockerfile` plus matching ownership on `/home/agent/asa-oz/data`.
+`asaoz-web` and `asaoz-mcp` are contained so a compromise cannot reach other
+sites or users on the VPS. The pattern mirrors the UNTH Foundation PHP-FPM
+sandbox, translated to Docker:
+
+- **Dedicated user**: the host user `asaoz` (uid 995, gid 985, `nologin`)
+  owns `/home/agent/asa-oz/data`; the containers run as `995:985`, never
+  root. `agent` keeps group access (the directory is `asaoz:agent` mode
+  `0770`) for backups.
+- **Read-only root filesystem**: `read_only: true`; the only writable paths
+  are `/data` (the bind mount) and a `tmpfs` at `/tmp`.
+- **No capabilities**: `cap_drop: [ALL]`; `CapEff` is `0`.
+- **No privilege escalation**: `security_opt: [no-new-privileges:true]`.
+- **Resource limits**: `pids_limit` 256 (web) / 128 (MCP), `mem_limit` 512m /
+  256m, `cpus` 1.0 / 0.5.
+- **Dedicated network**: `asaoz-net` (external) carries only `asaoz-web`,
+  `asaoz-mcp` and `traefik-global`. The containers are **not** on the shared
+  `proxy` network, so they cannot resolve or reach other sites.
+- **Docker defaults**: the `docker-default` AppArmor profile and the default
+  seccomp profile apply to every container.
+
+Recreate after changing the compose:
+
+```bash
+cd /home/agent/asa-oz/app && docker compose up -d
+cd /home/agent/asa-oz/app/asaoz_mcp && docker compose -f docker-compose.traefik.yml up -d
+docker network connect asaoz-net traefik-global   # if it is ever missing
+```
+
+Verify:
+
+```bash
+docker inspect asaoz-web --format 'User={{.Config.User}} RO={{.HostConfig.ReadonlyRootfs}} Caps={{.HostConfig.CapDrop}} Net={{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}'
+docker exec asaoz-web id
+docker exec asaoz-web grep CapEff /proc/self/status
+```
+
+Remaining shared risks: `traefik-global` is shared with other sites. A
+dedicated Traefik instance was considered and rejected: it would cost ~78 MiB
+and ~0.1% CPU, but it would not remove the shared-proxy risk (a Traefik 0-day
+would affect both) and adds a second provider, cert resolver and network to
+operate. The shared proxy is kept.
+
+### 11.8 Container egress baseline
+
+`asaoz-egress.service` applies a host-wide egress baseline to `DOCKER-USER`,
+which Docker evaluates before its own accept rules, so it covers every
+container on every bridge (not just AsaOZ):
+
+- established/related traffic is accepted;
+- direct external DNS (udp/tcp 53) is blocked, forcing Docker's embedded
+  resolver (`127.0.0.11`) — this stops DNS tunnelling;
+- web egress (80/443) and mail submission (587/465) are accepted;
+- SMTP relay (25) is logged and dropped, stopping spam abuse;
+- high-risk ports (21, 23, 135, 139, 445, 1433, 3306, 3389, 4444, 5555,
+  6667, 9050, 9051) are logged and dropped;
+- other ports stay open so non-standard APIs keep working.
+
+The script is `/usr/local/sbin/asaoz-egress.sh`; the unit runs it after
+`docker.service` at boot. Re-apply with:
+
+```bash
+systemctl restart asaoz-egress.service
+```
+
+Drops are logged with the prefixes `egress-smtp25` and `egress-highrisk`:
+
+```bash
+journalctl -k | grep egress-
+```
+
+Verified on 22 December 2026: AsaOZ reaches `https://www.googleapis.com`
+(443) and `smtppro.zoho.eu:587`; `8.8.8.8:53` and `smtp.gmail.com:25` are
+blocked; all sites that resolve to this VPS still return 200.
+
+Next step (not yet done): a per-site destination allow-list and a DNS
+allow-list, which needs each site's outbound dependencies mapped. The
+current baseline is deliberately port-based so it does not break APIs.

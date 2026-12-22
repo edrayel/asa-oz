@@ -2,6 +2,19 @@ services:
   web:
     build: .
     container_name: asaoz-web
+    # Run as the dedicated host user, never root. The uid/gid match the
+    # `asaoz` system user created on the VPS (see DEPLOY.md § 11.7).
+    user: "${ASAOZ_RUN_UID:-995}:${ASAOZ_RUN_GID:-985}"
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 512m
+    cpus: 1.0
     env_file:
       - ./.env
     volumes:
@@ -17,8 +30,10 @@ services:
       - "traefik.http.routers.asaoz.tls.domains[0].sans=www.asa-oz.com,go.asa-oz.com,asa-oz.ie,www.asa-oz.ie,asa-oz.net,www.asa-oz.net"
       - "traefik.http.services.asaoz.loadbalancer.server.port=8000"
     networks:
-      - proxy
+      - asaoz-net
 
 networks:
-  proxy:
+  # Dedicated network: only this app, its MCP server and Traefik. It is not
+  # the shared `proxy` network, so a compromise cannot reach other sites.
+  asaoz-net:
     external: true

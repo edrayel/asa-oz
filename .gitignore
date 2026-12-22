@@ -22,6 +22,7 @@ dist/
 # Agent-runtime config (OpenCode is retired; Kilo is the runtime)
 .opencode/
 .kilocode/
+.kilo/keys/
 
 # End-to-end test fixtures (database, uploads, audit reports)
 tests/.e2e/
