@@ -24,6 +24,12 @@ dist/
 .kilocode/
 .kilo/keys/
 
+# Generated e-book artifacts. The source of truth is ebooks/*.md; the
+# .docx/.pdf/.html are regenerated on demand (covers + print.css are kept).
+ebooks/*.docx
+ebooks/*.pdf
+ebooks/*.html
+
 # End-to-end test fixtures (database, uploads, audit reports)
 tests/.e2e/
 
