@@ -4,17 +4,13 @@
 {% block main %}
       <section class="store-hero">
         {% if error %}
-        <p class="eyebrow reveal">Invitation</p>
-        <h1 class="reveal">This invitation cannot be used</h1>
+        <p class="eyebrow reveal">{{ cms_member.invite.invalid_eyebrow }}</p>
+        <h1 class="reveal">{{ cms_member.invite.invalid_heading }}</h1>
         <p class="lede reveal">{{ error }}</p>
         {% else %}
-        <p class="eyebrow reveal">Welcome{{ ', ' ~ user.full_name if user.full_name else '' }}</p>
-        <h1 class="reveal">Set your password</h1>
-        <p class="lede reveal">
-          You have been invited to the Asa-OZ™ admin as
-          <strong>{{ roles.label(user.role) }}</strong>. Choose a password of at least
-          12 characters to activate the account.
-        </p>
+        <p class="eyebrow reveal">{{ cms_member.invite.welcome_eyebrow }}{{ ', ' ~ user.full_name if user.full_name else '' }}</p>
+        <h1 class="reveal">{{ cms_member.invite.heading }}</h1>
+        <p class="lede reveal">{{ cms_member.invite.body }} <strong>{{ roles.label(user.role) }}</strong>.</p>
         <form method="POST" action="{{ url_for('invite_accept', token=user.invite_token) }}"
               style="max-width:26rem;margin:1.6rem auto 0;text-align:left;">
           {{ csrf_input() }}
@@ -26,14 +22,14 @@
             <div class="control-label">Confirm password</div>
             <input type="password" name="confirm" autocomplete="new-password" minlength="12" required />
           </div>
-          <button class="page-btn" type="submit" style="margin-top:1rem;">Activate my account</button>
+          <button class="page-btn" type="submit" style="margin-top:1rem;">{{ cms_member.invite.button }}</button>
         </form>
         {% endif %}
       </section>
 
       <section class="page-section narrow">
         <div class="page-cta reveal" style="justify-content:center; text-align:center;">
-          <a href="{{ url_for('index') }}" class="page-btn page-btn-ghost">Back to the home page</a>
+          <a href="{{ url_for('index') }}" class="page-btn page-btn-ghost">{{ cms_member.invite.back_home }}</a>
         </div>
       </section>
 {% endblock %}

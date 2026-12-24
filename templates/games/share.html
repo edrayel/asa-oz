@@ -11,14 +11,14 @@
 {% endblock %}
 {% block main %}
 <section class="store-hero">
-  <p class="eyebrow reveal">Members' lounge</p>
+  <p class="eyebrow reveal">{{ cms_member.games.share_eyebrow }}</p>
   <h1 class="reveal">{{ row['player_name'] }} scored {{ row['score'] }}</h1>
-  <p class="lede reveal">{{ row['seconds'] }} seconds. Can you beat it?</p>
+  <p class="lede reveal">{{ row['seconds'] }} {{ cms_member.games.share_lede_suffix }}</p>
 </section>
 <section class="page-section">
   <div class="contact-card reveal">
-    <p>Share this page or take a screenshot of your score.</p>
-    <p><a class="btn" href="{{ url_for('sudoku_game') }}">Play today's Sudoku</a></p>
+    <p>{{ cms_member.games.share_body }}</p>
+    <p><a class="btn" href="{{ url_for('sudoku_game') }}">{{ cms_member.games.play_button }}</a></p>
   </div>
 </section>
 {% endblock %}

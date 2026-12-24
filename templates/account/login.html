@@ -3,9 +3,9 @@
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">{% endblock %}
 {% block main %}
       <section class="account-hero">
-        <p class="eyebrow">Members</p>
-        <h1>Sign in</h1>
-        <p class="account-lede">Your account keeps your stories, testimonials, feedback and orders in one place.</p>
+        <p class="eyebrow">{{ cms_account.auth.login_eyebrow }}</p>
+        <h1>{{ cms_account.auth.login_heading }}</h1>
+        <p class="account-lede">{{ cms_account.auth.login_lede }}</p>
       </section>
 
       <section class="account-section">
@@ -21,9 +21,9 @@
               <label for="accountPassword">Password</label>
               <input id="accountPassword" type="password" name="password" required autocomplete="current-password" />
             </div>
-            <button class="account-btn" type="submit">Sign in</button>
+            <button class="account-btn" type="submit">{{ cms_account.auth.login_button }}</button>
           </form>
-          <p class="account-alt">No account yet? <a href="{{ url_for('account_signup') }}">Create one</a> — it takes a minute.</p>
+          <p class="account-alt">{{ cms_account.auth.login_alt }}</p>
         </div>
       </section>
 {% endblock %}

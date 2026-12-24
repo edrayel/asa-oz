@@ -2,16 +2,16 @@
 {% block title %}Members' Lounge | Asa-OZ™{% endblock %}
 {% block main %}
 <section class="store-hero">
-  <p class="eyebrow reveal">Members' lounge</p>
-  <h1 class="reveal">You are in.</h1>
-  <p class="lede reveal">Your code is active. More features will appear here as the club grows.</p>
+  <p class="eyebrow reveal">{{ cms_member.lounge.eyebrow }}</p>
+  <h1 class="reveal">{{ cms_member.lounge.heading }}</h1>
+  <p class="lede reveal">{{ cms_member.lounge.lede }}</p>
 </section>
 <section class="page-section">
   <div class="contact-card reveal">
-    <p><strong>Unlocked:</strong> {{ product }}</p>
-    <p>Games, stories and member extras will live here.</p>
-    <p><a class="btn" href="{{ url_for('sudoku_game') }}">Play today's Sudoku</a></p>
-    <p><a class="btn" href="{{ url_for('listening') }}">Open the Listening Room</a></p>
+    <p><strong>{{ cms_member.lounge.unlocked_prefix }}</strong> {{ product }}</p>
+    <p>{{ cms_member.lounge.extras }}</p>
+    <p><a class="btn" href="{{ url_for('sudoku_game') }}">{{ cms_member.lounge.sudoku_button }}</a></p>
+    <p><a class="btn" href="{{ url_for('listening') }}">{{ cms_member.lounge.listening_button }}</a></p>
   </div>
 </section>
 {% endblock %}

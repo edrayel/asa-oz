@@ -4,27 +4,27 @@
 {% block main %}
       <section class="store-hero">
         {% if done %}
-        <p class="eyebrow reveal">Unsubscribed</p>
-        <h1 class="reveal">You have been removed from the list</h1>
-        <p class="lede reveal">We will not email you again. If you change your mind, you can join the list again at any time from the home page.</p>
+        <p class="eyebrow reveal">{{ cms_member.unsubscribe.done_eyebrow }}</p>
+        <h1 class="reveal">{{ cms_member.unsubscribe.done_heading }}</h1>
+        <p class="lede reveal">{{ cms_member.unsubscribe.done_body }}</p>
         {% elif pending %}
-        <p class="eyebrow reveal">Unsubscribe</p>
-        <h1 class="reveal">Leave the list?</h1>
-        <p class="lede reveal">You asked to stop hearing from us{% if subscriber and subscriber.email %} ({{ subscriber.email }}){% endif %}. Confirm below and we will remove you. We never unsubscribe you without this confirmation, because mail scanners follow links too.</p>
+        <p class="eyebrow reveal">{{ cms_member.unsubscribe.pending_eyebrow }}</p>
+        <h1 class="reveal">{{ cms_member.unsubscribe.pending_heading }}</h1>
+        <p class="lede reveal">{{ cms_member.unsubscribe.pending_body }}{% if subscriber and subscriber.email %} ({{ subscriber.email }}){% endif %}</p>
         <form method="post" action="{{ url_for('email_unsubscribe', token=subscriber.token) }}" style="margin-top:1.5rem;">
-          <button type="submit" class="page-btn">Yes, unsubscribe me</button>
+          <button type="submit" class="page-btn">{{ cms_member.unsubscribe.confirm_button }}</button>
         </form>
         {% else %}
-        <p class="eyebrow reveal">Link not valid</p>
-        <h1 class="reveal">We could not find that subscription</h1>
-        <p class="lede reveal">The link may have already been used. If you are still receiving emails from us, reply to one of them and we will remove you by hand.</p>
+        <p class="eyebrow reveal">{{ cms_member.unsubscribe.invalid_eyebrow }}</p>
+        <h1 class="reveal">{{ cms_member.unsubscribe.invalid_heading }}</h1>
+        <p class="lede reveal">{{ cms_member.unsubscribe.invalid_body }}</p>
         {% endif %}
       </section>
 
       <section class="page-section narrow">
         <div class="page-cta reveal" style="justify-content:center; text-align:center;">
           <a href="{{ url_for('index') }}" class="page-btn page-btn-ghost">Back to the home page</a>
-          {% if done %}<a href="{{ url_for('index') }}#signup" class="page-btn">Join the list again</a>{% endif %}
+          {% if done %}<a href="{{ url_for('index') }}#signup" class="page-btn">{{ cms_member.unsubscribe.join_again }}</a>{% endif %}
         </div>
       </section>
 {% endblock %}

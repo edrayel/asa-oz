@@ -7,9 +7,9 @@
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">{% endblock %}
 {% block main %}
       <section class="account-hero">
-        <p class="eyebrow">Members</p>
-        <h1>Create your account</h1>
-        <p class="account-lede">Share a story, add a testimonial, leave feedback and keep your orders in one place.</p>
+        <p class="eyebrow">{{ cms_account.auth.signup_eyebrow }}</p>
+        <h1>{{ cms_account.auth.signup_heading }}</h1>
+        <p class="account-lede">{{ cms_account.auth.signup_lede }}</p>
       </section>
 
       <section class="account-section">
@@ -33,10 +33,10 @@
               <label for="signupConfirm">Confirm password</label>
               <input id="signupConfirm" type="password" name="confirm" required minlength="12" autocomplete="new-password" />
             </div>
-            <button class="account-btn" type="submit">Create my account</button>
+            <button class="account-btn" type="submit">{{ cms_account.auth.signup_button }}</button>
             {{ captcha_field() }}
           </form>
-          <p class="account-alt">Already have one? <a href="{{ url_for('account_login') }}">Sign in</a>.</p>
+          <p class="account-alt">{{ cms_account.auth.signup_alt }}</p>
         </div>
       </section>
 {% endblock %}

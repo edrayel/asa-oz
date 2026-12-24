@@ -391,6 +391,22 @@ class ChromeCopy(unittest.TestCase):
         self.assertIn("CUSTOM CHROME", band)
 
 
+class MemberCopy(unittest.TestCase):
+    def setUp(self):
+        self.client = flask_app.test_client()
+
+    def test_public_member_pages_render(self):
+        for path in ("/account/login", "/account/signup", "/redeem", "/blog/submit"):
+            r = self.client.get(path)
+            self.assertIn(r.status_code, (200, 302), path)
+
+    def test_member_copy_override_reaches_template(self):
+        import db
+        db.save_page_section("member", "errors", {"not_found_heading": "CUSTOM 404"})
+        r = self.client.get("/no-such-page")
+        self.assertIn("CUSTOM 404", r.get_data(as_text=True))
+
+
 class ApiRateLimit(unittest.TestCase):
     def setUp(self):
         self.client = flask_app.test_client()

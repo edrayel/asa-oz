@@ -2,16 +2,15 @@
 {% block page_title %}Your account{% endblock %}
 {% block account_heading %}Hello, {{ user.full_name or user.username }}{% endblock %}
 {% block account_intro %}
-        <p class="account-lede">Everything you have sent us, and everything you have ordered, in one place.</p>
+        <p class="account-lede">{{ cms_account.overview.intro }}</p>
 {% endblock %}
 {% block account_content %}
         {% if not verified %}
         <div class="account-banner">
-          <p><strong>Confirm your email address.</strong> Until you do, we cannot show you the orders placed
-             with this address, and anything you send us cannot go out under your name.</p>
+          <p><strong>{{ cms_account.overview.email_banner_title }}</strong> {{ cms_account.overview.email_banner_body }}</p>
           <form method="POST" action="{{ url_for('account_verify_resend') }}">
             {{ csrf_input() }}
-            <button class="account-btn account-btn-small" type="submit">Send the link again</button>
+            <button class="account-btn account-btn-small" type="submit">{{ cms_account.overview.resend_button }}</button>
           </form>
         </div>
         {% endif %}
@@ -20,9 +19,9 @@
         <div class="account-banner account-banner-membership">
           <p><strong>Membership:</strong>
             <span class="account-badge account-badge-{{ user.membership_status }}">{{ user.membership_status | capitalize }}</span>
-            {% if user.membership_status == 'active' %}You have access to the Collective.{% endif %}
-            {% if user.membership_status == 'expired' %}Your membership has expired. Renew to restore access.{% endif %}
-            {% if user.membership_status == 'cancelled' %}Your membership was cancelled.{% endif %}
+            {% if user.membership_status == 'active' %}{{ cms_account.overview.membership_active }}{% endif %}
+            {% if user.membership_status == 'expired' %}{{ cms_account.overview.membership_expired }}{% endif %}
+            {% if user.membership_status == 'cancelled' %}{{ cms_account.overview.membership_cancelled }}{% endif %}
           </p>
         </div>
         {% endif %}
@@ -34,7 +33,7 @@
           <div class="account-stat"><span class="n">{{ feedback|length }}</span><span class="l">Feedback</span></div>
         </div>
 
-        <h2 class="account-h2">Recent orders</h2>
+        <h2 class="account-h2">{{ cms_account.overview.recent_orders }}</h2>
         {% if orders %}
         <table class="account-table">
           <thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
@@ -49,12 +48,12 @@
             {% endfor %}
           </tbody>
         </table>
-        <p><a href="{{ url_for('account_orders') }}">See every order and payment &rarr;</a></p>
+        <p><a href="{{ url_for('account_orders') }}">{{ cms_account.overview.see_all_orders }} &rarr;</a></p>
         {% else %}
-        <p class="account-empty">No orders yet.</p>
+        <p class="account-empty">{{ cms_account.overview.no_orders }}</p>
         {% endif %}
 
-        <h2 class="account-h2">Your stories</h2>
+        <h2 class="account-h2">{{ cms_account.overview.stories_heading }}</h2>
         {% if stories %}
         <ul class="account-list">
           {% for st in stories %}
@@ -64,12 +63,12 @@
           </li>
           {% endfor %}
         </ul>
-        <p><a href="{{ url_for('blog_submit') }}">Share another story &rarr;</a></p>
+        <p><a href="{{ url_for('blog_submit') }}">{{ cms_account.overview.share_another }} &rarr;</a></p>
         {% else %}
-        <p class="account-empty">You have not shared a story yet. <a href="{{ url_for('blog_submit') }}">Write one</a>.</p>
+        <p class="account-empty">{{ cms_account.overview.no_stories }} <a href="{{ url_for('blog_submit') }}">Write one</a>.</p>
         {% endif %}
 
-        <h2 class="account-h2">Your testimonials</h2>
+        <h2 class="account-h2">{{ cms_account.overview.testimonials_heading }}</h2>
         {% if testimonials %}
         <ul class="account-list">
           {% for t in testimonials %}
@@ -80,10 +79,10 @@
           {% endfor %}
         </ul>
         {% else %}
-        <p class="account-empty">You have not sent a testimonial yet. <a href="{{ url_for('account_testimonial') }}">Write one</a>.</p>
+        <p class="account-empty">{{ cms_account.overview.no_testimonials }} <a href="{{ url_for('account_testimonial') }}">Write one</a>.</p>
         {% endif %}
 
-        <h2 class="account-h2">Your feedback</h2>
+        <h2 class="account-h2">{{ cms_account.overview.feedback_heading }}</h2>
         {% if feedback %}
         <ul class="account-list">
           {% for f in feedback %}
@@ -94,6 +93,6 @@
           {% endfor %}
         </ul>
         {% else %}
-        <p class="account-empty">No feedback yet. <a href="{{ url_for('account_feedback') }}">Tell us something</a>.</p>
+        <p class="account-empty">{{ cms_account.overview.no_feedback }} <a href="{{ url_for('account_feedback') }}">Tell us something</a>.</p>
         {% endif %}
 {% endblock %}

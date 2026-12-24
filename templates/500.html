@@ -3,9 +3,9 @@
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/error.css') }}">{% endblock %}
 {% block main %}
       <section class="error-page">
-        <p class="eyebrow">500</p>
-        <h1>Something slipped.</h1>
-        <p>An unexpected error occurred. Please try again in a moment, or email <a href="mailto:info@asa-oz.com" style="color:var(--sage-deep);">info@asa-oz.com</a> for help.</p>
-        <p style="margin-top:1.5rem;"><a href="{{ url_for('index') }}" class="pricing-btn">Return home</a></p>
+        <p class="eyebrow">{{ cms_member.errors.server_eyebrow }}</p>
+        <h1>{{ cms_member.errors.server_heading }}</h1>
+        <p>{{ cms_member.errors.server_body }}</p>
+        <p style="margin-top:1.5rem;"><a href="{{ url_for('index') }}" class="pricing-btn">{{ cms_member.errors.return_home }}</a></p>
       </section>
 {% endblock %}

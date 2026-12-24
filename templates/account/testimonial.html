@@ -1,10 +1,8 @@
 {% extends "account/base.html" %}
 {% block page_title %}Add a testimonial{% endblock %}
-{% block account_heading %}Add a testimonial{% endblock %}
+{% block account_heading %}{{ cms_account.testimonial.heading }}{% endblock %}
 {% block account_content %}
-        <p class="account-lede">Tell us what the club has meant for you. We read every one before it goes on the
-           site, and we will ask before we publish it. We publish it under your name once your email address is
-           confirmed — so confirm it if you would like it to appear.</p>
+        <p class="account-lede">{{ cms_account.testimonial.lede }}</p>
         <form method="POST" action="{{ url_for('account_testimonial') }}" class="account-form">
           {{ csrf_input() }}
           <div class="account-field">
@@ -13,9 +11,9 @@
           </div>
           <div class="account-field">
             <label for="testimonialRole">How would you describe yourself<small>Optional.</small></label>
-            <input id="testimonialRole" type="text" name="role" placeholder="Community member" />
+            <input id="testimonialRole" type="text" name="role" placeholder="{{ cms_account.testimonial.role_placeholder }}" />
           </div>
-          <button class="account-btn" type="submit">Send it</button>
+          <button class="account-btn" type="submit">{{ cms_account.testimonial.send }}</button>
         </form>
 
         {% if testimonials %}

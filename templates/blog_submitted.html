@@ -4,11 +4,11 @@
 
 {% block main %}
       <section class="store-hero">
-        <h1 class="reveal">Story received</h1>
-        <p class="lede reveal">Thank you. We will read it and be in touch if we decide to publish it on the Stories page.</p>
+        <h1 class="reveal">{{ cms_member.blog_submit.submitted_heading }}</h1>
+        <p class="lede reveal">{{ cms_member.blog_submit.submitted_body }}</p>
       </section>
 
       <section class="blog-back page-section narrow center">
-        <p><a class="page-btn page-btn-ghost" href="{{ url_for('blog') }}">Back to stories</a></p>
+        <p><a class="page-btn page-btn-ghost" href="{{ url_for('blog') }}">{{ cms_member.blog_submit.back_stories }}</a></p>
       </section>
 {% endblock %}

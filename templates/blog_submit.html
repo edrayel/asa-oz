@@ -8,8 +8,8 @@
 
 {% block main %}
       <section class="store-hero">
-        <h1 class="reveal">Share your story</h1>
-        <p class="lede reveal">Travelled somewhere worth talking about? Send us a report from the road and we will consider it for the Stories page.</p>
+        <h1 class="reveal">{{ cms_member.blog_submit.heading }}</h1>
+        <p class="lede reveal">{{ cms_member.blog_submit.lede }}</p>
       </section>
 
       <section class="blog-submit page-section narrow">
@@ -38,7 +38,7 @@
           <label>Your story
             <textarea name="body" rows="10" required placeholder="Tell us what happened...">{{ form.get('body','') }}</textarea>
           </label>
-          <button type="submit" class="page-btn">Submit story</button>
+          <button type="submit" class="page-btn">{{ cms_member.blog_submit.submit }}</button>
           {{ captcha_field() }}
         </form>
       </section>

@@ -3,9 +3,9 @@
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/games.css') }}">{% endblock %}
 {% block main %}
 <section class="store-hero">
-  <p class="eyebrow reveal">Members' lounge</p>
-  <h1 class="reveal">Daily Sudoku</h1>
-  <p class="lede reveal">A quiet puzzle for a curious mind. Finish it, then share your score.</p>
+  <p class="eyebrow reveal">{{ cms_member.games.sudoku_eyebrow }}</p>
+  <h1 class="reveal">{{ cms_member.games.sudoku_heading }}</h1>
+  <p class="lede reveal">{{ cms_member.games.sudoku_lede }}</p>
 </section>
 <section class="page-section">
   <div class="game-wrap reveal">
@@ -22,16 +22,16 @@
       </div>
       <div class="game-meta"><span id="timer">00:00</span></div>
       <div class="field">
-        <label for="player_name">Your name</label>
-        <input id="player_name" name="player_name" maxlength="40" placeholder="How you want to appear" />
+        <label for="player_name">{{ cms_member.games.name_label }}</label>
+        <input id="player_name" name="player_name" maxlength="40" placeholder="{{ cms_member.games.name_placeholder }}" />
       </div>
-      <button class="btn" type="submit">Submit score</button>
+      <button class="btn" type="submit">{{ cms_member.games.submit }}</button>
     </form>
   </div>
 </section>
 <section class="page-section">
   <div class="contact-card reveal">
-    <h3>Leaderboard</h3>
+    <h3>{{ cms_member.games.leaderboard_heading }}</h3>
     {% if leaderboard %}
     <ol>
       {% for row in leaderboard %}
@@ -39,7 +39,7 @@
       {% endfor %}
     </ol>
     {% else %}
-    <p>No scores yet. Be the first.</p>
+    <p>{{ cms_member.games.no_scores }}</p>
     {% endif %}
   </div>
 </section>

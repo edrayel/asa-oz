@@ -1,6 +1,6 @@
 {% extends "account/base.html" %}
 {% block page_title %}Your profile{% endblock %}
-{% block account_heading %}Your profile{% endblock %}
+{% block account_heading %}{{ cms_account.profile.heading }}{% endblock %}
 {% block account_content %}
         <form method="POST" action="{{ url_for('account_profile') }}" class="account-form">
           {{ csrf_input() }}
@@ -12,9 +12,9 @@
             <label for="profileEmail">Email</label>
             <input id="profileEmail" type="email" name="email" value="{{ user.email }}" required autocomplete="email" />
             {% if user.email_verified_at %}
-            <small class="account-verified">Confirmed {{ user.email_verified_at }}</small>
+            <small class="account-verified">{{ cms_account.profile.verified_prefix }} {{ user.email_verified_at }}</small>
             {% else %}
-            <small class="account-unverified">Not confirmed yet.</small>
+            <small class="account-unverified">{{ cms_account.profile.unverified }}</small>
             {% endif %}
           </div>
           <div class="account-field">
@@ -25,6 +25,6 @@
             <label for="profilePassword">New password<small>At least 12 characters. Leave empty to keep the current one.</small></label>
             <input id="profilePassword" type="password" name="password" minlength="12" autocomplete="new-password" />
           </div>
-          <button class="account-btn" type="submit">Save</button>
+          <button class="account-btn" type="submit">{{ cms_account.profile.save }}</button>
         </form>
 {% endblock %}

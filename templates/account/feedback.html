@@ -1,8 +1,8 @@
 {% extends "account/base.html" %}
 {% block page_title %}Give feedback{% endblock %}
-{% block account_heading %}Give feedback{% endblock %}
+{% block account_heading %}{{ cms_account.feedback.heading }}{% endblock %}
 {% block account_content %}
-        <p class="account-lede">What is working, what is not, and what you would like to see next.</p>
+        <p class="account-lede">{{ cms_account.feedback.lede }}</p>
         <form method="POST" action="{{ url_for('account_feedback') }}" class="account-form">
           {{ csrf_input() }}
           <div class="account-field">
@@ -19,11 +19,11 @@
             <label for="feedbackText">Your feedback</label>
             <textarea id="feedbackText" name="text" rows="4" required>{{ text or '' }}</textarea>
           </div>
-          <button class="account-btn" type="submit">Send it</button>
+          <button class="account-btn" type="submit">{{ cms_account.feedback.send }}</button>
         </form>
 
         {% if feedback %}
-        <h2 class="account-h2">What you have sent</h2>
+        <h2 class="account-h2">{{ cms_account.feedback.sent_heading }}</h2>
         <ul class="account-list">
           {% for f in feedback %}
           <li>

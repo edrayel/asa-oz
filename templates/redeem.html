@@ -2,9 +2,9 @@
 {% block title %}Redeem | Asa-OZ™{% endblock %}
 {% block main %}
 <section class="store-hero">
-  <p class="eyebrow reveal">Members</p>
-  <h1 class="reveal">Redeem your code</h1>
-  <p class="lede reveal">Enter the code from your Etsy purchase to unlock the members' lounge.</p>
+  <p class="eyebrow reveal">{{ cms_member.redeem.eyebrow }}</p>
+  <h1 class="reveal">{{ cms_member.redeem.heading }}</h1>
+  <p class="lede reveal">{{ cms_member.redeem.lede }}</p>
 </section>
 <section class="page-section">
   <div class="contact-card reveal">
@@ -15,7 +15,7 @@
         <label for="code">Redemption code</label>
         <input id="code" name="code" autocomplete="off" required placeholder="ASAOZ-XXXX-XXXX" />
       </div>
-      <button class="btn" type="submit">Redeem</button>
+      <button class="btn" type="submit">{{ cms_member.redeem.button }}</button>
     </form>
   </div>
 </section>
