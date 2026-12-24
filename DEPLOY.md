@@ -727,3 +727,33 @@ containers. Options, in increasing access:
 No extra web, MCP, database or Traefik instance is needed for any of these.
 The VPS runs one `asaoz-web`, one `asaoz-mcp`, one shared `traefik-global`,
 and one site tree (115 MB).
+
+### 11.11 Google Cloud MCP (gcloud-asaoz)
+
+`kilo.json` configures `gcloud-asaoz` with the official
+`@google-cloud/gcloud-mcp` (stdio). It runs as the signed-in
+`info@asa-oz.com` account on `project-5452422c-ecbe-4bc8-849`
+("My First Project", project number 166806799343).
+
+- Installed: `@google-cloud/gcloud-mcp` (npm, global) and the Google Cloud
+  CLI 596.0.2 (`~/.local/google-cloud-sdk`).
+- Service account: `gcp-asaoz-mcp@project-5452422c-ecbe-4bc8-849.iam.gserviceaccount.com`
+  with `roles/viewer` (created).
+- Enabled APIs: BigQuery, Datastore, Drive, IAM, Service Usage and others.
+  **Compute Engine and Cloud Run are not enabled** on this project.
+
+**Blockers (Google-side)**
+- The organization enforces `constraints/iam.disableServiceAccountKeyCreation`,
+  so a service-account JSON key cannot be created.
+- The account has not enabled 2SV; Google Cloud denies
+  `iam.serviceAccounts.getAccessToken`, so impersonation of the viewer SA is
+  blocked.
+- The free trial ended; the account must be upgraded by 18 January 2027.
+
+**Current auth**: the MCP uses the active `gcloud` account (the project
+owner), the only working path until 2SV is enabled.
+
+**Next step**: enable 2SV on `info@asa-oz.com`, then switch the MCP to
+impersonate `gcp-asaoz-mcp` (viewer) by adding
+`CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT` to the `gcloud-asaoz`
+environment. That gives least privilege without a key.
