@@ -385,9 +385,15 @@ def get_page(page):
 @require_api_key
 def patch_page(page):
     data = _json_body()
-    # data: {section_key: content, ...}
+    # data: {section_key: content, ...}. Accept both the bare content and the
+    # full section object {"active": bool, "content": {...}} that GET /pages
+    # returns, so a client can round-trip a section without nesting it.
     for key, val in data.items():
-        db.save_page_section(page, key, val)
+        active = True
+        if isinstance(val, dict) and "content" in val and "active" in val:
+            active = bool(val.get("active", True))
+            val = val["content"]
+        db.save_page_section(page, key, val, active=active)
         import versioning
         versioning.snapshot_page_section(page, key, val, actor="api",
                                         request_id=getattr(g, "request_id", ""))

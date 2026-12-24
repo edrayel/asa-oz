@@ -983,6 +983,8 @@ PAGES = {
                     _lt("phone", "Contact phone", default=""),
                     _lt("legal", "Legal line (footer)", default="Sole Trader: Ifeoma t/a Asa-OZ™ · Ireland"),
                     _lt("rc", "Registration number line (footer)", default="RC No: Not applicable (sole trader)"),
+                    _ta("cookie_text", "Cookie banner text",
+                        default="We use strictly necessary cookies to run this site. With your consent, we'd also like to use analytics cookies to understand how visitors find us."),
                 ],
             },
         ],
@@ -1402,6 +1404,13 @@ def resolve(page_name, stored):
     for section in page["sections"]:
         key = section["key"]
         data = (stored.get(key) or {}).get("content") or {}
+        # Some clients (and older patch_page calls) wrap the section as
+        # {"active": bool, "content": {...}}. Unwrap it when the schema has no
+        # "content" field, so the CMS reads the real fields.
+        if isinstance(data, dict) and "content" in data and "active" in data:
+            field_keys = {f.get("key") for f in section.get("fields", [])}
+            if "content" not in field_keys:
+                data = data["content"] or {}
         merged = default_content(section)
         for sk, sv in data.items():
             merged[sk] = sv

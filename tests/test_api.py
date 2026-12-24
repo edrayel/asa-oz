@@ -325,6 +325,33 @@ class ApiPages(unittest.TestCase):
         self.assertTrue(items)
         self.assertIn("Privacy", items[0]["content"])
 
+    def test_patch_page_accepts_full_section_object(self):
+        """Clients that round-trip GET /pages send {"active","content"}; the
+        API must unwrap it instead of nesting it under content.content."""
+        payload = {"body": {"active": True,
+                            "content": {"intro": "Wrapped", "sections": []}}}
+        r = self.client.patch("/api/v1/pages/privacy", headers=HEADERS, json=payload)
+        self.assertEqual(r.status_code, 200)
+        import db
+        content = db.get_page_sections("privacy")["body"]["content"]
+        self.assertEqual(content["intro"], "Wrapped")
+        self.assertNotIn("content", content)
+
+    def test_resolve_unwraps_section_wrapper(self):
+        import cms
+        stored = {"body": {"active": True,
+                           "content": {"active": True,
+                                       "content": {"intro": "Unwrapped", "sections": []}}}}
+        resolved = cms.resolve("privacy", stored)
+        self.assertEqual(resolved["body"]["intro"], "Unwrapped")
+
+    def test_cookie_banner_text_is_cms_managed(self):
+        import db
+        db.save_page_section("sitewide", "site", {"cookie_text": "Custom cookie copy."})
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("Custom cookie copy.", r.get_data(as_text=True))
+
     def test_revert_page_section_round_trip(self):
         import db
         import versioning

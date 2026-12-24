@@ -176,7 +176,7 @@
     <span class="ck-icon" aria-hidden="true">⚪</span>
     <div class="ck-body">
       <p id="ckText">
-        We use strictly necessary cookies to run this site. With your consent, we'd also like to use analytics cookies to understand how visitors find us. <a href="{{ url_for('privacy') }}" style="color:var(--sage-deep);text-decoration:underline;text-underline-offset:2px;">See our privacy notice</a>.
+        {{ cms_site.cookie_text or "We use strictly necessary cookies to run this site. With your consent, we'd also like to use analytics cookies to understand how visitors find us." }} <a href="{{ url_for('privacy') }}" style="color:var(--sage-deep);text-decoration:underline;text-underline-offset:2px;">See our privacy notice</a>.
       </p>
       <div class="ck-actions">
         <button type="button" class="ck-reject" id="ckReject">Reject non-essential</button>
