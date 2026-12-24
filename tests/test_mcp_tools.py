@@ -73,6 +73,17 @@ class McpApiTools(unittest.TestCase):
             fn()
             self.assertEqual(self.calls[-1][:2], expected)
 
+    def test_purge_media(self):
+        out = json.loads(server.purge_media("abc123"))
+        self.assertEqual(out["status"], 200)
+        self.assertEqual(self.calls[-1][:2], ("POST", "/drive/purge"))
+        self.assertEqual(self.calls[-1][3], {"file_id": "abc123"})
+
+    def test_purge_media_all_requires_consent(self):
+        out = json.loads(server.purge_media())
+        self.assertTrue(out["consent_required"])
+        self.assertEqual(self.calls, [])
+
     def test_request_get(self):
         out = json.loads(server.asaoz_request("GET", "/orders"))
         self.assertEqual(out["status"], 200)
