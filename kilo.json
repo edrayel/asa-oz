@@ -5,6 +5,30 @@
       "type": "remote",
       "url": "https://mcp.zapier.com/api/v1/connect?token={file:/home/edrayel/dev/asa-oz/.kilo/keys/zapier_asaoz_mcp_token}",
       "enabled": true
+    },
+    "cloudflare-asaoz": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "mcp-remote",
+        "https://mcp.cloudflare.com/mcp",
+        "--header-file",
+        "/home/edrayel/dev/asa-oz/.kilo/keys/cloudflare_asaoz_headers.txt"
+      ],
+      "enabled": true
+    },
+    "gcloud-asaoz": {
+      "type": "local",
+      "command": [
+        "/home/edrayel/.npm-global/bin/gcloud-mcp"
+      ],
+      "environment": {
+        "CLOUDSDK_CORE_PROJECT": "project-5452422c-ecbe-4bc8-849",
+        "CLOUDSDK_CONFIG": "/home/edrayel/.config/gcloud",
+        "PATH": "/home/edrayel/.local/google-cloud-sdk/bin:/home/edrayel/.npm-global/bin:/usr/local/bin:/usr/bin:/bin"
+      },
+      "enabled": true
     }
   },
   "watcher": {
