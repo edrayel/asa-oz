@@ -388,11 +388,18 @@ def patch_page(page):
     # data: {section_key: content, ...}. Accept both the bare content and the
     # full section object {"active": bool, "content": {...}} that GET /pages
     # returns, so a client can round-trip a section without nesting it.
+    existing = db.get_page_sections(page)
     for key, val in data.items():
         active = True
         if isinstance(val, dict) and "content" in val and "active" in val:
             active = bool(val.get("active", True))
             val = val["content"]
+        # Merge into the stored section so a partial payload (a single field)
+        # does not drop the other fields. A client that wants to clear a field
+        # sends an explicit empty value.
+        stored = (existing.get(key) or {}).get("content") or {}
+        if isinstance(val, dict) and isinstance(stored, dict):
+            val = {**stored, **val}
         db.save_page_section(page, key, val, active=active)
         import versioning
         versioning.snapshot_page_section(page, key, val, actor="api",

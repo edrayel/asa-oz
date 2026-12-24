@@ -313,12 +313,12 @@ class ApiPages(unittest.TestCase):
         """A JSON object payload must not 500: the version snapshot used to
         bind a dict to SQLite, which raises InterfaceError."""
         payload = {"body": {"heading": "Privacy", "body": "We collect data."}}
-        r = self.client.patch("/api/v1/pages/privacy", headers=HEADERS, json=payload)
+        r = self.client.patch("/api/v1/pages/object-test", headers=HEADERS, json=payload)
         self.assertEqual(r.status_code, 200)
         import db
-        sections = db.get_page_sections("privacy")
+        sections = db.get_page_sections("object-test")
         self.assertEqual(sections["body"]["content"]["heading"], "Privacy")
-        r = self.client.get("/api/v1/pages/privacy/versions", headers=HEADERS,
+        r = self.client.get("/api/v1/pages/object-test/versions", headers=HEADERS,
                             query_string={"section": "body"})
         self.assertEqual(r.status_code, 200)
         items = r.get_json()["items"]
@@ -330,10 +330,10 @@ class ApiPages(unittest.TestCase):
         API must unwrap it instead of nesting it under content.content."""
         payload = {"body": {"active": True,
                             "content": {"intro": "Wrapped", "sections": []}}}
-        r = self.client.patch("/api/v1/pages/privacy", headers=HEADERS, json=payload)
+        r = self.client.patch("/api/v1/pages/wrap-test", headers=HEADERS, json=payload)
         self.assertEqual(r.status_code, 200)
         import db
-        content = db.get_page_sections("privacy")["body"]["content"]
+        content = db.get_page_sections("wrap-test")["body"]["content"]
         self.assertEqual(content["intro"], "Wrapped")
         self.assertNotIn("content", content)
 
@@ -351,6 +351,18 @@ class ApiPages(unittest.TestCase):
         r = self.client.get("/")
         self.assertEqual(r.status_code, 200)
         self.assertIn("Custom cookie copy.", r.get_data(as_text=True))
+
+    def test_patch_page_merges_partial_section(self):
+        """A partial payload must not drop the other fields in the section."""
+        import db
+        db.save_page_section("merge-test", "body",
+                             {"intro": "old", "sections": [{"heading": "h"}]})
+        r = self.client.patch("/api/v1/pages/merge-test", headers=HEADERS,
+                              json={"body": {"intro": "new"}})
+        self.assertEqual(r.status_code, 200)
+        content = db.get_page_sections("merge-test")["body"]["content"]
+        self.assertEqual(content["intro"], "new")
+        self.assertEqual(content["sections"], [{"heading": "h"}])
 
     def test_revert_page_section_round_trip(self):
         import db
