@@ -407,6 +407,17 @@ class MemberCopy(unittest.TestCase):
         self.assertIn("CUSTOM 404", r.get_data(as_text=True))
 
 
+class StoreCopy(unittest.TestCase):
+    def setUp(self):
+        self.client = flask_app.test_client()
+
+    def test_store_copy_override_reaches_template(self):
+        import db
+        db.save_page_section("store", "store", {"essentials_note": "CUSTOM STORE NOTE"})
+        r = self.client.get("/essentials")
+        self.assertIn("CUSTOM STORE NOTE", r.get_data(as_text=True))
+
+
 class ApiRateLimit(unittest.TestCase):
     def setUp(self):
         self.client = flask_app.test_client()

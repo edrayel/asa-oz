@@ -3,7 +3,7 @@
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">{% endblock %}
 {% block main %}
       <section class="store-hero">
-        <a class="back-link reveal" href="{{ url_for('store') }}">&larr; Back to the store</a>
+        <a class="back-link reveal" href="{{ url_for('store') }}">&larr; {{ cms_store.back_to_store }}</a>
         <div id="productDetail" class="product-detail reveal">
           <div class="product-media">{% if product.img %}<img src="{{ product.img }}" alt="{{ product.name }}" loading="eager" />{% endif %}</div>
           <div class="product-info">
@@ -13,16 +13,16 @@
             {% endif %}
             <h1>{{ product.name }}</h1>
             <p class="product-desc">{{ product.desc }}</p>
-            {% if settings.get('show_prices', '0') == '1' %}<p class="product-price">{% if product.price == 0 %}Free{% else %}€{{ product.price }}{% endif %}</p>{% endif %}
+            {% if settings.get('show_prices', '0') == '1' %}<p class="product-price">{% if product.price == 0 %}{{ cms_store.free_label }}{% else %}€{{ product.price }}{% endif %}</p>{% endif %}
             <form hx-post="{{ url_for('cart_add') }}" hx-target="#cartBody" hx-swap="innerHTML" style="margin:0;">
               {{ csrf_input() }}
               <input type="hidden" name="id" value="{{ product.id }}" />
-              <button type="submit" class="product-add-btn">Add to cart</button>
+              <button type="submit" class="product-add-btn">{{ cms_store.add_to_cart }}</button>
             </form>
             {% if product.type in ['virtual', 'digital', 'guide', 'download'] %}
             <div class="product-qr">
               <div class="product-qr-code">{{ qr_svg(base_url + url_for('product', product_id=product.id)) }}</div>
-              <p class="product-qr-hint">Scan to open this {{ product.type }} product on your phone and order in seconds.</p>
+              <p class="product-qr-hint">{{ cms_store.qr_hint | replace('{type}', product.type) }}</p>
             </div>
             {% endif %}
           </div>
@@ -41,13 +41,13 @@
               {% endif %}
               <h3>{{ p.name }}</h3>
               <p style="font-size:0.9rem;color:var(--ink);line-height:1.55;">{{ p.desc }}</p>
-               {% if settings.get('show_prices', '0') == '1' %}<div class="price">{% if p.price == 0 %}Free{% else %}€{{ p.price }}{% endif %}</div>{% endif %}
+               {% if settings.get('show_prices', '0') == '1' %}<div class="price">{% if p.price == 0 %}{{ cms_store.free_label }}{% else %}€{{ p.price }}{% endif %}</div>{% endif %}
                 <form hx-post="{{ url_for('cart_add') }}" hx-target="#cartBody" hx-swap="innerHTML" style="margin:0;">
                  {{ csrf_input() }}
                  <input type="hidden" name="id" value="{{ p.id }}" />
-                 <button type="submit" class="add-btn">Add to cart</button>
+                 <button type="submit" class="add-btn">{{ cms_store.add_to_cart }}</button>
                </form>
-               <a class="view-link" href="{{ url_for('product', product_id=p.id) }}">View details</a>
+               <a class="view-link" href="{{ url_for('product', product_id=p.id) }}">{{ cms_store.view_details }}</a>
              </div>
            </div>
            {% endfor %}

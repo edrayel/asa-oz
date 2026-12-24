@@ -13,16 +13,16 @@
       <section class="store-section" aria-label="Shop">
         <div class="store-filters reveal">
           <div class="filter-group">
-            <span class="filter-label">Offering:</span>
-            <button class="filter-btn{% if offering_filter == 'all' %} active{% endif %}" data-offering="all">All</button>
-            <button class="filter-btn{% if offering_filter == 'collective' %} active{% endif %}" data-offering="collective">Collective</button>
-            <button class="filter-btn{% if offering_filter == 'experiences' %} active{% endif %}" data-offering="experiences">Experiences</button>
-            <button class="filter-btn{% if offering_filter == 'essentials' %} active{% endif %}" data-offering="essentials">Essentials</button>
-            <button class="filter-btn{% if offering_filter == 'discover' %} active{% endif %}" data-offering="discover">Discover</button>
+            <span class="filter-label">{{ cms_store.filter_offering }}</span>
+            <button class="filter-btn{% if offering_filter == 'all' %} active{% endif %}" data-offering="all">{{ cms_store.filter_all }}</button>
+            <button class="filter-btn{% if offering_filter == 'collective' %} active{% endif %}" data-offering="collective">{{ cms_store.offering_collective }}</button>
+            <button class="filter-btn{% if offering_filter == 'experiences' %} active{% endif %}" data-offering="experiences">{{ cms_store.offering_experiences }}</button>
+            <button class="filter-btn{% if offering_filter == 'essentials' %} active{% endif %}" data-offering="essentials">{{ cms_store.offering_essentials }}</button>
+            <button class="filter-btn{% if offering_filter == 'discover' %} active{% endif %}" data-offering="discover">{{ cms_store.offering_discover }}</button>
           </div>
           <div class="filter-group">
-            <span class="filter-label">Type:</span>
-            <button class="filter-btn{% if type_filter == 'all' %} active{% endif %}" data-filter="all">All</button>
+            <span class="filter-label">{{ cms_store.filter_type }}</span>
+            <button class="filter-btn{% if type_filter == 'all' %} active{% endif %}" data-filter="all">{{ cms_store.filter_all }}</button>
             {% for t in store_types %}
             <button class="filter-btn{% if type_filter == t %} active{% endif %}" data-filter="{{ t }}">{{ t | capitalize }}</button>
             {% endfor %}

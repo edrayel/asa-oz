@@ -8,8 +8,8 @@
     <p class="waitlist-band-copy">{{ cms_chrome.waitlist.copy }}</p>
     <form id="waitform" class="waitlist-form" method="POST" action="{{ url_for('waitlist') }}">
       {{ csrf_input() }}
-      <label class="sr-only" for="waitlistEmail">Email address</label>
-      <input id="waitlistEmail" type="email" name="email" placeholder="you@example.com" required />
+      <label class="sr-only" for="waitlistEmail">{{ cms_chrome.waitlist.email_label }}</label>
+      <input id="waitlistEmail" type="email" name="email" placeholder="{{ cms_chrome.waitlist.email_placeholder }}" required />
       <input type="hidden" name="source" value="waitlist-band" />
       <button type="submit" class="page-btn">{{ cms_chrome.waitlist.button }}</button>
       {{ captcha_field() }}
