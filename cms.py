@@ -1,3 +1,5 @@
+import json
+
 """CMS content schema for editable page sections.
 
 Every editable page is described here as a set of *sections*; each section has
@@ -1840,6 +1842,16 @@ def resolve(page_name, stored):
     for section in page["sections"]:
         key = section["key"]
         data = (stored.get(key) or {}).get("content") or {}
+        # A section can be stored as a JSON *string* (a client sent the
+        # serialized object). Parse it, and never let a non-dict reach
+        # .items() — that used to turn the whole site into a 500.
+        if isinstance(data, str):
+            try:
+                data = json.loads(data)
+            except (TypeError, ValueError):
+                data = {}
+        if not isinstance(data, dict):
+            data = {}
         # Some clients (and older patch_page calls) wrap the section as
         # {"active": bool, "content": {...}}. Unwrap it when the schema has no
         # "content" field, so the CMS reads the real fields.

@@ -337,6 +337,13 @@ class ApiPages(unittest.TestCase):
         self.assertEqual(content["intro"], "Wrapped")
         self.assertNotIn("content", content)
 
+    def test_resolve_handles_string_section(self):
+        """A section stored as a JSON string must not 500 the whole site."""
+        import cms
+        stored = {"marquee": {"content": '{"rows": "3", "images": []}', "active": True}}
+        resolved = cms.resolve("home", stored)
+        self.assertEqual(resolved["marquee"]["rows"], "3")
+
     def test_resolve_unwraps_section_wrapper(self):
         import cms
         stored = {"body": {"active": True,
