@@ -1171,10 +1171,8 @@ def drive_browse():
     folder = request.args.get("folder", "") or None
     try:
         import drive
-        items = drive.list_folder(folder)
-        return jsonify({"items": [drive._annotate(i) if hasattr(drive, "_annotate") else i for i in items.get("files", [])],
-                        "folders": items.get("folders", []),
-                        "next_page_token": items.get("nextPageToken")})
+        files, next_page = drive.list_folder(folder)
+        return jsonify({"items": files, "next_page_token": next_page})
     except Exception as e:
         return _err(str(e), 500)
 

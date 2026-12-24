@@ -190,6 +190,27 @@ def list_folder(folder_id=None, page_token=None, page_size=50):
     return files, res.get("nextPageToken")
 
 
+def upload_file(file_path, folder_id=None):
+    """Upload a local file into a Drive folder; returns the new file id.
+
+    Uses the ``drive.file`` scope (create files the app owns). The folder must
+    be visible to the authorized account.
+    """
+    import mimetypes
+    from googleapiclient.http import MediaIoBaseUpload
+
+    folder = folder_id or root_folder_id() or "root"
+    name = os.path.basename(file_path)
+    mime = mimetypes.guess_type(name)[0] or "application/octet-stream"
+    with open(file_path, "rb") as fh:
+        media = MediaIoBaseUpload(fh, mimetype=mime, resumable=False)
+        body = {"name": name, "parents": [folder]}
+        res = _service().files().create(
+            body=body, media_body=media, supportsAllDrives=True,
+            fields="id,name,mimeType,size").execute()
+    return res
+
+
 def stream_download(file_id, chunk_size=64 * 1024):
     """Open a streaming download for a Drive file.
 
