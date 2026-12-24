@@ -30,7 +30,7 @@ import games
 import segno
 from markupsafe import Markup
 from flask import (
-    Flask, Response, abort, flash, jsonify, redirect, render_template, request, session, send_from_directory, url_for,
+    Flask, Response, abort, flash, jsonify, redirect, render_template, request, session, send_file, send_from_directory, url_for,
 )
 from werkzeug.utils import secure_filename
 
@@ -277,6 +277,11 @@ WALL_DIR = os.path.join(BASE_DIR, "images", "wall-of-memories")
 FOUNDER_DIR = os.path.join(BASE_DIR, "images", "founder")
 # Storage: database only stores relative paths; bytes live under UPLOAD_DIR.
 UPLOAD_DIR = os.environ.get("UPLOAD_DIR", os.path.join(BASE_DIR, "instance", "uploads"))
+# Drive media cache: one Drive API fetch per file per TTL, then served from
+# disk (and from Cloudflare at the edge). The Drive file stays the source of
+# truth; this is a transient cache, not a second copy of the library.
+DRIVE_CACHE_DIR = os.environ.get("DRIVE_CACHE_DIR", os.path.join(os.path.dirname(UPLOAD_DIR), "cache", "drive"))
+DRIVE_CACHE_TTL = int(os.environ.get("DRIVE_CACHE_TTL", "86400"))
 MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "20"))
 ALLOWED_EXT = {"jpg", "jpeg", "png", "webp", "gif", "avif",
                "pdf", "doc", "docx", "txt", "md", "csv",
@@ -329,27 +334,52 @@ def _stream_drive_with_retry(file_id, max_attempts=3):
     raise last_exc  # pragma: no cover
 
 
-def _serve_drive_media(filename):
-    """Stream a registered Drive-backed file (``source='drive'``) to the client.
+def _drive_cache_path(fid):
+    safe = "".join(c for c in str(fid) if c.isalnum() or c in "-_")
+    return os.path.join(DRIVE_CACHE_DIR, safe or "file")
 
-    The DB record is the source of truth: only paths recorded there are
-    proxied, so arbitrary Drive file ids cannot be requested."""
+
+def _drive_cache_fresh(path):
+    try:
+        return (time.time() - os.path.getmtime(path)) < DRIVE_CACHE_TTL
+    except OSError:
+        return False
+
+
+def _serve_drive_media(filename):
+    """Stream a registered Drive-backed file, with a disk cache.
+
+    The first request per file per TTL fetches from Drive and stores the bytes
+    under DRIVE_CACHE_DIR; later requests are served from disk (and, in front
+    of that, from Cloudflare). The Drive file remains the source of truth, so
+    this is a transient cache rather than a second copy of the library.
+    """
     f = db.get_file_by_path(filename)
     if not f or f.get("source") != "drive" or not f.get("drive_id"):
         abort(404)
-    try:
-        resp = _stream_drive_with_retry(f["drive_id"])
-    except drive.DriveError:
-        abort(502)
-    headers = {
-        "Cache-Control": "public, max-age=300",
-        "Content-Length": str(f.get("size") or 0) if f.get("size") else None,
-    }
-    return Response(
-        drive.iter_chunks(resp),
-        mimetype=f.get("mime") or resp.headers.get("Content-Type", "application/octet-stream"),
-        headers={k: v for k, v in headers.items() if v is not None},
-        direct_passthrough=True,
+    fid = f["drive_id"]
+    cache_path = _drive_cache_path(fid)
+    if not _drive_cache_fresh(cache_path):
+        try:
+            resp = _stream_drive_with_retry(fid)
+            os.makedirs(DRIVE_CACHE_DIR, exist_ok=True)
+            tmp = cache_path + ".tmp"
+            with open(tmp, "wb") as fh:
+                for chunk in drive.iter_chunks(resp):
+                    fh.write(chunk)
+            os.replace(tmp, cache_path)
+            resp.close()
+        except drive.DriveError:
+            # Serve a stale copy rather than break the page if Drive is down.
+            if not os.path.exists(cache_path):
+                abort(502)
+    return send_file(
+        cache_path,
+        mimetype=f.get("mime") or "application/octet-stream",
+        conditional=True,
+        max_age=DRIVE_CACHE_TTL,
+        etag=True,
+        last_modified=time.gmtime(os.path.getmtime(cache_path)),
     )
 
 
