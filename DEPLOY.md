@@ -693,3 +693,37 @@ Dangerous operations (delete, overwrite, restore, import) return a consent
 prompt and take a backup first. `asaoz_guidelines()` documents the protocol:
 read → back up → explain the risk → get explicit consent → retry with
 `confirm=True`. Page edits are versioned, so they can be reverted.
+
+### 11.10 Access model
+
+Three accounts, one site, no duplicate instances:
+
+| Account | Role | Access |
+|---|---|---|
+| `edrayel` (uid 1000) | Owner, manual work | `sudo`, `docker`, `adm` |
+| `agent` (uid 5008) | Automation operator | `docker`, `adm`, `www-data` |
+| `asaoz` (uid 995) | The client | owns `/var/www/asa-oz`; `nologin`, no sudo, no docker |
+
+`edrayel` and `agent` are the **operator** accounts: Docker access is
+root-equivalent, so they can manage every container, including AsaOZ. That is
+the intended management path, not a site-level flaw.
+
+`asaoz` is the **client** account. It owns the site tree, has no shell, no
+sudo and no Docker access, and is not in any operator group. It cannot reach
+other sites: the containers are on `asaoz-net` only, and the host account has
+no access outside `/var/www/asa-oz`.
+
+**Client handover.** If the client asks for server access, grant it on the
+existing `asaoz` account — do not create a second site or a second set of
+containers. Options, in increasing access:
+
+1. **Read-only**: add the client’s key to a restricted `asaoz` login with
+   `ForceCommand internal-sftp` and a chroot to `/var/www/asa-oz`.
+2. **Shell**: change `asaoz` from `nologin` to `rbash` with a restricted
+   `PATH` and `ChrootDirectory` (or a `scponly` wrapper).
+3. **Deploy**: keep deploys on `edrayel`/`agent` (Docker/root) and give the
+   client only the read/shell access above.
+
+No extra web, MCP, database or Traefik instance is needed for any of these.
+The VPS runs one `asaoz-web`, one `asaoz-mcp`, one shared `traefik-global`,
+and one site tree (115 MB).
