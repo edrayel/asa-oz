@@ -14,11 +14,11 @@
           <form method="POST" action="{{ url_for('account_login') }}" class="account-form">
             {{ csrf_input() }}
             <div class="account-field">
-              <label for="accountLogin">Email or username</label>
+              <label for="accountLogin">{{ cms_account.auth.login_email_label }}</label>
               <input id="accountLogin" type="text" name="login" value="{{ login or '' }}" required autocomplete="username" />
             </div>
             <div class="account-field">
-              <label for="accountPassword">Password</label>
+              <label for="accountPassword">{{ cms_account.auth.login_password_label }}</label>
               <input id="accountPassword" type="password" name="password" required autocomplete="current-password" />
             </div>
             <button class="account-btn" type="submit">{{ cms_account.auth.login_button }}</button>

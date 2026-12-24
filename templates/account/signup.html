@@ -18,19 +18,19 @@
           <form method="POST" action="{{ url_for('account_signup') }}" class="account-form">
             {{ csrf_input() }}
             <div class="account-field">
-              <label for="signupName">Your name</label>
+              <label for="signupName">{{ cms_account.auth.signup_name_label }}</label>
               <input id="signupName" type="text" name="full_name" value="{{ full_name or '' }}" autocomplete="name" />
             </div>
             <div class="account-field">
-              <label for="signupEmail">Email</label>
+              <label for="signupEmail">{{ cms_account.auth.signup_email_label }}</label>
               <input id="signupEmail" type="email" name="email" value="{{ email or '' }}" required autocomplete="email" />
             </div>
             <div class="account-field">
-              <label for="signupPassword">Password<small>At least 12 characters.</small></label>
+              <label for="signupPassword">{{ cms_account.auth.signup_password_label }}<small>{{ cms_account.auth.signup_password_hint }}</small></label>
               <input id="signupPassword" type="password" name="password" required minlength="12" autocomplete="new-password" />
             </div>
             <div class="account-field">
-              <label for="signupConfirm">Confirm password</label>
+              <label for="signupConfirm">{{ cms_account.auth.signup_confirm_label }}</label>
               <input id="signupConfirm" type="password" name="confirm" required minlength="12" autocomplete="new-password" />
             </div>
             <button class="account-btn" type="submit">{{ cms_account.auth.signup_button }}</button>

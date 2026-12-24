@@ -5,11 +5,11 @@
         <form method="POST" action="{{ url_for('account_profile') }}" class="account-form">
           {{ csrf_input() }}
           <div class="account-field">
-            <label for="profileName">Your name</label>
+            <label for="profileName">{{ cms_account.profile.name_label }}</label>
             <input id="profileName" type="text" name="full_name" value="{{ user.full_name }}" autocomplete="name" />
           </div>
           <div class="account-field">
-            <label for="profileEmail">Email</label>
+            <label for="profileEmail">{{ cms_account.profile.email_label }}</label>
             <input id="profileEmail" type="email" name="email" value="{{ user.email }}" required autocomplete="email" />
             {% if user.email_verified_at %}
             <small class="account-verified">{{ cms_account.profile.verified_prefix }} {{ user.email_verified_at }}</small>
@@ -18,11 +18,11 @@
             {% endif %}
           </div>
           <div class="account-field">
-            <label for="profileCurrent">Current password<small>Only needed to set a new one.</small></label>
+            <label for="profileCurrent">{{ cms_account.profile.current_label }}<small>{{ cms_account.profile.current_hint }}</small></label>
             <input id="profileCurrent" type="password" name="current_password" autocomplete="current-password" />
           </div>
           <div class="account-field">
-            <label for="profilePassword">New password<small>At least 12 characters. Leave empty to keep the current one.</small></label>
+            <label for="profilePassword">{{ cms_account.profile.new_label }}<small>{{ cms_account.profile.new_hint }}</small></label>
             <input id="profilePassword" type="password" name="password" minlength="12" autocomplete="new-password" />
           </div>
           <button class="account-btn" type="submit">{{ cms_account.profile.save }}</button>

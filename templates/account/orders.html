@@ -3,7 +3,7 @@
 {% block account_heading %}{{ cms_account.orders.heading }}{% endblock %}
 {% block account_content %}
         {% if not verified %}
-        <p class="account-note">{{ cms_account.orders.unverified_note }} <a href="{{ url_for('account') }}">Confirm it here</a>.</p>
+        <p class="account-note">{{ cms_account.orders.unverified_note }} <a href="{{ url_for('account') }}">{{ cms_account.orders.confirm_here }}</a>.</p>
         {% endif %}
 
         {% if orders %}
@@ -12,12 +12,12 @@
         {% for o in orders %}
         <div class="account-order">
           <div class="account-order-head">
-            <h3>Order #{{ o.id }}</h3>
+            <h3>{{ cms_account.orders.order_prefix }} #{{ o.id }}</h3>
             <span class="account-badge account-badge-{{ o.status }}">{{ o.status }}</span>
           </div>
           <p class="account-order-meta">{{ o.created_at }} &middot; &euro;{{ o.total }}</p>
           <table class="account-table">
-            <thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead>
+            <thead><tr><th>{{ cms_account.orders.col_item }}</th><th>{{ cms_account.orders.col_qty }}</th><th>{{ cms_account.orders.col_price }}</th></tr></thead>
             <tbody>
               {% for it in o.items_parsed %}
               <tr>

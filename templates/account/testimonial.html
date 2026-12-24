@@ -6,11 +6,11 @@
         <form method="POST" action="{{ url_for('account_testimonial') }}" class="account-form">
           {{ csrf_input() }}
           <div class="account-field">
-            <label for="testimonialQuote">Your words</label>
+            <label for="testimonialQuote">{{ cms_account.testimonial.quote_label }}</label>
             <textarea id="testimonialQuote" name="quote" rows="4" required>{{ quote or '' }}</textarea>
           </div>
           <div class="account-field">
-            <label for="testimonialRole">How would you describe yourself<small>Optional.</small></label>
+            <label for="testimonialRole">{{ cms_account.testimonial.role_label }}<small>{{ cms_account.testimonial.optional }}</small></label>
             <input id="testimonialRole" type="text" name="role" placeholder="{{ cms_account.testimonial.role_placeholder }}" />
           </div>
           <button class="account-btn" type="submit">{{ cms_account.testimonial.send }}</button>

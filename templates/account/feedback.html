@@ -6,17 +6,15 @@
         <form method="POST" action="{{ url_for('account_feedback') }}" class="account-form">
           {{ csrf_input() }}
           <div class="account-field">
-            <label for="feedbackCategory">About</label>
+            <label for="feedbackCategory">{{ cms_account.feedback.category_label }}</label>
             <select id="feedbackCategory" name="category">
-              <option value="General">General</option>
-              <option value="The trips">The trips</option>
-              <option value="The club">The club</option>
-              <option value="The website">The website</option>
-              <option value="Membership">Membership</option>
+              {% for cat in cms_account.feedback.categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
             </select>
           </div>
           <div class="account-field">
-            <label for="feedbackText">Your feedback</label>
+            <label for="feedbackText">{{ cms_account.feedback.text_label }}</label>
             <textarea id="feedbackText" name="text" rows="4" required>{{ text or '' }}</textarea>
           </div>
           <button class="account-btn" type="submit">{{ cms_account.feedback.send }}</button>

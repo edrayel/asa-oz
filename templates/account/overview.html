@@ -27,16 +27,16 @@
         {% endif %}
 
         <div class="account-stats">
-          <div class="account-stat"><span class="n">{{ orders|length }}</span><span class="l">Orders</span></div>
-          <div class="account-stat"><span class="n">{{ stories|length }}</span><span class="l">Stories</span></div>
-          <div class="account-stat"><span class="n">{{ testimonials|length }}</span><span class="l">Testimonials</span></div>
-          <div class="account-stat"><span class="n">{{ feedback|length }}</span><span class="l">Feedback</span></div>
+          <div class="account-stat"><span class="n">{{ orders|length }}</span><span class="l">{{ cms_account.overview.stats_orders }}</span></div>
+          <div class="account-stat"><span class="n">{{ stories|length }}</span><span class="l">{{ cms_account.overview.stats_stories }}</span></div>
+          <div class="account-stat"><span class="n">{{ testimonials|length }}</span><span class="l">{{ cms_account.overview.stats_testimonials }}</span></div>
+          <div class="account-stat"><span class="n">{{ feedback|length }}</span><span class="l">{{ cms_account.overview.stats_feedback }}</span></div>
         </div>
 
         <h2 class="account-h2">{{ cms_account.overview.recent_orders }}</h2>
         {% if orders %}
         <table class="account-table">
-          <thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+          <thead><tr><th>{{ cms_account.overview.col_order }}</th><th>{{ cms_account.overview.col_date }}</th><th>{{ cms_account.overview.col_total }}</th><th>{{ cms_account.overview.col_status }}</th></tr></thead>
           <tbody>
             {% for o in orders[:5] %}
             <tr>
@@ -65,7 +65,7 @@
         </ul>
         <p><a href="{{ url_for('blog_submit') }}">{{ cms_account.overview.share_another }} &rarr;</a></p>
         {% else %}
-        <p class="account-empty">{{ cms_account.overview.no_stories }} <a href="{{ url_for('blog_submit') }}">Write one</a>.</p>
+        <p class="account-empty">{{ cms_account.overview.no_stories }} <a href="{{ url_for('blog_submit') }}">{{ cms_account.overview.write_one }}</a>.</p>
         {% endif %}
 
         <h2 class="account-h2">{{ cms_account.overview.testimonials_heading }}</h2>
@@ -79,7 +79,7 @@
           {% endfor %}
         </ul>
         {% else %}
-        <p class="account-empty">{{ cms_account.overview.no_testimonials }} <a href="{{ url_for('account_testimonial') }}">Write one</a>.</p>
+        <p class="account-empty">{{ cms_account.overview.no_testimonials }} <a href="{{ url_for('account_testimonial') }}">{{ cms_account.overview.write_one }}</a>.</p>
         {% endif %}
 
         <h2 class="account-h2">{{ cms_account.overview.feedback_heading }}</h2>

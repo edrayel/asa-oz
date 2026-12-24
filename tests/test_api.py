@@ -418,6 +418,17 @@ class StoreCopy(unittest.TestCase):
         self.assertIn("CUSTOM STORE NOTE", r.get_data(as_text=True))
 
 
+class AccountLabels(unittest.TestCase):
+    def setUp(self):
+        self.client = flask_app.test_client()
+
+    def test_account_label_override_reaches_template(self):
+        import db
+        db.save_page_section("account", "auth", {"login_email_label": "CUSTOM EMAIL LABEL"})
+        r = self.client.get("/account/login")
+        self.assertIn("CUSTOM EMAIL LABEL", r.get_data(as_text=True))
+
+
 class ApiRateLimit(unittest.TestCase):
     def setUp(self):
         self.client = flask_app.test_client()
