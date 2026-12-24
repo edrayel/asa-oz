@@ -441,6 +441,22 @@ class AccountLabels(unittest.TestCase):
         self.assertIn("CUSTOM EMAIL LABEL", r.get_data(as_text=True))
 
 
+class DriveCache(unittest.TestCase):
+    def setUp(self):
+        self.client = flask_app.test_client()
+
+    def test_purge_returns_ok(self):
+        r = self.client.post("/api/v1/drive/purge", headers=HEADERS, json={})
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.get_json()["ok"])
+
+    def test_purge_specific_file(self):
+        r = self.client.post("/api/v1/drive/purge", headers=HEADERS,
+                             json={"file_id": "abc123"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.get_json()["purged"], "abc123")
+
+
 class ApiRateLimit(unittest.TestCase):
     def setUp(self):
         self.client = flask_app.test_client()

@@ -197,6 +197,8 @@ OPERATIONS = [
      "tag": "media", "destructive": False, "body": {"type": "object"}},
     {"method": "POST", "path": "/drive/link", "summary": "Link a Drive folder.",
      "tag": "media", "destructive": False, "body": {"type": "object"}},
+    {"method": "POST", "path": "/drive/purge", "summary": "Clear the disk cache for a Drive file (or all).",
+     "tag": "media", "destructive": False, "body": {"type": "object"}},
     {"method": "POST", "path": "/photos/session", "summary": "Start a Google Photos session.",
      "tag": "media", "destructive": False},
     {"method": "POST", "path": "/photos/cancel", "summary": "Cancel a Google Photos session.",

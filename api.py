@@ -1177,6 +1177,31 @@ def drive_browse():
         return _err(str(e), 500)
 
 
+@api.route("/drive/purge", methods=["POST"])
+@require_api_key
+def drive_purge():
+    """Clear the disk cache for one Drive file, or all of it.
+
+    Cloudflare may still serve its edge copy until its own TTL expires; purge
+    the URL there too if the image must change immediately.
+    """
+    from app import DRIVE_CACHE_DIR
+    import shutil
+    data = _json_body()
+    if not isinstance(data, dict):
+        data = {}
+    fid = (data.get("file_id") or "").strip()
+    if fid:
+        safe = "".join(c for c in fid if c.isalnum() or c in "-_")
+        try:
+            os.remove(os.path.join(DRIVE_CACHE_DIR, safe))
+        except OSError:
+            pass
+        return jsonify({"ok": True, "purged": fid})
+    shutil.rmtree(DRIVE_CACHE_DIR, ignore_errors=True)
+    return jsonify({"ok": True, "purged": "all"})
+
+
 @api.route("/drive/import", methods=["POST"])
 @require_api_key
 def drive_import():
