@@ -17,7 +17,7 @@ loud, not silent.
 | `SECRET_KEY` | Flask session signing key (≥ 48 random bytes) | `python -c 'import secrets; print(secrets.token_urlsafe(48))'` |
 | `ADMIN_PASSWORD` | Initial admin password (≥ 12 chars). Used only on first boot to seed the admin row, then change it at `/admin/password`. | A long random string or a passphrase. |
 
-On the VPS both live in `/home/agent/asa-oz/app/.env` (mode `600`, owned by
+On the VPS both live in `/var/www/asa-oz/app/.env` (mode `600`, owned by
 `agent`); locally they are exported from your shell. Neither file is
 committed.
 
@@ -38,13 +38,13 @@ DATABASE=/data/asaoz.sqlite3
 UPLOAD_DIR=/data/uploads
 ```
 
-`docker-compose.yml` maps the host's `/home/agent/asa-oz/data` to `/data`
+`docker-compose.yml` maps the host's `/var/www/asa-oz/data` to `/data`
 inside the container, so those two paths are the same files seen from both
 sides. The host directory survives rebuilds, container recreation and
 reboots.
 
 Two things can still lose the data: the host disk being replaced, and
-deleting `/home/agent/asa-oz/data` by hand. Take a backup before any risky
+deleting `/var/www/asa-oz/data` by hand. Take a backup before any risky
 operation; see § 11.4.
 
 ## 2. Optional environment variables
@@ -99,7 +99,7 @@ export ADMIN_EMAIL="$SMTP_USERNAME"
 ```
 
 Rotating the password is a one-file change. In production the same six vars
-live in `/home/agent/asa-oz/app/.env`; editing that file changes nothing
+live in `/var/www/asa-oz/app/.env`; editing that file changes nothing
 until the container is recreated (`docker compose up -d --force-recreate`).
 The database is not affected by a restart.
 
@@ -174,7 +174,7 @@ export GOOGLE_DRIVE_CREDENTIALS="$HOME/.config/opencode/keys/asa-oz_google_oauth
 export GOOGLE_PHOTOS_CREDENTIALS="$GOOGLE_DRIVE_CREDENTIALS"
 ```
 
-In production both live in `/home/agent/asa-oz/app/.env`; recreate the
+In production both live in `/var/www/asa-oz/app/.env`; recreate the
 container after changing them.
 
 #### Refresh tokens expire after 7 days in Testing
@@ -494,15 +494,21 @@ it any more.
 
 | Path | Contents |
 |---|---|
-| `/home/agent/asa-oz/app` | Application code — a **git checkout** of this repo (branch `master`) |
-| `/home/agent/asa-oz/app/.env` | Production secrets — lives on the VPS only, never in git |
-| `/home/agent/asa-oz/data` | Persistent volume: `asaoz.sqlite3`, `uploads/`, `backups/` |
-| `/home/agent/asa-oz/data/backups` | Timestamped database snapshots (§ 11.4) |
+| `/var/www/asa-oz/app` | Application code — a **git checkout** of this repo (branch `master`) |
+| `/var/www/asa-oz/app/.env` | Production secrets — lives on the VPS only, never in git |
+| `/var/www/asa-oz/data` | Persistent volume: `asaoz.sqlite3`, `uploads/`, `backups/` |
+| `/var/www/asa-oz/data/backups` | Timestamped database snapshots (§ 11.4) |
 
 `docker-compose.yml` mounts `../data:/data`, and the production `.env` points
 `DATABASE=/data/asaoz.sqlite3` and `UPLOAD_DIR=/data/uploads` at that mount.
 Nothing the app writes may land outside it — the container filesystem is
 ephemeral.
+
+The tree is owned by the dedicated `asaoz` user (uid 995, gid 985) with group
+`agent`, so the containers (running as `asaoz`) and the operator (`agent`, a
+member of the `asaoz` group) can write, while other users cannot. The old
+`/home/agent/asa-oz` path is a symlink to `/var/www/asa-oz` for compatibility
+with existing scripts and SSH paths.
 
 ### 11.2 Deploying a change
 
@@ -511,7 +517,7 @@ ephemeral.
 git push origin master
 
 # 2. pull it on the VPS, rebuild and recreate the container
-ssh root@<vps> 'su - agent -c "cd /home/agent/asa-oz/app && git pull --ff-only && docker compose build && docker compose up -d"'
+ssh root@<vps> 'su - agent -c "cd /var/www/asa-oz/app && git pull --ff-only && docker compose build && docker compose up -d"'
 
 # 3. verify
 ssh root@<vps> 'docker logs asaoz-web --tail 20 && curl -fsS https://asa-oz.com/health'
@@ -542,8 +548,8 @@ capture a torn file.
 ```bash
 ssh root@<vps> 'python3 - <<PY
 import sqlite3
-src = sqlite3.connect("/home/agent/asa-oz/data/asaoz.sqlite3")
-dst = sqlite3.connect("/home/agent/asa-oz/data/backups/asaoz-$(date +%Y%m%d-%H%M%S).sqlite3")
+src = sqlite3.connect("/var/www/asa-oz/data/asaoz.sqlite3")
+dst = sqlite3.connect("/var/www/asa-oz/data/backups/asaoz-$(date +%Y%m%d-%H%M%S).sqlite3")
 src.backup(dst)
 print("ok")
 PY'
@@ -559,7 +565,7 @@ A second copy outside the app directory is cheap insurance — the whole
 `data/` directory is lost if the VPS disk is replaced:
 
 ```bash
-scp root@<vps>:/home/agent/asa-oz/data/backups/asaoz-<stamp>.sqlite3 ./backups/
+scp root@<vps>:/var/www/asa-oz/data/backups/asaoz-<stamp>.sqlite3 ./backups/
 ```
 
 ### 11.5 Traefik and TLS
@@ -597,7 +603,7 @@ sites or users on the VPS. The pattern mirrors the UNTH Foundation PHP-FPM
 sandbox, translated to Docker:
 
 - **Dedicated user**: the host user `asaoz` (uid 995, gid 985, `nologin`)
-  owns `/home/agent/asa-oz/data`; the containers run as `995:985`, never
+  owns `/var/www/asa-oz/data`; the containers run as `995:985`, never
   root. `agent` keeps group access (the directory is `asaoz:agent` mode
   `0770`) for backups.
 - **Read-only root filesystem**: `read_only: true`; the only writable paths
@@ -615,8 +621,8 @@ sandbox, translated to Docker:
 Recreate after changing the compose:
 
 ```bash
-cd /home/agent/asa-oz/app && docker compose up -d
-cd /home/agent/asa-oz/app/asaoz_mcp && docker compose -f docker-compose.traefik.yml up -d
+cd /var/www/asa-oz/app && docker compose up -d
+cd /var/www/asa-oz/app/asaoz_mcp && docker compose -f docker-compose.traefik.yml up -d
 docker network connect asaoz-net traefik-global   # if it is ever missing
 ```
 
@@ -669,3 +675,21 @@ blocked; all sites that resolve to this VPS still return 200.
 Next step (not yet done): a per-site destination allow-list and a DNS
 allow-list, which needs each site's outbound dependencies mapped. The
 current baseline is deliberately port-based so it does not break APIs.
+
+### 11.9 Gemini filesystem access (MCP)
+
+The AsaOZ MCP server exposes filesystem tools (`fs_list`, `fs_read`,
+`fs_write`, `fs_delete`, `fs_stat`) and `asaoz_backup`, alongside the REST
+wrappers. The container mounts the whole AsaOZ space at `/workspace`
+(read-write) and sets `ASAOZ_FS_ROOT=/workspace`; the rootfs stays read-only,
+the container runs as `asaoz` (995:985), and the tools reject any path that
+escapes the workspace — including symlinks, via `realpath`.
+
+The space is owned by `asaoz:asaoz` (directories `750`, files `640`). `agent`
+is **not** in the `asaoz` group and cannot read or write it; deploys run as
+root. The old `/home/agent/asa-oz` path is a symlink to `/var/www/asa-oz`.
+
+Dangerous operations (delete, overwrite, restore, import) return a consent
+prompt and take a backup first. `asaoz_guidelines()` documents the protocol:
+read → back up → explain the risk → get explicit consent → retry with
+`confirm=True`. Page edits are versioned, so they can be reverted.

@@ -28,6 +28,11 @@ services:
       FASTMCP_HOST: 0.0.0.0
       FASTMCP_PORT: "8000"
       FASTMCP_STREAMABLE_HTTP_PATH: /${MCP_PATH_TOKEN}/mcp
+      # Filesystem tools are confined to this mount; the rootfs stays read-only.
+      ASAOZ_FS_ROOT: /workspace
+    volumes:
+      # The whole AsaOZ space (app checkout + data) is the only writable path.
+      - ../../:/workspace
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.asaoz-mcp.rule=Host(`mcp.asa-oz.com`)"
