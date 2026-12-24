@@ -500,6 +500,9 @@ def inject_globals():
         "cms": _current_cms(),
         "cms_pages": cms.PAGES,
         "cms_site": _flat_cms("sitewide"),
+        # The shared frame (header/footer/waitlist/booking/cart) is resolved
+        # unflattened so each section keeps its own field names.
+        "cms_chrome": cms.resolve("chrome", db.get_page_sections("chrome")),
         "cms_store": _flat_cms("store"),
         "cms_booking": _flat_cms("booking"),
         "cms_home": _flat_cms("home"),

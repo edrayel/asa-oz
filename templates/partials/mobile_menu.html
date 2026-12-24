@@ -13,23 +13,22 @@
       </button>
     </div>
     <nav class="mobile-menu-nav" aria-label="Mobile">
-      {% set items = [('index','Home'), ('about','About')] %}
+      {% set items = [('index', cms_chrome.nav.home), ('about', cms_chrome.nav.about)] %}
       {% for endpoint, label in items %}
         <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active"{% endif %}>{{ label }}</a>
       {% endfor %}
       <div class="mobile-menu-divider" aria-hidden="true"></div>
-      <a href="{{ url_for('collective') }}"{% if request.endpoint == 'collective' %} class="active"{% endif %}>AsaOZ™ Collective</a>
-      <a href="{{ url_for('experiences') }}"{% if request.endpoint == 'experiences' %} class="active"{% endif %}>AsaOZ™ Experiences</a>
-      <a href="{{ url_for('essentials') }}"{% if request.endpoint == 'essentials' %} class="active"{% endif %}>AsaOZ™ Essentials</a>
-      <a href="{{ url_for('discover') }}"{% if request.endpoint == 'discover' %} class="active"{% endif %}>AsaOZ™ Discover</a>
+      {% for card in cms_chrome.mega.cards %}
+      <a href="{{ card.url }}"{% if request.path == card.url %} class="active"{% endif %}>{{ card.name }}</a>
+      {% endfor %}
       <div class="mobile-menu-divider" aria-hidden="true"></div>
-      {% set items = [('blog','Blog'), ('faq','FAQ'), ('contact','Contact')] %}
+      {% set items = [('blog', cms_chrome.nav.blog), ('faq', cms_chrome.nav.faq), ('contact', cms_chrome.nav.contact)] %}
       {% for endpoint, label in items %}
         <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
     <div class="mobile-menu-account">
-      <a href="{{ url_for('account') if current_user else url_for('account_login') }}">{{ 'My account' if current_user else 'Sign in' }}</a>
+      <a href="{{ url_for('account') if current_user else url_for('account_login') }}">{{ cms_chrome.nav.account if current_user else cms_chrome.nav.signin }}</a>
     </div>
     <div class="mobile-menu-social">{{ social_links(20, settings) }}</div>
   </div>

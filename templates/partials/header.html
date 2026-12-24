@@ -3,8 +3,8 @@
    header follows: Home -> About -> Explore -> Blog -> FAQ -> Contact. #}
 {% macro explore_menu() %}
       <div class="nav-offerings" aria-label="Explore">
-        <button type="button" class="nav-offerings-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Explore AsaOZ™">
-          Explore
+        <button type="button" class="nav-offerings-trigger" aria-haspopup="true" aria-expanded="false" aria-label="{{ cms_chrome.nav.explore }} AsaOZ™">
+          {{ cms_chrome.nav.explore }}
           <span class="nav-offerings-chevron">{{ icon('<polyline points="6 9 12 15 18 9"/>', 14) }}</span>
         </button>
         <div class="nav-offerings-dropdown mega-menu" role="menu">
@@ -20,26 +20,13 @@
             </a>
             {% endfor %}
           {% else %}
-            <a class="mega-card" href="{{ url_for('collective') }}" role="menuitem">
-              <span class="mega-card-title">AsaOZ™ Collective</span>
-              <span class="mega-card-text">Membership community for cultural travel</span>
-              <span class="mega-card-link">Explore &#8594;</span>
+            {% for card in cms_chrome.mega.cards %}
+            <a class="mega-card" href="{{ card.url }}" role="menuitem">
+              <span class="mega-card-title">{{ card.name }}</span>
+              {% if card.text %}<span class="mega-card-text">{{ card.text }}</span>{% endif %}
+              <span class="mega-card-link">{{ card.link }} &#8594;</span>
             </a>
-            <a class="mega-card" href="{{ url_for('experiences') }}" role="menuitem">
-              <span class="mega-card-title">AsaOZ™ Experiences</span>
-              <span class="mega-card-text">Cultural hosting and adventures</span>
-              <span class="mega-card-link">Explore &#8594;</span>
-            </a>
-            <a class="mega-card" href="{{ url_for('essentials') }}" role="menuitem">
-              <span class="mega-card-title">AsaOZ™ Essentials</span>
-              <span class="mega-card-text">Merchandise, journals and travel accessories</span>
-              <span class="mega-card-link">Shop now &#8594;</span>
-            </a>
-            <a class="mega-card" href="{{ url_for('discover') }}" role="menuitem">
-              <span class="mega-card-title">AsaOZ™ Discover</span>
-              <span class="mega-card-text">E-books, digital products and workshops</span>
-              <span class="mega-card-link">Explore &#8594;</span>
-            </a>
+            {% endfor %}
           {% endif %}
           </div>
         </div>
@@ -69,7 +56,7 @@
         {% if not explore_shown.done and (item.url or '').rstrip('/') == '/about' %}{{ explore_menu() }}{% set explore_shown.done = true %}{% endif %}
       {% endfor %}
       {% else %}
-      {% set items = [('index','Home'), ('about','About'), ('blog','Blog'), ('faq','FAQ'), ('contact','Contact')] %}
+      {% set items = [('index', cms_chrome.nav.home), ('about', cms_chrome.nav.about), ('blog', cms_chrome.nav.blog), ('faq', cms_chrome.nav.faq), ('contact', cms_chrome.nav.contact)] %}
       {% for endpoint, label in items %}
         <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active"{% endif %}>{{ label }}</a>
         {% if endpoint == 'about' %}{{ explore_menu() }}{% set explore_shown.done = true %}{% endif %}
@@ -84,7 +71,7 @@
       </button>
       <a class="header-account" href="{{ url_for('account') if current_user else url_for('account_login') }}">
         {{ icon('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', 18) }}
-        <span class="header-account-text">{{ 'My account' if current_user else 'Sign in' }}</span>
+        <span class="header-account-text">{{ cms_chrome.nav.account if current_user else cms_chrome.nav.signin }}</span>
       </a>
       <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
         {{ icon('<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>', 18) }}

@@ -19,29 +19,29 @@
           <span class="error-msg">{{ cms_booking.err_email }}</span>
         </div>
         <div class="booking-field" id="fieldPhone">
-          <label for="bPhone">{{ cms_booking.phone }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+          <label for="bPhone">{{ cms_booking.phone }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">{{ cms_chrome.booking.optional }}</span></label>
           <input type="tel" id="bPhone" name="phone" placeholder="{{ cms_booking.placeholder_phone }}" autocomplete="tel" />
         </div>
         <div class="booking-field" id="fieldTopic">
           <label for="bTopic">{{ cms_booking.topic }}</label>
           <select id="bTopic" name="topic" required>
-            <option value="" selected>Choose a topic…</option>
-            <option value="collective">Joining the Collective</option>
-            <option value="experience">An experience</option>
-            <option value="discover">Workshops &amp; e-books</option>
-            <option value="essentials">Shopping help</option>
-            <option value="other">Something else</option>
+            <option value="" selected>{{ cms_chrome.booking.topic_choose }}</option>
+            <option value="collective">{{ cms_chrome.booking.topic_collective }}</option>
+            <option value="experience">{{ cms_chrome.booking.topic_experience }}</option>
+            <option value="discover">{{ cms_chrome.booking.topic_discover }}</option>
+            <option value="essentials">{{ cms_chrome.booking.topic_essentials }}</option>
+            <option value="other">{{ cms_chrome.booking.topic_other }}</option>
           </select>
           <span class="error-msg">{{ cms_booking.err_topic|default("Please choose a topic.", true) }}</span>
         </div>
         <div class="booking-row">
           <div class="booking-field" id="fieldDate">
-            <label for="bDate">{{ cms_booking.date }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+            <label for="bDate">{{ cms_booking.date }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">{{ cms_chrome.booking.optional }}</span></label>
             <input type="date" id="bDate" name="date" />
             <span class="error-msg">{{ cms_booking.err_date }}</span>
           </div>
           <div class="booking-field" id="fieldTime">
-            <label for="bTime">{{ cms_booking.time }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+            <label for="bTime">{{ cms_booking.time }} <span style="font-weight:400;text-transform:none;letter-spacing:0;">{{ cms_chrome.booking.optional }}</span></label>
             <input type="time" id="bTime" name="time" />
             <span class="error-msg">{{ cms_booking.err_time }}</span>
           </div>

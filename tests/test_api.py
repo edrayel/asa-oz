@@ -372,6 +372,25 @@ class ApiPages(unittest.TestCase):
                          "Original")
 
 
+class ChromeCopy(unittest.TestCase):
+    def setUp(self):
+        self.client = flask_app.test_client()
+
+    def test_header_and_footer_copy_is_cms_managed(self):
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertIn("Join the club", html)
+        self.assertIn("Site design by", html)
+        self.assertIn("Membership community for cultural travel", html)
+
+    def test_chrome_override_reaches_the_template(self):
+        import db
+        from flask import render_template
+        db.save_page_section("chrome", "waitlist", {"heading": "CUSTOM CHROME"})
+        with flask_app.test_request_context("/"):
+            band = render_template("partials/waitlist_band.html")
+        self.assertIn("CUSTOM CHROME", band)
+
+
 class ApiRateLimit(unittest.TestCase):
     def setUp(self):
         self.client = flask_app.test_client()

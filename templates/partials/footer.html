@@ -13,14 +13,14 @@
       <div class="social-icons" aria-label="Social media">{{ social_links(18, settings) }}</div>
     </div>
     <div class="footer-proof">
-      <h4>Links</h4>
-      <a href="{{ url_for('index') }}">Home</a>
-      <a href="{{ url_for('about') }}">About</a>
-      <a href="{{ url_for('faq') }}">FAQ</a>
-      <a href="{{ url_for('contact') }}">Contact</a>
+      <h4>{{ cms_chrome.footer.links_heading }}</h4>
+      <a href="{{ url_for('index') }}">{{ cms_chrome.footer.home }}</a>
+      <a href="{{ url_for('about') }}">{{ cms_chrome.footer.about }}</a>
+      <a href="{{ url_for('faq') }}">{{ cms_chrome.footer.faq }}</a>
+      <a href="{{ url_for('contact') }}">{{ cms_chrome.footer.contact }}</a>
     </div>
     <div class="footer-proof">
-      <h4>Explore</h4>
+      <h4>{{ cms_chrome.footer.explore_heading }}</h4>
       {% if explore_items %}
       {% for item in explore_items %}
       {% set href = '/essentials' if item.url == '/store' else item.url %}
@@ -34,22 +34,22 @@
       {% endif %}
     </div>
     <div class="footer-proof">
-      <h4>Community</h4>
-      <a href="{{ url_for('index') }}#signup">Join the club</a>
-      <a href="{{ url_for('index') }}#testimonials">Read testimonials</a>
-      <a href="{{ url_for('account') if current_user else url_for('account_login') }}">{{ 'My account' if current_user else 'Member sign in' }}</a>
-      <a href="{{ url_for('blog') }}">Blog</a>
-      {% if settings.get('announcement_shopify_url') %}<a href="{{ settings.get('announcement_shopify_url') }}" target="_blank" rel="noopener">Shop on Shopify &#8599;</a>{% endif %}
-      {% if settings.get('announcement_etsy_url') %}<a href="{{ settings.get('announcement_etsy_url') }}" target="_blank" rel="noopener">Shop on Etsy &#8599;</a>{% endif %}
+      <h4>{{ cms_chrome.footer.community_heading }}</h4>
+      <a href="{{ url_for('index') }}#signup">{{ cms_chrome.footer.join }}</a>
+      <a href="{{ url_for('index') }}#testimonials">{{ cms_chrome.footer.testimonials }}</a>
+      <a href="{{ url_for('account') if current_user else url_for('account_login') }}">{{ cms_chrome.footer.account if current_user else cms_chrome.footer.signin }}</a>
+      <a href="{{ url_for('blog') }}">{{ cms_chrome.footer.blog }}</a>
+      {% if settings.get('announcement_shopify_url') %}<a href="{{ settings.get('announcement_shopify_url') }}" target="_blank" rel="noopener">{{ cms_chrome.footer.shopify }} &#8599;</a>{% endif %}
+      {% if settings.get('announcement_etsy_url') %}<a href="{{ settings.get('announcement_etsy_url') }}" target="_blank" rel="noopener">{{ cms_chrome.footer.etsy }} &#8599;</a>{% endif %}
     </div>
   </div>
   <div class="footer-legal">
-    <p class="copy">&copy; <span id="year"></span> Asa-OZ™. All rights reserved.</p>
+    <p class="copy">&copy; <span id="year"></span> {{ cms_chrome.footer.copyright }}</p>
     <p class="footer-legal-links">
-      <a href="{{ url_for('terms') }}">Terms</a>
-      <a href="{{ url_for('privacy') }}">Privacy</a>
-      <a href="{{ url_for('policies') }}">Policies</a>
+      <a href="{{ url_for('terms') }}">{{ cms_chrome.footer.terms }}</a>
+      <a href="{{ url_for('privacy') }}">{{ cms_chrome.footer.privacy }}</a>
+      <a href="{{ url_for('policies') }}">{{ cms_chrome.footer.policies }}</a>
     </p>
-    <p class="footer-credit">Site design by <a href="https://edwardrajah.com" target="_blank" rel="noopener">Edward Rajah</a></p>
+    <p class="footer-credit">{{ cms_chrome.footer.credit_prefix }} <a href="https://edwardrajah.com" target="_blank" rel="noopener">{{ cms_chrome.footer.credit_name }}</a></p>
   </div>
 </footer>

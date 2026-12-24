@@ -15,29 +15,29 @@
         </div>
         <button class="cart-item-remove" type="button" data-id="{{ item.id }}"
                 hx-post="{{ url_for('cart_remove') }}" hx-vals='{"id":"{{ item.id }}"}'
-                hx-target="#cartBody" hx-swap="innerHTML">Remove</button>
+                hx-target="#cartBody" hx-swap="innerHTML">{{ cms_chrome.cart.remove }}</button>
       </div>
     </div>
     {% endfor %}
   {% else %}
-    <p class="cart-empty">Your cart is empty.</p>
+    <p class="cart-empty">{{ cms_chrome.cart.empty }}</p>
   {% endif %}
 </div>
 <div class="cart-footer">
-  <div class="cart-total"><span>Subtotal</span><span id="cartSubtotal">€{{ cart_total }}</span></div>
+  <div class="cart-total"><span>{{ cms_chrome.cart.subtotal }}</span><span id="cartSubtotal">€{{ cart_total }}</span></div>
   {% if cart_discount and cart_discount > 0 %}
-  <div class="cart-total cart-discount"><span>Pre-order discount</span><span id="cartDiscount">−€{{ cart_discount }}</span></div>
+  <div class="cart-total cart-discount"><span>{{ cms_chrome.cart.discount }}</span><span id="cartDiscount">−€{{ cart_discount }}</span></div>
   {% endif %}
-  <div class="cart-total cart-grand"><span>Total</span><span id="cartTotal">€{{ cart_grand_total }}</span></div>
+  <div class="cart-total cart-grand"><span>{{ cms_chrome.cart.total }}</span><span id="cartTotal">€{{ cart_grand_total }}</span></div>
   <form method="post" action="{{ url_for('checkout') }}">
     {{ csrf_input() }}
     {% if error %}<p role="alert" style="margin:0 0 0.7rem; font-size:0.85rem; color:#b5482c;">{{ error }}</p>{% endif %}
     <label style="display:block; margin-bottom:0.7rem;">
-      <span style="display:block; font-family:var(--sans); font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:0.35rem;">Email for your confirmation</span>
+      <span style="display:block; font-family:var(--sans); font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:0.35rem;">{{ cms_chrome.cart.email_label }}</span>
       <input type="email" name="email" required autocomplete="email" placeholder="you@example.com"
              value="{{ checkout_email }}"
              style="width:100%; box-sizing:border-box; font:inherit; font-size:0.9rem; padding:0.6rem 0.75rem; border:1px solid rgba(111,90,63,0.28); border-radius:10px; background:rgba(255,255,255,0.75); color:var(--ink);" />
     </label>
-    <button class="cart-checkout" type="submit"{% if not cart_items %} disabled{% endif %}>Enquire to purchase</button>
+    <button class="cart-checkout" type="submit"{% if not cart_items %} disabled{% endif %}>{{ cms_chrome.cart.checkout }}</button>
   </form>
 </div>
