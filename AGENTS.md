@@ -6,7 +6,7 @@ Flask + SQLite + HTMX site and CMS. Production runs on the VPS (Docker Compose b
 
 - Code is NOT in the semantic index (retired 2026-10-18: embedding the corpus cost hours of CPU to save cents of tokens). For code use `Grep`/`Glob`; for structure use `graphify`.
 - `app.py` is one large module with no factory. Grep for the route or helper you need — do not read the file whole.
-- Deployment, env vars, SMTP, Drive and AdSense are documented in `DEPLOY.md`. Read the relevant section before touching deploy config. The VPS runs the app as the `asaoz-web` Compose service; `/home/agent/asa-oz/app` is a git checkout of `master`, so a deploy is `git pull` + `docker compose build` + `docker compose up -d`.
+- Deployment, env vars, SMTP, Drive and AdSense are documented in `DEPLOY.md`. Read the relevant section before touching deploy config. The VPS runs the app as the `asaoz-web` Compose service; `/var/www/asa-oz/app` is a git checkout of `master`, so a deploy is `git pull` + `docker compose build` + `docker compose up -d`.
 
 ## Quick Start
 
@@ -50,9 +50,9 @@ gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 120 app:app
 
 ## Critical Rules
 
-- **`SECRET_KEY` and `ADMIN_PASSWORD` are required and deliberately fail-fast** — a misconfigured deploy must be loud, not silent. In production they live in `/home/agent/asa-oz/app/.env` (mode `600`); that file is never committed and never baked into the image.
+- **`SECRET_KEY` and `ADMIN_PASSWORD` are required and deliberately fail-fast** — a misconfigured deploy must be loud, not silent. In production they live in `/var/www/asa-oz/app/.env` (mode `600`); that file is never committed and never baked into the image.
 - **`ADMIN_PASSWORD` only seeds the first boot.** Afterwards change it at `/admin/password`; editing the env var will not update an existing admin row.
-- **Never inline a secret.** `.env` locally (gitignored) and `/home/agent/asa-oz/app/.env` on the VPS. `.dockerignore` keeps `.env` out of the image — never remove that line.
+- **Never inline a secret.** `.env` locally (gitignored) and `/var/www/asa-oz/app/.env` on the VPS. `.dockerignore` keeps `.env` out of the image — never remove that line.
 - **Style fingerprint.** `tests/e2e_styles.py` records the computed style of
   the shell, the typography and the page furniture on every page, and diffs two
   runs of it. Use it to prove a CSS change moved nothing:
