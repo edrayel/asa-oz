@@ -757,3 +757,32 @@ owner), the only working path until 2SV is enabled.
 impersonate `gcp-asaoz-mcp` (viewer) by adding
 `CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT` to the `gcloud-asaoz`
 environment. That gives least privilege without a key.
+
+### 11.12 Drive media cache
+
+Drive-backed images (`/media/drive/<file_id>/<name>`) are served through a
+three-layer cache, so a page view costs almost no Drive API calls:
+
+1. **Cloudflare edge** — `Cache-Control: public, max-age=86400`; repeat
+   requests are `cf-cache-status: HIT` and never reach the origin.
+2. **Disk cache** — `/data/cache/drive/<file_id>` (on the VPS, `asaoz:asaoz`).
+   The first request per file per `DRIVE_CACHE_TTL` (default 24h) fetches from
+   Drive and stores the bytes; later origin requests are served from disk with
+   `ETag`, `If-None-Match` (304) and `Range` (206) support.
+3. **Google Drive** — only on a disk cache miss, i.e. once per file per TTL.
+
+A stale disk copy is served if Drive is unavailable, so a Drive outage does
+not break the page. The Drive file remains the source of truth; the disk copy
+is a transient cache, not a second library.
+
+Purge the disk cache with:
+
+```bash
+curl -X POST https://asa-oz.com/api/v1/drive/purge \
+  -H "Authorization: Bearer $ASAOZ_API_KEY" \
+  -H 'Content-Type: application/json' -d '{"file_id":"<id>"}'
+```
+
+Omit `file_id` to clear the whole cache. Cloudflare keeps its own edge copy
+for up to 24h; purge the URL in the Cloudflare dashboard (or via the API) if
+a replaced image must appear immediately.
