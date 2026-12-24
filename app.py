@@ -373,7 +373,7 @@ def _serve_drive_media(filename):
             # Serve a stale copy rather than break the page if Drive is down.
             if not os.path.exists(cache_path):
                 abort(502)
-    return send_file(
+    resp = send_file(
         cache_path,
         mimetype=f.get("mime") or "application/octet-stream",
         conditional=True,
@@ -381,6 +381,9 @@ def _serve_drive_media(filename):
         etag=True,
         last_modified=time.gmtime(os.path.getmtime(cache_path)),
     )
+    # Lets Cloudflare purge every Drive image with one tagged purge.
+    resp.headers["Cache-Tag"] = "drive-media"
+    return resp
 
 
 def _wall_files():

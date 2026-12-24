@@ -1177,13 +1177,45 @@ def drive_browse():
         return _err(str(e), 500)
 
 
+def _purge_cloudflare(urls=None, tags=None):
+    """Purge Cloudflare's edge cache by URL or cache tag.
+
+    Uses CLOUDFLARE_API_TOKEN / CLOUDFLARE_ZONE_ID from the app env. Returns
+    a short result dict; a missing token is reported, not raised.
+    """
+    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    zone = os.environ.get("CLOUDFLARE_ZONE_ID", "").strip()
+    if not token or not zone:
+        return {"ok": False, "reason": "cloudflare not configured"}
+    body = {}
+    if urls:
+        body["files"] = urls
+    if tags:
+        body["tags"] = tags
+    if not body:
+        return {"ok": False, "reason": "nothing to purge"}
+    import urllib.request
+    req = urllib.request.Request(
+        "https://api.cloudflare.com/client/v4/zones/%s/purge_cache" % zone,
+        data=json.dumps(body).encode(), method="POST",
+        headers={"Authorization": "Bearer " + token,
+                 "Content-Type": "application/json",
+                 "User-Agent": "AsaOZ/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            payload = json.loads(r.read().decode() or "{}")
+        return {"ok": bool(payload.get("success")), "id": (payload.get("result") or {}).get("id")}
+    except Exception as exc:
+        return {"ok": False, "reason": str(exc)}
+
+
 @api.route("/drive/purge", methods=["POST"])
 @require_api_key
 def drive_purge():
-    """Clear the disk cache for one Drive file, or all of it.
+    """Clear the disk cache and the Cloudflare edge cache.
 
-    Cloudflare may still serve its edge copy until its own TTL expires; purge
-    the URL there too if the image must change immediately.
+    With ``file_id`` it purges that one file; without it, every Drive image
+    (the disk cache plus the ``drive-media`` Cloudflare cache tag).
     """
     from app import DRIVE_CACHE_DIR
     import shutil
@@ -1191,15 +1223,20 @@ def drive_purge():
     if not isinstance(data, dict):
         data = {}
     fid = (data.get("file_id") or "").strip()
+    base = os.environ.get("APP_URL", "https://asa-oz.com").rstrip("/")
     if fid:
         safe = "".join(c for c in fid if c.isalnum() or c in "-_")
         try:
             os.remove(os.path.join(DRIVE_CACHE_DIR, safe))
         except OSError:
             pass
-        return jsonify({"ok": True, "purged": fid})
+        row = db.get_file_by_drive_id(fid) if hasattr(db, "get_file_by_drive_id") else None
+        url = (base + "/media/" + row["path"]) if row else None
+        cf = _purge_cloudflare(urls=[url] if url else None)
+        return jsonify({"ok": True, "purged": fid, "cloudflare": cf})
     shutil.rmtree(DRIVE_CACHE_DIR, ignore_errors=True)
-    return jsonify({"ok": True, "purged": "all"})
+    cf = _purge_cloudflare(tags=["drive-media"])
+    return jsonify({"ok": True, "purged": "all", "cloudflare": cf})
 
 
 @api.route("/drive/import", methods=["POST"])

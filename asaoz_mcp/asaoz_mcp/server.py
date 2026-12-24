@@ -292,6 +292,26 @@ def asaoz_backup(target: str = "") -> str:
         return _err(exc)
 
 
+@mcp.tool()
+def purge_media(file_id: str = "", confirm: bool = False) -> str:
+    """Purge the Drive media cache (disk + Cloudflare edge).
+
+    Use after replacing an image so the new bytes appear immediately.
+    Without file_id it purges every Drive image; that asks for consent first.
+    """
+    if not file_id and not confirm:
+        return json.dumps({
+            "consent_required": True,
+            "operation": "purge all Drive media",
+            "risk": "low",
+            "reason": ("Clears the disk and Cloudflare caches for every Drive image; "
+                       "the next page view refetches from Drive."),
+            "instructions": "Explain the risk, get consent, then retry with confirm=True.",
+        }, indent=2)
+    body = {"file_id": file_id} if file_id else {}
+    return json.dumps(_request("POST", "/drive/purge", body=body, confirm=confirm), indent=2)
+
+
 # ---------- Filesystem ----------
 
 @mcp.tool()

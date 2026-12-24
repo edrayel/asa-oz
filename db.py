@@ -1878,6 +1878,13 @@ def get_file(file_id):
     return dict(row) if row else None
 
 
+def get_file_by_drive_id(drive_id):
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM files WHERE drive_id = ? LIMIT 1", (drive_id,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
 def get_file_by_path(path):
     conn = get_conn()
     row = conn.execute("SELECT * FROM files WHERE path = ?", (path,)).fetchone()
