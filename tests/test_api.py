@@ -305,6 +305,46 @@ class ApiWebhooks(unittest.TestCase):
             srv.shutdown()
 
 
+class ApiPages(unittest.TestCase):
+    def setUp(self):
+        self.client = flask_app.test_client()
+
+    def test_patch_page_with_object_content(self):
+        """A JSON object payload must not 500: the version snapshot used to
+        bind a dict to SQLite, which raises InterfaceError."""
+        payload = {"body": {"heading": "Privacy", "body": "We collect data."}}
+        r = self.client.patch("/api/v1/pages/privacy", headers=HEADERS, json=payload)
+        self.assertEqual(r.status_code, 200)
+        import db
+        sections = db.get_page_sections("privacy")
+        self.assertEqual(sections["body"]["content"]["heading"], "Privacy")
+        r = self.client.get("/api/v1/pages/privacy/versions", headers=HEADERS,
+                            query_string={"section": "body"})
+        self.assertEqual(r.status_code, 200)
+        items = r.get_json()["items"]
+        self.assertTrue(items)
+        self.assertIn("Privacy", items[0]["content"])
+
+    def test_revert_page_section_round_trip(self):
+        import db
+        import versioning
+        page = "revert-test"
+        db.save_page_section(page, "body", {"heading": "Original", "body": "v1"})
+        versioning.snapshot_page_section(page, "body",
+                                         {"heading": "Original", "body": "v1"}, actor="test")
+        db.save_page_section(page, "body", {"heading": "Changed", "body": "v2"})
+        versioning.snapshot_page_section(page, "body",
+                                         {"heading": "Changed", "body": "v2"}, actor="test")
+        versions = versioning.list_page_versions(page, "body")
+        oldest = versions[-1]["id"]
+        r = self.client.post(f"/api/v1/pages/{page}/revert/{oldest}",
+                             headers={**HEADERS, "X-Confirm": "true"},
+                             query_string={"section": "body"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(db.get_page_sections(page)["body"]["content"]["heading"],
+                         "Original")
+
+
 class ApiRateLimit(unittest.TestCase):
     def setUp(self):
         self.client = flask_app.test_client()

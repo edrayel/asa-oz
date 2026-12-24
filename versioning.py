@@ -36,18 +36,23 @@ _ensure_tables()
 
 
 def snapshot_page_section(page, section, content, actor="api", request_id=""):
+    # Store the same JSON text db.save_page_section writes, so the version row
+    # is comparable and SQLite never receives a dict/list (which raises
+    # InterfaceError and turns the API call into a 500).
+    if not isinstance(content, str):
+        content = json.dumps(content, ensure_ascii=False, sort_keys=True)
     conn = db.get_conn()
     # only snapshot if content changed from last version
     last = conn.execute(
         "SELECT content FROM page_section_versions WHERE page=? AND section=? ORDER BY id DESC LIMIT 1",
         (page, section),
     ).fetchone()
-    if last and last["content"] == (content or ""):
+    if last and last["content"] == content:
         conn.close()
         return None
     cur = conn.execute(
         "INSERT INTO page_section_versions (page, section, content, actor, request_id) VALUES (?,?,?,?,?)",
-        (page, section, content or "", actor, request_id),
+        (page, section, content, actor, request_id),
     )
     conn.commit()
     vid = cur.lastrowid
@@ -76,8 +81,13 @@ def revert_page_section(page, section, version_id):
         return None
     content = row["content"]
     conn.close()
-    # apply via db
-    db.save_page_section(page, section, content)
+    # The version row holds JSON text; parse it before saving so the CMS does
+    # not end up with a doubly-encoded string.
+    try:
+        parsed = json.loads(content)
+    except (TypeError, ValueError):
+        parsed = content
+    db.save_page_section(page, section, parsed)
     return content
 
 
