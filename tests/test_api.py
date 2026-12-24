@@ -359,6 +359,19 @@ class ApiPages(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn("Custom cookie copy.", r.get_data(as_text=True))
 
+    def test_patch_page_parses_stringified_object(self):
+        r = self.client.patch("/api/v1/pages/object-test", headers=HEADERS,
+                              json={"body": '{"intro": "from string"}'})
+        self.assertEqual(r.status_code, 200)
+        import db
+        self.assertEqual(db.get_page_sections("object-test")["body"]["content"]["intro"],
+                         "from string")
+
+    def test_patch_page_rejects_non_object_content(self):
+        r = self.client.patch("/api/v1/pages/object-test", headers=HEADERS,
+                              json={"body": "not json"})
+        self.assertEqual(r.status_code, 400)
+
     def test_patch_page_merges_partial_section(self):
         """A partial payload must not drop the other fields in the section."""
         import db

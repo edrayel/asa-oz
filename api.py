@@ -394,6 +394,18 @@ def patch_page(page):
         if isinstance(val, dict) and "content" in val and "active" in val:
             active = bool(val.get("active", True))
             val = val["content"]
+        # A client may send the serialized object as a string. Parse it, and
+        # reject anything that is not an object so one bad section cannot
+        # break every page (cms.resolve assumes a dict).
+        if isinstance(val, str):
+            stripped = val.strip()
+            if stripped.startswith("{"):
+                try:
+                    val = json.loads(stripped)
+                except (TypeError, ValueError):
+                    pass
+        if not isinstance(val, dict):
+            return _err("section %s content must be a JSON object" % key, 400)
         # Merge into the stored section so a partial payload (a single field)
         # does not drop the other fields. A client that wants to clear a field
         # sends an explicit empty value.
