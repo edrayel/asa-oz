@@ -808,3 +808,25 @@ the Zapier step before acting on a payload. The live secret is in
 **Data processing.** Zapier receives the event payloads above; confirm the
 Zapier DPA/SCC covers the account and keep the payloads to the minimum the
 automation needs.
+
+### 11.14 Analytics and ads
+
+**Google Analytics 4.** Property `AsaOZ Website` (property id `571614808`,
+measurement id `G-T0YYX2DWYY`), timezone Ireland, currency EUR. The
+measurement id is `GA_MEASUREMENT_ID` in `.env`; `base.html` exposes it as
+`window.ASA_GA_ID` and `static/js/site.js` injects `gtag/js` plus
+`gtag('config', …)` **only after** the visitor accepts all cookies. Consent
+Mode v2 keeps every signal `denied` until then.
+
+**GA4 data for the MCP.** `GET /api/v1/analytics` calls the GA4 Data API
+(`analyticsdata.googleapis.com`) with the app’s OAuth credentials
+(`analytics.readonly` scope, added to `authorize_google.py`). Query params:
+`dimensions`, `metrics`, `start_date`, `end_date` (GA4 forms such as
+`7daysAgo`/`today`/`2026-01-01`). The MCP exposes it as `ga4_report`.
+Data collection can take up to 48 hours to appear.
+
+**Google AdSense.** The publisher id is `ADSENSE_PUBLISHER_ID` in `.env`
+(not set yet — the AdSense account is still at sign-up). `partials/ads.html`
+renders an ad unit only when `show_ads` is on and the publisher id is set, and
+the AdSense script is injected by `site.js` only after consent. The AdSense
+account needs sign-up, site addition and Google’s review before ads serve.
