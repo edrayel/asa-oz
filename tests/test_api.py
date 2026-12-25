@@ -414,6 +414,10 @@ class ChromeCopy(unittest.TestCase):
         self.assertIn("Site design by", html)
         self.assertIn("Membership community for cultural travel", html)
 
+    def test_footer_has_cookie_preferences_link(self):
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertIn("data-cookie-prefs", html)
+
     def test_chrome_override_reaches_the_template(self):
         import db
         from flask import render_template

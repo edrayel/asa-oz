@@ -256,6 +256,17 @@
         document.cookie = name + '=' + encodeURIComponent(value) + '; path=/; max-age=' + maxAge + '; SameSite=Lax';
       } catch (e) {}
     }
+    function loadAds() {
+      // AdSense loads only after affirmative consent (ePrivacy).
+      if (!window.ASA_ADSENSE_PUB_ID) return;
+      if (document.getElementById('asa-adsense')) return;
+      var s = document.createElement('script');
+      s.id = 'asa-adsense';
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-' + window.ASA_ADSENSE_PUB_ID;
+      document.head.appendChild(s);
+    }
     function applyConsent(value) {
       // Mirror to both localStorage and a first-party cookie so AdSense and
       // any future third-party SDKs see a consistent state.
@@ -269,6 +280,7 @@
             ad_personalization: 'granted',
             analytics_storage: 'granted'
           });
+          loadAds();
         } else {
           gtag('consent', 'update', {
             ad_storage: 'denied',
@@ -303,6 +315,14 @@
     var reject = document.getElementById('ckReject');
     if (accept) accept.addEventListener('click', function () { setConsent('all'); });
     if (reject) reject.addEventListener('click', function () { setConsent('necessary'); });
+    // Footer "Cookie preferences" reopens the banner without clearing the choice.
+    document.querySelectorAll('[data-cookie-prefs]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        e.preventDefault();
+        bar.classList.remove('is-hidden');
+        bar.classList.add('show');
+      });
+    });
   })();
 
   // ---- Scroll reveal ----

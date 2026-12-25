@@ -1434,6 +1434,7 @@ PAGES = {
                     _lt("terms", "Terms link", default="Terms"),
                     _lt("privacy", "Privacy link", default="Privacy"),
                     _lt("policies", "Policies link", default="Policies"),
+                    _lt("cookie_prefs", "Cookie preferences link", default="Cookie preferences"),
                     _lt("copyright", "Copyright line", default="Asa-OZ™. All rights reserved."),
                     _lt("credit_prefix", "Credit prefix", default="Site design by"),
                     _lt("credit_name", "Credit name", default="Edward Rajah"),

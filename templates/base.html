@@ -54,9 +54,7 @@
       wait_for_update: 500
     });
   </script>
-  {% if adsense_publisher_id %}
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-{{ adsense_publisher_id }}" crossorigin="anonymous"></script>
-  {% endif %}
+  {# AdSense loads only after affirmative consent (static/js/site.js). #}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
