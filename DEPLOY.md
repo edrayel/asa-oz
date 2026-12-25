@@ -786,3 +786,25 @@ curl -X POST https://asa-oz.com/api/v1/drive/purge \
 Omit `file_id` to clear the whole cache. Cloudflare keeps its own edge copy
 for up to 24h; purge the URL in the Cloudflare dashboard (or via the API) if
 a replaced image must appear immediately.
+
+### 11.13 Consent, cookies and webhooks
+
+**Cookie consent.** Google Consent Mode v2 defaults every signal to `denied`
+with `wait_for_update: 500`. The AdSense script is **not** in the HTML; it is
+injected by `static/js/site.js` only after the visitor chooses “Accept all”.
+The footer has a **Cookie preferences** link (`data-cookie-prefs`) that reopens
+the banner without clearing the stored choice. The choice is stored in
+`localStorage` and the first-party `asa-oz-consent` cookie for 180 days.
+
+**Outbound webhooks.** `webhook_url`, `webhook_secret` and `webhook_events`
+are settings (the secret is write-only over the API; `GET /settings` returns
+`webhook_secret_set`). Payloads are signed with
+`X-AsaOZ-Signature: sha256=HMAC(secret, "<timestamp>.<body>")`; verify it in
+the Zapier step before acting on a payload. The live secret is in
+`.kilo/keys/asaoz_webhook_secret` (gitignored). Subscribed events:
+`order.created`, `booking.created`, `feedback.created`, `contact.created`,
+`waitlist.created`, `journey.subscribed`, `testimonial.created`.
+
+**Data processing.** Zapier receives the event payloads above; confirm the
+Zapier DPA/SCC covers the account and keep the payloads to the minimum the
+automation needs.
