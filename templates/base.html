@@ -63,6 +63,7 @@
   {% block styles %}{% endblock %}
   <script src="{{ url_for('static', filename='js/htmx.min.js') }}" defer></script>
   <script>window.ASA_ADSENSE_PUB_ID = {{ adsense_publisher_id | tojson }};</script>
+  <script>window.ASA_GA_ID = {{ ga_measurement_id | tojson }};</script>
   <script>window.ASA_SETTINGS = {{ settings | tojson }};</script>
 </head>
 <body>

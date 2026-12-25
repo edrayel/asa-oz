@@ -256,6 +256,21 @@
         document.cookie = name + '=' + encodeURIComponent(value) + '; path=/; max-age=' + maxAge + '; SameSite=Lax';
       } catch (e) {}
     }
+    function loadGA() {
+      // GA4 loads only after affirmative consent (ePrivacy).
+      if (!window.ASA_GA_ID) return;
+      if (document.getElementById('asa-ga')) return;
+      var s = document.createElement('script');
+      s.id = 'asa-ga';
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.ASA_GA_ID;
+      document.head.appendChild(s);
+      s.onload = function () {
+        if (typeof window.gtag === 'function') {
+          gtag('config', window.ASA_GA_ID, { send_page_view: true });
+        }
+      };
+    }
     function loadAds() {
       // AdSense loads only after affirmative consent (ePrivacy).
       if (!window.ASA_ADSENSE_PUB_ID) return;
@@ -280,6 +295,7 @@
             ad_personalization: 'granted',
             analytics_storage: 'granted'
           });
+          loadGA();
           loadAds();
         } else {
           gtag('consent', 'update', {

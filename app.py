@@ -56,6 +56,7 @@ except Exception:
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ADSENSE_PUBLISHER_ID = os.environ.get("ADSENSE_PUBLISHER_ID", "").strip()
+GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "").strip()
 # Canonical public URL, resolved in one place so emailed links, OG tags and
 # the sitemap can never disagree.
 BASE_URL = mailer.base_url()
@@ -555,6 +556,7 @@ def inject_globals():
         "csrf_input": csrf.render_input,
         "og_image_url": _og_image_url(request_path),
         "adsense_publisher_id": ADSENSE_PUBLISHER_ID,
+        "ga_measurement_id": GA_MEASUREMENT_ID,
         "current_user": current_user(),
         "can": can,
         "roles": roles,
