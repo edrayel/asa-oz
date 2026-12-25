@@ -293,6 +293,21 @@ def asaoz_backup(target: str = "") -> str:
 
 
 @mcp.tool()
+def ga4_report(dimensions: str = "", metrics: str = "sessions,screenPageViews",
+               start_date: str = "7daysAgo", end_date: str = "today") -> str:
+    """Read a Google Analytics 4 report.
+
+    dimensions: comma-separated (e.g. country,source/medium)
+    metrics: comma-separated (default sessions,screenPageViews)
+    dates: GA4 forms such as 7daysAgo / today / 2026-01-01
+    """
+    params = {"metrics": metrics, "start_date": start_date, "end_date": end_date}
+    if dimensions:
+        params["dimensions"] = dimensions
+    return json.dumps(_request("GET", "/analytics", params=params), indent=2)
+
+
+@mcp.tool()
 def purge_media(file_id: str = "", confirm: bool = False) -> str:
     """Purge the Drive media cache (disk + Cloudflare edge).
 

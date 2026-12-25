@@ -191,6 +191,8 @@ OPERATIONS = [
      "tag": "media", "destructive": False, "body": {"type": "object"}},
     {"method": "DELETE", "path": "/files/{id}", "summary": "Delete a media file.",
      "tag": "media", "destructive": True},
+    {"method": "GET", "path": "/analytics", "summary": "Google Analytics 4 report (dimensions/metrics over a date range).",
+     "tag": "meta", "destructive": False},
     {"method": "GET", "path": "/drive", "summary": "Browse Google Drive folder.",
      "tag": "media", "destructive": False},
     {"method": "POST", "path": "/drive/import", "summary": "Import files from Drive.",

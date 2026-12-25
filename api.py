@@ -1177,6 +1177,50 @@ def delete_file(fid):
 
 
 # ---------- Drive / Photos (thin wrappers) ----------
+def _ga_token():
+    import google_creds
+    creds = google_creds.load(
+        "GOOGLE_DRIVE_CREDENTIALS",
+        ["https://www.googleapis.com/auth/analytics.readonly"])
+    return google_creds.access_token(creds)
+
+
+def _ga4_report(property_id, dimensions, metrics, start_date, end_date, limit=50):
+    import requests
+    body = {
+        "dateRanges": [{"startDate": start_date, "endDate": end_date}],
+        "dimensions": [{"name": d} for d in dimensions],
+        "metrics": [{"name": m} for m in metrics],
+        "limit": limit,
+    }
+    r = requests.post(
+        "https://analyticsdata.googleapis.com/v1beta/properties/%s:runReport" % property_id,
+        json=body,
+        headers={"Authorization": "Bearer " + _ga_token()},
+        timeout=30)
+    return r.status_code, r.json()
+
+
+@api.route("/analytics", methods=["GET"])
+@require_api_key
+def analytics_report():
+    """Google Analytics 4 report (dimensions/metrics over a date range)."""
+    prop = os.environ.get("GA_PROPERTY_ID", "").strip()
+    if not prop:
+        return _err("GA_PROPERTY_ID is not configured", 503)
+    dims = [d for d in (request.args.get("dimensions") or "").split(",") if d]
+    mets = [m for m in (request.args.get("metrics") or "sessions,screenPageViews").split(",") if m]
+    start = request.args.get("start_date") or "7daysAgo"
+    end = request.args.get("end_date") or "today"
+    try:
+        status, data = _ga4_report(prop, dims, mets, start, end)
+    except Exception as e:
+        return _err(str(e), 502)
+    if status != 200:
+        return jsonify(data), status
+    return jsonify(data)
+
+
 @api.route("/drive", methods=["GET"])
 @require_api_key
 def drive_browse():

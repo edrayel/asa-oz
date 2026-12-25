@@ -51,8 +51,9 @@ SCOPE_SETS = {
         "https://www.googleapis.com/auth/drive.file",
     ],
     "photos": ["https://www.googleapis.com/auth/photospicker.mediaitems.readonly"],
+    "analytics": ["https://www.googleapis.com/auth/analytics.readonly"],
 }
-SCOPE_SETS["both"] = SCOPE_SETS["drive"] + SCOPE_SETS["photos"]
+SCOPE_SETS["both"] = SCOPE_SETS["drive"] + SCOPE_SETS["photos"] + SCOPE_SETS["analytics"]
 SCOPE_SETS["all"] = SCOPE_SETS["both"]
 
 # Common Google error codes mapped to the actual fix, so a failed probe is
