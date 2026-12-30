@@ -219,7 +219,7 @@ def _log(kind, recipient, subject, status, error=""):
 
 def _deliver_rest(kind, recipient, subject, text, html_body, marketing, unsub_url=""):
     token = os.environ.get("ZOHO_ACCESS_TOKEN", "")
-    url = os.environ.get("ZOHO_API_URL", "https://zeptomail.zoho.com/v1.1/email")
+    url = os.environ.get("ZOHO_API_URL", "https://api.zeptomail.com/v1.1/email")
     payload = {
         "from": {"address": _sender() or os.environ.get("ADMIN_EMAIL", "")},
         "to": [{"email_address": {"address": recipient}}],
@@ -227,10 +227,11 @@ def _deliver_rest(kind, recipient, subject, text, html_body, marketing, unsub_ur
         "textbody": text,
         "htmlbody": html_body,
     }
+    auth = token if token.lower().startswith("zoho-enczapkey ") else "Zoho-enczapkey " + token
     headers = {
         "accept": "application/json",
         "content-type": "application/json",
-        "authorization": token,
+        "authorization": auth,
     }
     try:
         resp = requests.post(url, json=payload, headers=headers, timeout=30)
@@ -249,7 +250,7 @@ def _deliver(kind, recipient, subject, text, html_body, marketing, unsub_url="")
         _log(kind, recipient, subject, "skipped", "smtp-unconfigured")
         return False
 
-    # REST path via Zoho (HTTPS) — bypasses Render free SMTP block.
+    # REST path via Zoho/ZeptoMail (HTTPS).
     if os.environ.get("ZOHO_ACCESS_TOKEN"):
         return _deliver_rest(kind, recipient, subject, text, html_body, marketing, unsub_url)
 

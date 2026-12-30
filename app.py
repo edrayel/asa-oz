@@ -691,7 +691,7 @@ def health():
     """Real liveness probe — exercises DB and (if configured) Drive.
 
     Returns 200 with a JSON status report when all subsystems respond, or
-    503 when anything is degraded. Safe to use as a Render healthcheck.
+    503 when anything is degraded. Safe to use as a container/uptime healthcheck.
     """
     report = {"status": "ok", "db": False}
     http_status = 200

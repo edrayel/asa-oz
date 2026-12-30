@@ -108,6 +108,9 @@ class RoleMatrix(unittest.TestCase):
         # The dashboard has its own permission instead of "any signed-in user".
         self.assertEqual(roles.permission_for("admin_dashboard"), "system.dashboard")
 
+    def test_member_verification_route_maps_to_users_permission(self):
+        self.assertEqual(roles.permission_for("admin_user_verify"), "system.users")
+
 
 class AdminAccess(unittest.TestCase):
     def setUp(self):

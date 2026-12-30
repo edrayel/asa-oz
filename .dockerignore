@@ -2,8 +2,29 @@
 .gitignore
 .env
 .env.*
+**/.env
+**/.env.*
+# Secrets can live at the repo root or inside subpackages (asaoz_mcp/.env*)
+# and Docker ignores .gitignore, so exclude them explicitly from the build.
+.mcp.json
+**/.mcp.json
+client_secret*.json
+*client_secret*.json
+**/client_secret*.json
+**/*client_secret*.json
+zoho-mail-cred-info-*.txt
+*cred-info*.txt
+**/*cred-info*.txt
+*credentials*.txt
+**/*credentials*.txt
+gcloud_*.txt
+**/gcloud_*.txt
+*oauth_token*.json
+**/*oauth_token*.json
 .venv
+**/.venv
 __pycache__
+**/__pycache__
 *.pyc
 *.log
 instance

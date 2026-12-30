@@ -54,6 +54,9 @@ def require_api_key(f):
             token = (request.headers.get("X-API-Key") or "").strip()
         if not token or not hmac.compare_digest(token, key):
             return jsonify({"error": "unauthorized"}), 401
+        replay = _idempotency_check()
+        if replay is not None:
+            return replay
         return f(*args, **kwargs)
 
     return wrapper
@@ -64,7 +67,8 @@ def _needs_confirmation():
     if request.method == "DELETE":
         return True
     path = request.path
-    return path.endswith("/import") or "/revert/" in path
+    return (path.endswith("/import") or path.endswith("/drive/purge")
+            or "/revert/" in path)
 
 
 @api.before_request
@@ -87,6 +91,16 @@ def _assign_request_id():
     rid = request.headers.get("X-Request-Id") or str(uuid.uuid4())
     g.request_id = rid
     g.request_start = time.time()
+
+
+@api.after_request
+def _store_idempotent_response(response):
+    if getattr(g, "_idempotency_cache_key", None):
+        if response.is_json and 200 <= response.status_code < 300:
+            body = response.get_json(silent=True)
+            if body is not None:
+                _idempotency_store(response.status_code, body)
+    return response
 
 
 @api.after_request
@@ -185,7 +199,8 @@ def _idempotency_check():
     if not key or request.method == "GET":
         return None
     _prune_idempotency()
-    cache_key = hashlib.sha256((key + request.path).encode()).hexdigest()
+    raw = "|".join((key, request.method, request.full_path))
+    cache_key = hashlib.sha256(raw.encode()).hexdigest()
     if cache_key in _IDEMPOTENCY_CACHE:
         ts, status, body = _IDEMPOTENCY_CACHE[cache_key]
         resp = jsonify(body)
@@ -199,6 +214,7 @@ def _idempotency_check():
 def _idempotency_store(status, body):
     cache_key = getattr(g, "_idempotency_cache_key", None)
     if cache_key:
+        _prune_idempotency()
         _IDEMPOTENCY_CACHE[cache_key] = (time.time(), status, body)
 
 
@@ -264,19 +280,9 @@ def _public_settings():
     return settings
 
 
-def get_settings():
-    replay = _idempotency_check()
-    if replay:
-        return replay
-    return jsonify(_public_settings())
-
-
 @api.route("/settings", methods=["PATCH"])
 @require_api_key
 def patch_settings():
-    replay = _idempotency_check()
-    if replay:
-        return replay
     data = _json_body()
     if not isinstance(data, dict):
         return _err("body must be an object", 400)
@@ -292,9 +298,7 @@ def patch_settings():
                     fields={"unknown_keys": unknown})
     db.set_settings(data)
     _audit("api.patch.settings", "settings", data)
-    body = {"ok": True, "settings": _public_settings()}
-    _idempotency_store(200, body)
-    return jsonify(body)
+    return jsonify({"ok": True, "settings": _public_settings()})
 
 
 @api.route("/brand", methods=["GET"])
@@ -1289,9 +1293,11 @@ def drive_purge():
         row = db.get_file_by_drive_id(fid) if hasattr(db, "get_file_by_drive_id") else None
         url = (base + "/media/" + row["path"]) if row else None
         cf = _purge_cloudflare(urls=[url] if url else None)
+        _audit("api.post.drive.purge", fid, {"cloudflare": cf})
         return jsonify({"ok": True, "purged": fid, "cloudflare": cf})
     shutil.rmtree(DRIVE_CACHE_DIR, ignore_errors=True)
     cf = _purge_cloudflare(tags=["drive-media"])
+    _audit("api.post.drive.purge", "all", {"cloudflare": cf})
     return jsonify({"ok": True, "purged": "all", "cloudflare": cf})
 
 
@@ -1619,10 +1625,17 @@ def _media_public_url(rel):
 
 
 def _backup_dir():
-    """Absolute directory for pre-restore backups (never CWD-relative)."""
+    """Absolute directory for pre-restore backups (never CWD-relative).
+
+    Defaults next to the database (``<dirname(DATABASE)>/backups``) so the
+    production container's read-only app tree does not block a restore.
+    """
     override = os.environ.get("BACKUP_DIR")
     if override:
         return os.path.abspath(override)
+    db_path = getattr(db, "DATABASE", "")
+    if db_path:
+        return os.path.join(os.path.dirname(os.path.abspath(db_path)), "backups")
     try:
         from app import BASE_DIR
         return os.path.join(BASE_DIR, "instance", "backups")

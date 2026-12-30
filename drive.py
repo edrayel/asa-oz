@@ -19,7 +19,8 @@ Configuration (environment variables):
       the Google account that granted consent. A service-account key is also
       accepted here (unlike the Photos integration, the Drive API supports
       them); share the target folder with the service account's email.
-      Scope used: ``drive.readonly``.
+      Scopes: ``drive.readonly`` (browse/link existing files) plus
+      ``drive.file`` (files the app creates/uploads).
 
   GOOGLE_DRIVE_FOLDER_ID
       Id of the Drive folder shown in the admin browser (optional; defaults to

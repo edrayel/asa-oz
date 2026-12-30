@@ -2,7 +2,7 @@
 
 Each entry describes one operation the API exposes. It is consumed by:
   - api.py  (/api/v1/meta and the route registration)
-  - openapi.py (OpenAPI 3.1 spec generation)
+  - openapi.py (OpenAPI 3.0.3 spec generation)
   - mcp/asaoz_mcp/server.py (tool descriptions)
 
 Keep this list in sync with the admin routes in app.py. The parity test
@@ -23,11 +23,11 @@ OPERATIONS = [
     # --- Meta / health ---
     {"method": "GET", "path": "/meta", "summary": "Operation catalog (this list).",
      "tag": "meta", "destructive": False},
-    {"method": "GET", "path": "/health", "summary": "DB + Drive liveness probe.",
+    {"method": "GET", "path": "/health", "summary": "Database liveness probe.",
      "tag": "meta", "destructive": False},
-    {"method": "GET", "path": "/openapi.json", "summary": "OpenAPI 3.1 spec (JSON).",
+    {"method": "GET", "path": "/openapi.json", "summary": "OpenAPI 3.0.3 spec (JSON).",
      "tag": "meta", "destructive": False},
-    {"method": "GET", "path": "/openapi.yaml", "summary": "OpenAPI 3.1 spec (YAML).",
+    {"method": "GET", "path": "/openapi.yaml", "summary": "OpenAPI 3.0.3 spec (YAML).",
      "tag": "meta", "destructive": False},
 
     # --- Settings / brand / navigation ---
@@ -200,7 +200,7 @@ OPERATIONS = [
     {"method": "POST", "path": "/drive/link", "summary": "Link a Drive folder.",
      "tag": "media", "destructive": False, "body": {"type": "object"}},
     {"method": "POST", "path": "/drive/purge", "summary": "Clear the disk cache for a Drive file (or all).",
-     "tag": "media", "destructive": False, "body": {"type": "object"}},
+     "tag": "media", "destructive": True, "body": {"type": "object"}},
     {"method": "POST", "path": "/photos/session", "summary": "Start a Google Photos session.",
      "tag": "media", "destructive": False},
     {"method": "POST", "path": "/photos/cancel", "summary": "Cancel a Google Photos session.",

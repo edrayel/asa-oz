@@ -129,6 +129,7 @@ ROUTE_PERMISSIONS = {
     "admin_user_role": "system.users",
     "admin_user_status": "system.users",
     "admin_user_invite": "system.users",
+    "admin_user_verify": "system.users",
     "admin_user_delete": "system.users",
 }
 

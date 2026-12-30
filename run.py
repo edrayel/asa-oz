@@ -3,7 +3,7 @@
 The app runs in three environments, selected with ``APP_ENV``:
 
     dev   python run.py                  loads .env, debug on
-    test  APP_ENV=test python run.py     loads .env, no debug
+    test  APP_ENV=test python run.py     no .env, no debug
     prod  gunicorn --bind 0.0.0.0:8000  no .env, no debug, the real entrypoint
 
 ``APP_ENV`` defaults to ``dev``.

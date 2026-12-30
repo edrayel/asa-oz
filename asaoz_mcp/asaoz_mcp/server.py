@@ -136,7 +136,7 @@ def asaoz_guidelines() -> str:
 
 
 _DESTRUCTIVE_METHODS = {"DELETE"}
-_DESTRUCTIVE_PARTS = ("/import", "/revert")
+_DESTRUCTIVE_PARTS = ("/import", "/revert", "/drive/purge")
 
 
 def _is_destructive(method, path):
@@ -312,15 +312,18 @@ def purge_media(file_id: str = "", confirm: bool = False) -> str:
     """Purge the Drive media cache (disk + Cloudflare edge).
 
     Use after replacing an image so the new bytes appear immediately.
-    Without file_id it purges every Drive image; that asks for consent first.
+    Every purge asks for consent first because it clears cached content;
+    without file_id it purges every Drive image.
     """
-    if not file_id and not confirm:
+    if not confirm:
         return json.dumps({
             "consent_required": True,
-            "operation": "purge all Drive media",
+            "operation": ("purge all Drive media" if not file_id
+                          else "purge Drive media %s" % file_id),
             "risk": "low",
-            "reason": ("Clears the disk and Cloudflare caches for every Drive image; "
-                       "the next page view refetches from Drive."),
+            "reason": ("Clears the disk and Cloudflare caches for %s; "
+                       "the next page view refetches from Drive." % (
+                           "every Drive image" if not file_id else "this Drive image")),
             "instructions": "Explain the risk, get consent, then retry with confirm=True.",
         }, indent=2)
     body = {"file_id": file_id} if file_id else {}

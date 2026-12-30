@@ -8,6 +8,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 _TMP = tempfile.mkdtemp(prefix="asaoz-api-")
 os.environ["APP_ENV"] = "test"
@@ -469,16 +470,41 @@ class DriveCache(unittest.TestCase):
     def setUp(self):
         self.client = flask_app.test_client()
 
-    def test_purge_returns_ok(self):
+    def test_purge_requires_confirmation(self):
         r = self.client.post("/api/v1/drive/purge", headers=HEADERS, json={})
+        self.assertEqual(r.status_code, 428)
+
+    def test_purge_returns_ok(self):
+        r = self.client.post("/api/v1/drive/purge",
+                             headers={**HEADERS, "X-Confirm": "true"}, json={})
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.get_json()["ok"])
 
     def test_purge_specific_file(self):
-        r = self.client.post("/api/v1/drive/purge", headers=HEADERS,
+        r = self.client.post("/api/v1/drive/purge",
+                             headers={**HEADERS, "X-Confirm": "true"},
                              json={"file_id": "abc123"})
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.get_json()["purged"], "abc123")
+        audit = self.client.get("/api/v1/audit", headers=HEADERS,
+                                query_string={"action": "api.post.drive.purge"})
+        self.assertTrue(any(item.get("target") == "abc123"
+                            for item in audit.get_json()["items"]))
+
+
+class BackupDir(unittest.TestCase):
+    def test_defaults_next_to_database(self):
+        import api
+        import db
+        with mock.patch.dict(os.environ, {"BACKUP_DIR": ""}, clear=False):
+            self.assertEqual(
+                api._backup_dir(),
+                os.path.join(os.path.dirname(os.path.abspath(db.DATABASE)), "backups"))
+
+    def test_override_wins(self):
+        import api
+        with mock.patch.dict(os.environ, {"BACKUP_DIR": "/tmp/custom-backups"}, clear=False):
+            self.assertEqual(api._backup_dir(), "/tmp/custom-backups")
 
 
 class ApiRateLimit(unittest.TestCase):
@@ -510,6 +536,16 @@ class ApiIdempotency(unittest.TestCase):
                                json={"announcement_text": "replay"})
         self.assertEqual(r1.status_code, r2.status_code)
         self.assertEqual(r2.headers.get("X-Idempotent-Replay"), "true")
+
+    def test_replay_applies_to_other_mutating_endpoints(self):
+        key = "test-idempotency-key-brand"
+        headers = {**HEADERS, "Idempotency-Key": key}
+        r1 = self.client.patch("/api/v1/brand", headers=headers, json={"name": "first"})
+        r2 = self.client.patch("/api/v1/brand", headers=headers, json={"name": "second"})
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(r2.headers.get("X-Idempotent-Replay"), "true")
+        self.assertEqual(r2.get_json()["brand"]["name"], "first")
 
 
 class ApiRequestID(unittest.TestCase):

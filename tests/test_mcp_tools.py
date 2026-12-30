@@ -74,10 +74,16 @@ class McpApiTools(unittest.TestCase):
             self.assertEqual(self.calls[-1][:2], expected)
 
     def test_purge_media(self):
-        out = json.loads(server.purge_media("abc123"))
+        out = json.loads(server.purge_media("abc123", confirm=True))
         self.assertEqual(out["status"], 200)
         self.assertEqual(self.calls[-1][:2], ("POST", "/drive/purge"))
         self.assertEqual(self.calls[-1][3], {"file_id": "abc123"})
+        self.assertTrue(self.calls[-1][4])
+
+    def test_purge_media_file_requires_consent(self):
+        out = json.loads(server.purge_media("abc123"))
+        self.assertTrue(out["consent_required"])
+        self.assertEqual(self.calls, [])
 
     def test_purge_media_all_requires_consent(self):
         out = json.loads(server.purge_media())
@@ -99,7 +105,8 @@ class McpApiTools(unittest.TestCase):
         self.assertTrue(self.calls[-1][4])
 
     def test_request_import_and_revert_gates(self):
-        for method, path in (("POST", "/import"), ("POST", "/pages/privacy/revert/1")):
+        for method, path in (("POST", "/import"), ("POST", "/pages/privacy/revert/1"),
+                             ("POST", "/drive/purge")):
             out = json.loads(server.asaoz_request(method, path))
             self.assertTrue(out["consent_required"], path)
 
