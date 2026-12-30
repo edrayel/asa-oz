@@ -692,31 +692,31 @@ The checkout is a plain clone with no tracked modifications; if `git pull`
 reports a dirty tree, the working copy has been edited on the server and the
 edit has to be discarded or moved into a commit before deploying. `.env` and
 `asaoz_mcp/.env.mcp` are untracked and are never touched by `git pull`. As of
-30 December 2026 the VPS checkout is at `88c77b9`; local/origin `master` is
-one docs commit ahead (`73c29e8`).
+30 December 2026 the VPS checkout is at `b48d7e4` (the audit-fix commit), in
+sync with origin `master`.
 
 ### 11.3 The image must not contain secrets
 
-`Dockerfile` does `COPY . .`, so `.dockerignore` is what keeps the production
-`.env` out of the image layers. The root `.dockerignore` excludes `.env`,
-`.env.*`, `.git`, `.gitignore`, `instance`, `data`, `.venv`, `.kilo`,
-`.opencode`, `.mcp.json`, `.playwright-mcp`, `AGENTS.md`, `DEPLOY.md`, etc.
-Never remove `.env` from `.dockerignore`.
+`Dockerfile` does `COPY . .`, so `.dockerignore` is what keeps production
+secrets out of the image layers. The root `.dockerignore` excludes `.env`,
+`.env.*`, `.mcp.json` **at any depth** (covering `asaoz_mcp/.env` and
+`asaoz_mcp/.env.mcp`), `.git`, `.gitignore`, `instance`, `data`, `.venv`,
+`.kilo`, `.opencode`, `.playwright-mcp`, `AGENTS.md`, `DEPLOY.md`, etc., plus
+secret file patterns (`client_secret*.json`, `*cred-info*.txt`,
+`*credentials*.txt`, `gcloud_*.txt`, `*oauth_token*.json`). Never remove these
+from `.dockerignore`.
 
-**Verified gaps (30 December 2026):**
+The old `asaoz-web` image that baked in `/app/asaoz_mcp/.env*` was replaced on
+30 December 2026 and every older AsaOZ image was deleted. Verify after any
+rebuild:
 
-- The deployed `asaoz-web` image currently contains
-  `/app/asaoz_mcp/.env` and `/app/asaoz_mcp/.env.mcp` (the nested env files
-  are not covered / predate the ignore). They are mode `644` inside the
-  image, readable by anyone who can pull or inspect it.
-- The `.dockerignore` does not exclude repo-root secret files such as
-  `client_secret*.json` or `zoho-mail-cred-info-*.txt`, which are present in
-  a working clone and must never be in a build context. Build only from a
-  clean context (or with those patterns added) and verify with
-  `docker exec asaoz-web ls -la /app` before shipping.
+```bash
+docker exec asaoz-web sh -lc 'find /app -maxdepth 5 \( -name ".env*" -o -name "client_secret*" -o -name "*cred-info*" -o -name "*oauth_token*" \) -print'
+```
 
-If a secret is baked into an image, that image must be deleted
-(`docker image prune -a` after rebuilding), not just replaced.
+That command must print nothing. If a secret is baked into an image, that
+image must be deleted (`docker image prune -a` after rebuilding), not just
+replaced.
 
 ### 11.4 Backing up the database
 
