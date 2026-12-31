@@ -249,7 +249,7 @@ DEFAULT_SETTINGS = {
     # Applies to every fresh database, including production.
     "show_prices": "1",
     "show_signup": "1",
-    "show_supporting": "1",
+    "show_supporting": "0",
     "show_faq_section": "1",
     # On-site store (cart/checkout). Off by default: the shop runs on Shopify
     # alongside the on-site store, and /store and /product/<id> redirect to
@@ -702,6 +702,91 @@ def init_db():
             conn.execute(
                 "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
                 "WHERE page = 'chrome' AND section = 'footer'",
+                (json.dumps(content),),
+            )
+
+    # Landing page refresh. Production still carries the long legacy hero
+    # copy and the three-row marquee. Replace only exact legacy strings so an
+    # owner-edited hero is preserved, and lock the now single-row marquee.
+    legacy_hero_ledes = {
+        "Asa-OZ is a members-only community and holistic ecosystem blending curated products, e-commerce, education, and heritage experiences for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. Built to restore belonging, strengthen cultural identity, and reduce social isolation, it turns connection into lasting wellbeing.",
+        "Asa-OZ™ is a members-only community and holistic ecosystem blending curated products, e-commerce, education, and heritage experiences for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. Built to restore belonging, strengthen cultural identity, and reduce social isolation, it turns connection into lasting wellbeing.",
+    }
+    legacy_hero_supporting = {
+        "More than just a travel brand, we help you uncover extraordinary journeys, access exclusive opportunities, and find everything you need to travel with confidence, comfort, and purpose.",
+    }
+    row = conn.execute(
+        "SELECT content FROM page_sections WHERE page = 'home' AND section = 'hero'"
+    ).fetchone()
+    if row:
+        content = json.loads(row["content"] or "{}")
+        changed = False
+        legacy_hero = False
+        if content.get("lede") in legacy_hero_ledes:
+            content["lede"] = cms.HOME_HERO_LEDE
+            changed = True
+            legacy_hero = True
+        if content.get("supporting") in legacy_hero_supporting:
+            content["supporting"] = cms.HOME_HERO_SUPPORTING
+            changed = True
+            legacy_hero = True
+        if changed:
+            conn.execute(
+                "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
+                "WHERE page = 'home' AND section = 'hero'",
+                (json.dumps(content),),
+            )
+        if legacy_hero:
+            conn.execute(
+                "UPDATE settings SET value = '0' "
+                "WHERE key = 'show_supporting' AND value = '1'"
+            )
+
+    row = conn.execute(
+        "SELECT content FROM page_sections WHERE page = 'home' AND section = 'signup'"
+    ).fetchone()
+    if row:
+        content = json.loads(row["content"] or "{}")
+        changed = False
+        if content.get("intro") == "Not ready to join yet? Get member stories and offers by email:":
+            content["intro"] = ""
+            changed = True
+        if content.get("note") in {
+            "No spam. Member Only offers and updates, and you can unsubscribe any time.",
+            "No spam. Member offers and updates only, and you can unsubscribe any time.",
+        }:
+            content["note"] = cms.HOME_SIGNUP_NOTE
+            changed = True
+        if changed:
+            conn.execute(
+                "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
+                "WHERE page = 'home' AND section = 'signup'",
+                (json.dumps(content),),
+            )
+
+    row = conn.execute(
+        "SELECT content FROM page_sections WHERE page = 'home' AND section = 'faq'"
+    ).fetchone()
+    if row:
+        content = json.loads(row["content"] or "{}")
+        if content.get("more") == "Have more questions? See all of them on the FAQ page":
+            content["more"] = cms.HOME_FAQ_MORE
+            conn.execute(
+                "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
+                "WHERE page = 'home' AND section = 'faq'",
+                (json.dumps(content),),
+            )
+
+    row = conn.execute(
+        "SELECT content FROM page_sections WHERE page = 'home' AND section = 'marquee'"
+    ).fetchone()
+    if row:
+        content = json.loads(row["content"] or "{}")
+        if str(content.get("rows", "")) != "1":
+            content["rows"] = "1"
+            conn.execute(
+                "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
+                "WHERE page = 'home' AND section = 'marquee'",
                 (json.dumps(content),),
             )
 

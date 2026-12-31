@@ -232,15 +232,35 @@
     });
   })();
 
-  // ---- Hero marquee: pause the decorative animation off-screen ----
+  // ---- Hero marquee: pause the decorative animation off-screen or for reduced motion ----
   (function () {
     var marquee = document.querySelector('.hero-marquee');
-    if (!marquee || !('IntersectionObserver' in window)) return;
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        marquee.classList.toggle('is-paused', !entry.isIntersecting);
+    if (!marquee) return;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    function syncMotion() {
+      if (reduceMotion && reduceMotion.matches) {
+        marquee.classList.add('is-paused');
+        return true;
+      }
+      marquee.classList.remove('is-paused');
+      return false;
+    }
+    if (syncMotion()) return;
+    if (reduceMotion && reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', function () {
+        if (!syncMotion() && 'IntersectionObserver' in window) observe();
       });
-    }, { threshold: 0 }).observe(marquee);
+    }
+    if (!('IntersectionObserver' in window)) return;
+    function observe() {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (reduceMotion && reduceMotion.matches) return;
+          marquee.classList.toggle('is-paused', !entry.isIntersecting);
+        });
+      }, { threshold: 0 }).observe(marquee);
+    }
+    observe();
   })();
 
   // ---- Cookie consent (GDPR / Google Consent Mode v2) ----

@@ -281,6 +281,36 @@ class PublicPagesRender(unittest.TestCase):
         for path in ("/collective", "/experiences", "/essentials", "/discover", "/blog"):
             self.assertIn(path, sitemap)
 
+    def test_landing_page_is_compact_and_ordered(self):
+        """The landing page leads with a compact hero, then what you get,
+        a compact FAQ (three questions) and a closing CTA."""
+        body = flask_app.test_client().get("/").get_data(as_text=True)
+        # Hero: single-row marquee ribbon with a reduced image budget.
+        self.assertEqual(body.count('class="marquee-row"'), 1)
+        marquee_part = body[body.index('class="hero-marquee"'):body.index('class="wall-cta"')]
+        self.assertLessEqual(marquee_part.count("<img "), 24)
+        self.assertGreaterEqual(marquee_part.count("<img "), 20)
+        # Offerings section renders directly after the hero, from resolved CMS.
+        self.assertIn('class="offerings-grid-section"', body)
+        self.assertIn("What you get", body)
+        self.assertEqual(body.count('class="offering-card'), 4)
+        # Homepage FAQ is capped at three questions and links to /faq.
+        self.assertEqual(body.count('<details class="faq-item">'), 3)
+        self.assertIn('href="/faq"', body)
+        # Closing CTA follows the FAQ.
+        self.assertIn('class="closing-cta"', body)
+        self.assertIn("Ready to find your people?", body)
+        # Page order: hero -> offerings -> stories -> FAQ -> closing CTA -> footer.
+        positions = [
+            body.index('class="hero"'),
+            body.index('class="offerings-grid-section"'),
+            body.index('class="stories-band'),
+            body.index('class="faq"'),
+            body.index('class="closing-cta"'),
+            body.index("<footer>"),
+        ]
+        self.assertEqual(positions, sorted(positions))
+
     def test_legal_pages_have_no_editor_directives(self):
         """Source-document instructions must never reach a visitor."""
         for endpoint in ("terms", "privacy", "policies"):
@@ -320,6 +350,55 @@ class PublicPagesRender(unittest.TestCase):
             % lists,
         )
         self.assertNotIn("<ul></ul>", body, "an empty list was rendered")
+
+
+class LandingPageMigration(unittest.TestCase):
+    """Existing databases keep their edited copy but get the landing refresh."""
+
+    def test_legacy_landing_content_is_migrated_once_and_marquee_locked(self):
+        import json
+        import tempfile
+        tmp = tempfile.mkdtemp(prefix="asaoz-lp-mig-")
+        path = os.path.join(tmp, "legacy.sqlite3")
+        old_db = database.DATABASE
+        database.DATABASE = path
+        self.addCleanup(setattr, database, "DATABASE", old_db)
+        try:
+            database.init_db()
+            legacy_hero = {
+                "title": "Explore. Experience. Connect.",
+                "lede": "Asa-OZ™ is a members-only community and holistic ecosystem blending curated products, e-commerce, education, and heritage experiences for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. Built to restore belonging, strengthen cultural identity, and reduce social isolation, it turns connection into lasting wellbeing.",
+                "supporting": "More than just a travel brand, we help you uncover extraordinary journeys, access exclusive opportunities, and find everything you need to travel with confidence, comfort, and purpose.",
+            }
+            database.save_page_section("home", "hero", legacy_hero)
+            database.save_page_section("home", "signup", {
+                "intro": "Not ready to join yet? Get member stories and offers by email:",
+                "note": "No spam. Member Only offers and updates, and you can unsubscribe any time.",
+            })
+            database.save_page_section("home", "faq", {
+                "more": "Have more questions? See all of them on the FAQ page",
+                "entries": [],
+            })
+            database.save_page_section("home", "marquee", {
+                "rows": "3", "speed": "1", "images": [],
+            })
+            database.set_setting("show_supporting", "1")
+
+            database.init_db()
+
+            sections = database.get_page_sections("home")
+            self.assertEqual(sections["hero"]["content"]["lede"],
+                             application.cms.HOME_HERO_LEDE)
+            self.assertEqual(sections["signup"]["content"]["intro"], "")
+            self.assertEqual(sections["signup"]["content"]["note"],
+                             application.cms.HOME_SIGNUP_NOTE)
+            self.assertEqual(sections["faq"]["content"]["more"],
+                             application.cms.HOME_FAQ_MORE)
+            self.assertEqual(sections["marquee"]["content"]["rows"], "1")
+            self.assertEqual(database.get_settings()["show_supporting"], "0")
+        finally:
+            import shutil
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 class SocialLinksSettings(unittest.TestCase):

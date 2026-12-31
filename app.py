@@ -512,7 +512,7 @@ def _seed_home_marquee():
         return
     photos = [{"image": "/images/" + "/".join(quote(p, safe="") for p in rel.split("/"))}
               for rel in _wall_files()]
-    db.save_page_section("home", "marquee", {"rows": "3", "images": photos}, active=True)
+    db.save_page_section("home", "marquee", {"rows": "1", "images": photos}, active=True)
 
 
 def _wall_moments():

@@ -97,26 +97,25 @@
     .hero {
       position: relative;
       z-index: 2;
-      padding: clamp(3.5rem, 10vh, 7rem) 0 clamp(2rem, 4vh, 3rem);
+      padding: clamp(1.9rem, 5vh, 3.4rem) 0 clamp(1.4rem, 3vh, 2.1rem);
     }
     .hero-content {
-      max-width: 1120px;
+      max-width: 1080px;
       margin: 0 auto;
       text-align: center;
     }
 
-    /* ---------- Hero scrolling image rows ---------- */
+    /* ---------- Hero marquee ribbon ---------- */
     .hero-marquee {
       position: relative;
       width: 100vw;
       margin-left: calc(50% - 50vw);
-      margin-top: clamp(2rem, 5vh, 3.5rem);
+      margin-top: clamp(1.2rem, 3vh, 2rem);
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: clamp(0.8rem, 2vw, 1.25rem);
-      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 80%, transparent 100%);
-      mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 80%, transparent 100%);
+      --row-h: clamp(96px, 11vw, 160px);
+      --row-dur: calc(84s * var(--marquee-speed, 1));
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
       -webkit-mask-repeat: no-repeat;
       mask-repeat: no-repeat;
       pointer-events: none;
@@ -130,21 +129,14 @@
       flex: none;
       width: max-content;
       will-change: transform;
-      animation: marqueeRight var(--row-dur, 60s) linear infinite;
+      animation: marqueeRight var(--row-dur) linear infinite;
     }
-    .marquee-row:nth-child(2) .marquee-track { animation-name: marqueeLeft; }
-    .marquee-row:nth-child(3) .marquee-track { animation-name: marqueeRight; }
-    /* Paused by JS while scrolled out of view: no need to animate (or keep
-       will-change layers alive for) a decorative marquee nobody can see. */
     .hero-marquee.is-paused .marquee-track { animation-play-state: paused; }
-    .marquee-row:nth-child(1) { --row-dur: calc(92s * var(--marquee-speed, 1)); --row-h: clamp(120px, 15vw, 200px); }
-    .marquee-row:nth-child(2) { --row-dur: calc(115s * var(--marquee-speed, 1)); --row-h: clamp(100px, 13vw, 170px); }
-    .marquee-row:nth-child(3) { --row-dur: calc(102s * var(--marquee-speed, 1)); --row-h: clamp(110px, 14vw, 185px); }
     .marquee-group {
       display: flex;
       flex: none;
-      gap: clamp(0.8rem, 2vw, 1.25rem);
-      padding-right: clamp(0.8rem, 2vw, 1.25rem);
+      gap: clamp(0.5rem, 1.2vw, 0.85rem);
+      padding-right: clamp(0.5rem, 1.2vw, 0.85rem);
     }
     .marquee-group img {
       height: var(--row-h);
@@ -152,29 +144,117 @@
       max-width: none;
       object-fit: cover;
       display: block;
-      border-radius: 14px;
+      border-radius: 10px;
       filter: sepia(0.06) saturate(0.92) contrast(1.04) brightness(1.03);
-      box-shadow: 0 18px 40px -24px rgba(43,33,24,0.4);
+      box-shadow: 0 12px 28px -20px rgba(43,33,24,0.4);
     }
     @keyframes marqueeRight {
       from { transform: translateX(-50%); }
       to   { transform: translateX(0); }
     }
-    @keyframes marqueeLeft {
-      from { transform: translateX(0); }
-      to   { transform: translateX(-50%); }
-    }
     @media (max-width: 560px) {
-      .marquee-row:nth-child(1) { --row-h: 92px; }
-      .marquee-row:nth-child(2) { --row-h: 78px; }
-      .marquee-row:nth-child(3) { --row-h: 84px; }
-      .hero-marquee { margin-top: 1.6rem; }
+      .hero-marquee { --row-h: 88px; margin-top: 1.1rem; }
     }
 
     .wall-cta {
       text-align: center;
-      margin-top: 1.4rem;
+      margin-top: 1rem;
     }
+
+     /* ---------- Homepage offerings ("What you get") ---------- */
+     .offerings-grid-section {
+       position: relative;
+       z-index: 2;
+       max-width: 1120px;
+       margin: 0 auto;
+       padding: clamp(1.5rem, 3.5vh, 2.3rem) 0 clamp(1.7rem, 4vh, 2.7rem);
+       border-top: 1px solid rgba(111, 90, 63, 0.18);
+     }
+     .offerings-grid-section .offerings-grid-header {
+       max-width: 760px;
+       margin: 0 auto 1.15rem;
+       text-align: center;
+     }
+     .offerings-grid-section h2 {
+       font-family: var(--font-head);
+       font-weight: 400;
+       font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+       line-height: 1.12;
+       letter-spacing: -0.01em;
+       color: var(--espresso);
+       margin: 0 0 0.35rem;
+     }
+     .offerings-grid-section .offerings-grid-lede {
+       margin: 0 auto;
+       color: var(--muted);
+       font-size: 0.94rem;
+       line-height: 1.5;
+       max-width: 56ch;
+     }
+     .offerings-grid-section .offerings-grid {
+       display: grid;
+       grid-template-columns: repeat(4, minmax(0, 1fr));
+       gap: clamp(0.75rem, 1.6vw, 1.1rem);
+     }
+     .offering-card {
+       position: relative;
+       display: flex;
+       flex-direction: column;
+       gap: 0.3rem;
+       padding: 1rem 1.05rem 1.05rem;
+       color: inherit;
+       text-decoration: none;
+       background: rgba(255, 255, 255, 0.55);
+       border: 1px solid rgba(111, 90, 63, 0.16);
+       border-radius: 16px;
+       transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease);
+     }
+     .offering-card:hover,
+     .offering-card:focus-visible {
+       transform: translateY(-3px);
+       background: #fff;
+       box-shadow: 0 16px 34px -24px rgba(43, 33, 24, 0.35);
+     }
+     .offering-card img {
+       width: 100%;
+       height: 108px;
+       object-fit: cover;
+       border-radius: 10px;
+       margin-bottom: 0.5rem;
+     }
+     .offering-card h3 {
+       font-family: var(--font-head);
+       font-weight: 500;
+       font-size: 1.02rem;
+       line-height: 1.25;
+       color: var(--espresso);
+       margin: 0;
+     }
+     .offering-card p {
+       color: var(--muted);
+       font-size: 0.84rem;
+       line-height: 1.45;
+       margin: 0;
+     }
+     .offering-card .offering-arrow {
+       margin-top: auto;
+       padding-top: 0.55rem;
+       color: var(--sage-deep);
+       font-size: 0.9rem;
+       line-height: 1;
+     }
+     @media (max-width: 860px) {
+       .offerings-grid-section .offerings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+     }
+     @media (max-width: 560px) {
+       .offerings-grid-section { padding: 1.25rem 0 1.5rem; }
+       .offerings-grid-section .offerings-grid-header { margin-bottom: 0.9rem; }
+       .offerings-grid-section h2 { font-size: 1.45rem; }
+       .offerings-grid-section .offerings-grid { gap: 0.65rem; }
+       .offering-card { padding: 0.85rem 0.85rem 0.9rem; border-radius: 14px; }
+       .offering-card h3 { font-size: 0.95rem; }
+       .offering-card p { font-size: 0.78rem; }
+     }
 
      /* ---------- Wall of Moments easter egg ---------- */
      .wall-trigger {
@@ -425,79 +505,88 @@
     .hero h1 {
       font-family: var(--font-head);
       font-weight: 600;
-      font-size: clamp(1.45rem, 6.2vw, 5.2rem);
-      line-height: 1.02;
+      font-size: clamp(2.35rem, 7.2vw, 4.9rem);
+      line-height: 1.03;
       letter-spacing: -0.015em;
       color: var(--espresso);
-      white-space: nowrap;
-      margin-bottom: clamp(1.2rem, 2.5vw, 1.8rem);
+      margin-bottom: clamp(0.9rem, 2vw, 1.35rem);
     }
     .hero h1 em {
       font-style: italic;
       color: var(--sage-deep);
     }
     .hero .lede {
-      margin-top: 0;
-      font-size: clamp(1rem, 1.3vw, 1.1rem);
-      line-height: 1.6;
-      max-width: 70rem;
-      margin-inline: auto;
+      margin: 0 auto;
+      font-size: clamp(1.02rem, 1.35vw, 1.22rem);
+      line-height: 1.55;
+      max-width: 46rem;
       color: var(--ink);
       font-weight: 400;
+    }
+    .hero .supporting {
+      margin: 0.65rem auto 0;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      max-width: 46rem;
+      color: var(--muted);
     }
 
     /* ---------- Signup / Journey (hero conversion, no wrapping card) ---------- */
     .hero-conversion {
-      margin-top: clamp(1.8rem, 4vw, 2.4rem);
+      margin-top: clamp(1.3rem, 3vw, 2rem);
       margin-inline: auto;
-      max-width: 620px;
+      max-width: 760px;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem 1rem;
+      flex-wrap: wrap;
     }
     .hero-join-btn {
       display: inline-block;
+      flex: 0 0 auto;
       background: var(--espresso);
       color: var(--paper);
       font-family: var(--font-ui);
       font-weight: 500;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       text-decoration: none;
       line-height: 1;
-      padding: 1.05rem 2.4rem;
+      padding: 0.95rem 1.9rem;
       border-radius: 100px;
       box-shadow: 0 14px 30px -18px rgba(43, 33, 24, 0.55);
       transition: background 0.35s var(--ease), transform 0.35s var(--ease);
+      white-space: nowrap;
     }
     .hero-join-btn:hover { background: var(--sage-deep); transform: translateY(-1px); }
-    .hero-divider {
-      display: flex;
-      align-items: center;
-      gap: 0.9rem;
-      margin: 1.1rem 0 0.9rem;
+    .hero-or {
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }
-    .hero-divider::before,
-    .hero-divider::after {
-      content: "";
-      flex: 1;
-      border-top: 1px solid rgba(111, 90, 63, 0.25);
-    }
     .hero-signup-intro {
-      margin-bottom: 0.6rem;
-      font-size: 0.95rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.85rem;
       color: var(--muted);
+      text-align: center;
     }
     .signup {
+      flex: 1 1 360px;
+      width: auto;
+      max-width: 440px;
+      min-width: 0;
       margin-top: 0;
-      max-width: none;
     }
     .hero-conversion .note {
-      margin-top: 0.7rem;
+      margin-top: 0.55rem;
       margin-inline: auto;
       text-align: center;
+      font-size: 0.76rem;
     }
     .hero-conversion .msg { text-align: center; margin-top: 0.4rem; }
     .signup form {
@@ -516,15 +605,16 @@
     }
     .signup .journey-fields {
       display: flex;
-      gap: 0.6rem;
+      align-items: center;
+      gap: 0.4rem;
       flex: 1;
       flex-wrap: wrap;
     }
     .signup .field-row {
       display: flex;
-      gap: 0.6rem;
-      flex: 1;
-      flex-wrap: wrap;
+      gap: 0.4rem;
+      flex: 1 1 150px;
+      min-width: 0;
     }
     .signup input[type="text"] {
       flex: 0 0 200px;
@@ -538,7 +628,7 @@
     }
     .signup input[type="email"] {
       flex: 1;
-      min-width: 200px;
+      min-width: 0;
       border: none;
       background: transparent;
       font-family: var(--font-body);
@@ -552,13 +642,14 @@
       cursor: pointer;
       font-family: var(--font-ui);
       font-weight: 500;
-      font-size: 0.82rem;
-      letter-spacing: 0.14em;
+      flex: 0 0 auto;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       line-height: 1;
       color: var(--paper);
       background: var(--espresso);
-      padding: 0.85rem 1.6rem;
+      padding: 0.82rem 1.2rem;
       border-radius: 100px;
       white-space: nowrap;
       transition: background 0.35s var(--ease), transform 0.35s var(--ease);
@@ -1650,7 +1741,7 @@
     .faq {
       position: relative;
       z-index: 2;
-      padding: clamp(3rem, 8vh, 5.5rem) 0;
+      padding: clamp(2.2rem, 5vh, 3.6rem) 0;
       border-top: 1px solid rgba(111, 90, 63, 0.18);
       max-width: 760px;
       margin-inline: auto;
@@ -1665,10 +1756,10 @@
       letter-spacing: -0.01em;
       color: var(--espresso);
       max-width: 18ch;
-      margin: 0 auto clamp(1.8rem, 4vw, 2.6rem);
+      margin: 0 auto clamp(1.2rem, 2.5vw, 1.7rem);
     }
     .faq .faq-more {
-      margin: 1.8rem 0 0;
+      margin: 1.25rem 0 0;
     }
     .faq .faq-more a {
       display: inline-block;
@@ -1702,7 +1793,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 1.5rem;
-      padding: 1.35rem 0.2rem;
+      padding: 1.05rem 0.2rem;
       font-family: var(--font-head);
       font-size: clamp(1.05rem, 1.8vw, 1.25rem);
       color: var(--espresso);
@@ -1737,7 +1828,7 @@
     .faq details .answer p:last-child { margin-bottom: 0; }
     .faq details .answer em { color: var(--sage-deep); font-style: italic; }
     .faq .faq-more {
-      margin: 1.8rem 0 0;
+      margin: 1.25rem 0 0;
     }
     .faq .faq-more a {
       display: inline-block;
@@ -1758,6 +1849,62 @@
       background: var(--espresso);
       color: var(--paper);
       border-color: var(--espresso);
+    }
+
+    /* ---------- Closing CTA ---------- */
+    .closing-cta {
+      position: relative;
+      z-index: 2;
+      padding: clamp(2rem, 5vh, 3.4rem) 0;
+      border-top: 1px solid rgba(111, 90, 63, 0.18);
+    }
+    .closing-cta-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(1.8rem, 4vw, 2.8rem) clamp(1.3rem, 4vw, 2.5rem);
+      text-align: center;
+      background: linear-gradient(135deg, var(--espresso) 0%, #3a2d20 100%);
+      color: var(--paper);
+      border-radius: clamp(20px, 3vw, 28px);
+      box-shadow: 0 24px 60px -36px rgba(43, 33, 24, 0.6);
+    }
+    .closing-cta h2 {
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-size: clamp(1.55rem, 3.2vw, 2.3rem);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: var(--paper);
+      margin: 0 0 0.55rem;
+    }
+    .closing-cta p {
+      max-width: 46ch;
+      margin: 0 auto 1.25rem;
+      color: rgba(250, 245, 236, 0.82);
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+    .closing-cta-btn {
+      display: inline-block;
+      background: var(--paper);
+      color: var(--espresso);
+      font-family: var(--font-ui);
+      font-weight: 500;
+      font-size: 0.84rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      line-height: 1;
+      padding: 0.95rem 1.9rem;
+      border-radius: 100px;
+      transition: background 0.35s var(--ease), color 0.35s var(--ease), transform 0.35s var(--ease);
+    }
+    .closing-cta-btn:hover { background: var(--sand); transform: translateY(-1px); }
+    @media (max-width: 560px) {
+      .closing-cta { padding: 1.5rem 0; }
+      .closing-cta-inner { padding: 1.5rem 1.15rem; }
+      .closing-cta p { font-size: 0.9rem; margin-bottom: 1rem; }
+      .closing-cta-btn { width: 100%; padding: 0.95rem 1.2rem; }
     }
 
     /* ---------- Pricing ---------- */
@@ -1877,6 +2024,7 @@
 
      @media (prefers-reduced-motion: reduce) {
        *, *::before, *::after { animation: none !important; transition: none !important; }
+       .hero-marquee .marquee-track { animation: none !important; }
      }
 
      /* ---------- Stories ("From the road") ---------- */
@@ -1904,17 +2052,27 @@
        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
        gap: clamp(1.2rem, 2.8vw, 2.4rem);
      }
-     /* One story: side by side so a full-width card does not become a banner. */
-     .stories-grid--single { grid-template-columns: 1fr; }
+     /* One story: compact horizontal feature card that does not dominate the page. */
+     .stories-band--single { padding: clamp(1.7rem, 4vh, 2.6rem) 0; }
+     .stories-band--single h2 { margin-bottom: clamp(1rem, 2vw, 1.5rem); }
+     .stories-grid--single { grid-template-columns: 1fr; max-width: 860px; margin-inline: auto; }
      .stories-grid--single .blog-card-link { flex-direction: row; align-items: stretch; }
      .stories-grid--single .blog-card-img {
-       flex: 0 0 clamp(240px, 42%, 460px);
-       aspect-ratio: 4 / 3;
+       flex: 0 0 clamp(180px, 27%, 260px);
+       aspect-ratio: 16 / 10;
        height: auto;
      }
-     .stories-grid--single .blog-card-body { justify-content: center; padding: clamp(1.4rem, 3vw, 2.4rem); }
-     .stories-grid--single .blog-card-title { font-size: clamp(1.4rem, 2.6vw, 2rem); }
-     .stories-grid--single .blog-card-summary { font-size: 1rem; max-width: 52ch; }
+     .stories-grid--single .blog-card-body { justify-content: center; padding: clamp(0.95rem, 2vw, 1.35rem); }
+     .stories-grid--single .blog-card-title { font-size: clamp(1.15rem, 2vw, 1.45rem); }
+     .stories-grid--single .blog-card-summary {
+       font-size: 0.9rem;
+       line-height: 1.5;
+       max-width: 52ch;
+       display: -webkit-box;
+       -webkit-line-clamp: 2;
+       -webkit-box-orient: vertical;
+       overflow: hidden;
+     }
      /* Four or more: a scrollable rail. Cards keep a fixed basis so they
         overflow, and scroll-snap keeps them tidy without any JS. */
      .stories-rail { position: relative; }
@@ -2055,7 +2213,7 @@
           two-column rule above and sits in half a grid with an empty column. */
        .stories-grid--single { grid-template-columns: 1fr; }
        .stories-grid--single .blog-card-link { flex-direction: column; }
-       .stories-grid--single .blog-card-img { flex: none; width: 100%; aspect-ratio: 16/10; }
+       .stories-grid--single .blog-card-img { flex: none; width: 100%; aspect-ratio: 16/9; }
      }
      @media (max-width: 560px) {
        .stories-grid,
@@ -2101,15 +2259,38 @@
        .header-booking:focus-visible,
        .menu-toggle:focus-visible { outline: 2px solid var(--sage-deep); outline-offset: 3px; }
        .cart-toggle { width: 36px; height: 36px; }
-       .signup form { flex-direction: column; border-radius: 24px; padding: 1rem; gap: 0.8rem; }
-       .signup .journey-fields { flex-direction: column; gap: 0.75rem; }
-       .signup .field-row { flex-direction: column; gap: 0.4rem; }
+       .hero { padding-top: 1.35rem; padding-bottom: 1.15rem; }
+       .hero h1 { font-size: clamp(2rem, 9.8vw, 3rem); margin-bottom: 0.75rem; }
+       .hero .lede { font-size: 0.98rem; max-width: 34rem; }
+       .hero-conversion { margin-top: 1.15rem; }
+       .hero-actions { flex-direction: column; gap: 0.7rem; width: 100%; }
+       .hero-join-btn { width: 100%; padding: 0.95rem 1.4rem; }
+       .hero-or { display: none; }
+       .signup { flex: 1 1 auto; width: 100%; max-width: none; }
+       .signup form { flex-direction: row; border-radius: 100px; padding: 0.28rem 0.28rem 0.28rem 1rem; gap: 0.25rem; }
+       .signup .journey-fields { flex-direction: row; flex-wrap: wrap; gap: 0.25rem; flex: 1; }
+       .signup .field-row { flex-direction: row; flex: 1; min-width: 0; gap: 0; }
        .signup input[type="text"],
-       .signup input[type="email"] { flex: none; width: 100%; max-width: none; min-width: 0; text-align: left; padding: 0.5rem 0.2rem; }
-       .signup button { width: 100%; padding: 0.95rem; }
+       .signup input[type="email"] { flex: 1; width: auto; max-width: none; min-width: 0; text-align: left; padding: 0.55rem 0.1rem; font-size: 0.92rem; }
+       .signup button { width: auto; flex: 0 0 auto; padding: 0.78rem 0.95rem; font-size: 0.7rem; letter-spacing: 0.08em; }
        .pillars { grid-template-columns: 1fr; }
-       footer .footer-grid { grid-template-columns: 1fr; }
-       footer .footer-legal { flex-direction: column; align-items: flex-start; }
+       footer { margin-bottom: 0.5rem; padding: 1.6rem 0 1.1rem; border-radius: 18px; }
+       footer .footer-grid { grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; padding: 0 1.2rem; }
+       footer .footer-brand { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; column-gap: 0.85rem; row-gap: 0.25rem; align-items: center; }
+       .footer-brand-link { grid-column: 1; grid-row: 1; }
+       .footer-brand-logo { height: 46px; max-width: 150px; }
+       .footer-tagline { grid-column: 2; grid-row: 1; margin-top: 0; font-size: 0.74rem; line-height: 1.4; max-width: none; }
+       .social-icons { grid-column: 1 / -1; grid-row: 2; margin-top: 0.2rem; gap: 0.4rem; }
+       .social-icons a { width: 30px; height: 30px; }
+       .social-icons svg { width: 14px; height: 14px; }
+       .footer-proof h4 { margin-bottom: 0.4rem; font-size: 0.63rem; letter-spacing: 0.14em; }
+       .footer-proof a { font-size: 0.74rem; padding: 0.12rem 0; }
+       footer .footer-proof:nth-child(4) { grid-column: 1 / -1; }
+       footer .footer-proof:nth-child(4) a { display: inline-block; margin-right: 0.85rem; }
+       footer .footer-legal { margin-top: 1rem; padding: 0.9rem 1.2rem 0; gap: 0.35rem; flex-direction: column; align-items: flex-start; }
+       footer .footer-legal-links { gap: 0.3rem 0.9rem; font-size: 0.68rem; }
+       footer .copy,
+       .footer-credit { font-size: 0.68rem; letter-spacing: 0.06em; }
      }
 
      /* ---------- Back to top ---------- */

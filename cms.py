@@ -31,6 +31,17 @@ SITE_TAGLINE = (
     "they are with like-minded people who feel like old friends."
 )
 
+HOME_HERO_LEDE = (
+    "A members-only club for adults 45 and over who want to travel, reconnect "
+    "with their culture and find their people."
+)
+HOME_HERO_SUPPORTING = (
+    "Hand-picked offers, group trips and heritage experiences — with people "
+    "who feel like old friends."
+)
+HOME_SIGNUP_NOTE = "No spam. Unsubscribe any time."
+HOME_FAQ_MORE = "See all FAQs"
+
 def _lt(key, label, **kw):
     return dict(key=key, label=label, type="text", **kw)
 
@@ -161,9 +172,9 @@ PAGES = {
                 "label": "Hero",
                 "fields": [
                     _lt("eyebrow", "Brand strapline (page loader)", default="Asa-OZ™ · Culture · Community · Belonging"),
-                    _lt("title", "Headline", default="Travel with old friends"),
-                    _rt("lede", "Intro paragraph", default="Asa-OZ™ is a members-only community and holistic ecosystem blending curated products, e-commerce, education, and heritage experiences for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. Built to restore belonging, strengthen cultural identity, and reduce social isolation, it turns connection into lasting wellbeing."),
-                    _rt("supporting", "Supporting copy", default="More than just a travel brand, we help you uncover extraordinary journeys, access exclusive opportunities, and find everything you need to travel with confidence, comfort, and purpose."),
+                    _lt("title", "Headline", default="Explore. Experience. Connect."),
+                    _rt("lede", "Intro paragraph", default=HOME_HERO_LEDE),
+                    _rt("supporting", "Supporting copy (optional)", default=HOME_HERO_SUPPORTING),
                     _lt("not_this_title", "“What this is not” title", default="What this is not."),
                     _rt("not_this_body", "“What this is not” body", default="Asa-OZ™ is a members' travel club, not a tour operator. We bring the offers, the group and the culture. You book your own tickets and travel on your own terms."),
                     _lt("cta_label", "Primary button label", default="Join the Collective"),
@@ -175,23 +186,22 @@ PAGES = {
                 "label": "Hero signup",
                 "fields": [
                     _cb("enabled", "Show signup form", default=True),
-                    _lt("intro", "Intro line above the form", default="Not ready to join yet? Get member stories and offers by email:"),
+                    _lt("intro", "Intro line above the form", default=""),
                     _lt("name_placeholder", "Name placeholder", default="Your name (optional)"),
                     _lt("email_placeholder", "Email placeholder", default="Enter your email"),
                     _lt("button", "Button label", default="Get stories by email"),
-                    _lt("note", "Privacy note", default="No spam. Member offers and updates only, and you can unsubscribe any time."),
+                    _lt("note", "Privacy note", default=HOME_SIGNUP_NOTE),
                 ],
             },
             {
                 "key": "marquee",
-                "label": "Hero carousel (marquee)",
-                "hint": "Photos that scroll behind the hero. Seeded from images/wall-of-memories/ on a fresh site; clear the images to leave the marquee empty.",
+                "label": "Hero marquee ribbon",
+                "hint": "Photos that scroll in a single slim ribbon below the hero. Seeded from images/wall-of-memories/ on a fresh site; clear the images to leave the marquee empty.",
                 "fields": [
-                    _lt("rows", "Rows (1-3)", default="3"),
                     _sel("speed", "Scrolling speed",
                          [("1.4", "Calm (slower)"), ("1", "Normal"), ("0.65", "Lively (faster)")],
                          default="1",
-                         hint="How fast the photo rows scroll. Calm is slower and gentler; lively is quicker."),
+                         hint="How fast the photo ribbon scrolls. Calm is slower and gentler; lively is quicker."),
                     {
                         "key": "images",
                         "label": "Images",
@@ -384,7 +394,7 @@ PAGES = {
                 "label": "FAQ section",
                 "fields": [
                     _lt("prompt_title", "Heading", default="Questions, answered."),
-                    _lt("more", "See-all link label", default="Have more questions? See all of them on the FAQ page"),
+                    _lt("more", "See-all link label", default=HOME_FAQ_MORE),
                     {
                         "key": "entries",
                         "label": "Questions",
@@ -401,6 +411,16 @@ PAGES = {
                             {"q": "Do you sell travel packages?", "a": "No. Asa-OZ™ is not a travel-booking site. All members book their own tickets and pay the provider directly. We bring you the offers and the community."},
                         ],
                     },
+                ],
+            },
+            {
+                "key": "closing",
+                "label": "Closing call to action",
+                "fields": [
+                    _lt("title", "Heading", default="Ready to find your people?"),
+                    _ta("lede", "Text", default="Join Asa-OZ™ for member offers, group trips and a community that feels like home."),
+                    _lt("button_label", "Button label", default="Join the Collective"),
+                    _lt("button_url", "Button URL", default="/collective"),
                 ],
             },
             {
@@ -484,9 +504,9 @@ PAGES = {
             },
             {
                 "key": "offerings",
-                "label": "Four offerings grid (homepage entry points)",
+                "label": "What you get (homepage offering cards)",
                 "fields": [
-                    _lt("title", "Section heading", default="Four ways to explore"),
+                    _lt("title", "Section heading", default="What you get"),
                     _lt("lede", "Intro text", default="Choose the path that fits where you are right now — or dip into all four."),
                     {
                         "key": "items",
@@ -1874,5 +1894,9 @@ def resolve(page_name, stored):
         merged = default_content(section)
         for sk, sv in data.items():
             merged[sk] = sv
+        if key == "marquee":
+            # The hero marquee is now a single slim ribbon; ignore any stored
+            # legacy row count so old CMS data cannot bring extra rows back.
+            merged["rows"] = "1"
         out[key] = {"active": bool((stored.get(key) or {}).get("active", True)), **merged}
     return out

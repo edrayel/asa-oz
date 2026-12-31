@@ -343,7 +343,8 @@ class ApiPages(unittest.TestCase):
         import cms
         stored = {"marquee": {"content": '{"rows": "3", "images": []}', "active": True}}
         resolved = cms.resolve("home", stored)
-        self.assertEqual(resolved["marquee"]["rows"], "3")
+        # The marquee is locked to a single ribbon regardless of legacy data.
+        self.assertEqual(resolved["marquee"]["rows"], "1")
 
     def test_resolve_unwraps_section_wrapper(self):
         import cms

@@ -1,5 +1,5 @@
 <div class="faq-short" id="faqShort">
-  {% for item in cms.faq.entries %}
+  {% for item in cms.faq.entries[:3] %}
   <details class="faq-item">
     <summary>{{ item.q }}<span class="sign" aria-hidden="true"></span></summary>
     <p>{{ item.a }}</p>
