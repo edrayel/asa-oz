@@ -651,4 +651,132 @@
     @media (max-width: 560px) {
       .back-to-top { right: 0.9rem; bottom: 1rem; width: 36px; height: 36px; }
     }
-  
+
+    /* ---------- Essentials share / QR section ---------- */
+    .essentials-share {
+      background: linear-gradient(180deg, rgba(244, 236, 224, 0.35), rgba(250, 245, 236, 0));
+    }
+    .essentials-share-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    .essentials-share .share-heading {
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      color: var(--espresso);
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .essentials-share .share-lede {
+      color: var(--muted);
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 2rem;
+    }
+    .share-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .share-card {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      padding: 1.6rem;
+      background: var(--cream);
+      border: 1px solid rgba(111, 90, 63, 0.18);
+      border-radius: 18px;
+      box-shadow: 0 12px 40px -18px rgba(43, 33, 24, 0.24);
+    }
+    .share-card-qr {
+      flex: none;
+      line-height: 0;
+      background: #fff;
+      padding: 0.35rem;
+      border-radius: 12px;
+    }
+    .share-card-qr img {
+      display: block;
+      width: 152px;
+      height: 152px;
+    }
+    .share-card-body { min-width: 0; }
+    .share-card-body h3 {
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-size: 1.25rem;
+      color: var(--espresso);
+      margin-bottom: 0.35rem;
+    }
+    .share-card-copy {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 0.9rem;
+    }
+    .share-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .share-open {
+      display: inline-block;
+      padding: 0.7rem 1.2rem;
+      border-radius: 100px;
+      background: var(--espresso);
+      color: var(--paper);
+      font-family: var(--font-ui);
+      font-weight: 500;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 1;
+      text-decoration: none;
+      transition: background 0.3s var(--ease);
+    }
+    .share-open:hover { background: var(--sage-deep); }
+    .shop-share {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.7rem 1.1rem;
+      border-radius: 100px;
+      border: 1px solid rgba(111, 90, 63, 0.3);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--espresso);
+      font-family: var(--font-ui);
+      font-weight: 500;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .shop-share:hover { background: #fff; border-color: var(--cafe); }
+    .shop-share .shop-share-done { display: none; }
+    .shop-share.is-copied { color: var(--sage-deep); border-color: rgba(95, 109, 61, 0.55); }
+    .shop-share.is-copied .shop-share-done { display: inline; }
+    .share-downloads {
+      margin-top: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .share-downloads a {
+      color: var(--cafe-ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .share-downloads a:hover { color: var(--espresso); }
+    @media (max-width: 639px) {
+      .share-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      .share-card-qr { display: none; }
+      .share-actions { width: 100%; }
+    }

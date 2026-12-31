@@ -380,8 +380,12 @@ see § 5 for the steps once approved.
   Brand colours were removed because they didn't actually wire through to
   the CSS.
 - **Store** is off by default (`show_store=0`): `/store` and `/product/<id>`
-  301 to `/essentials`, which links out to Shopify/Etsy. Checkout records an
-  order as an enquiry (no payment processor). **Booking** is controlled by the
+  301 to `/essentials`, which links to Shopify and, when enabled, the on-site
+  store. Checkout records an order as an enquiry (no payment processor).
+  Share/QR controls live on `/essentials` (and admin settings) and point to
+  stable allowlisted routes: `/go/shopify` and `/go/store`, with cached
+  `/qr/shopify.svg|png` and `/qr/store.svg|png` images (plus per-product
+  `/qr/product/<id>.svg|png`). **Booking** is controlled by the
   `booking_enabled` setting.
 - Members sign up at `/account/signup`; accounts are created `invited` and
   become active after email confirmation (`/account/verify/<token>`).

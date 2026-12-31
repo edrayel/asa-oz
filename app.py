@@ -22,13 +22,13 @@ import threading
 import time
 import datetime
 from datetime import datetime as _dt
-from functools import wraps
-from urllib.parse import quote
+from functools import lru_cache, wraps
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 import itsdangerous
 import games
 import segno
-from markupsafe import Markup
+from markupsafe import Markup, escape
 from flask import (
     Flask, Response, abort, flash, jsonify, redirect, render_template, request, session, send_file, send_from_directory, url_for,
 )
@@ -120,26 +120,131 @@ def _b64(value):
 app.jinja_env.filters["b64"] = _b64
 
 
-def _qr_svg(url, dark="#2b2118", light="#ffffff"):
-    """Render a QR code for ``url`` as inline SVG markup.
+QR_DARK = "#2b2118"
+QR_LIGHT = "#ffffff"
+QR_BORDER = 4
+QR_SVG_SCALE = 6
+QR_PNG_SCALE = 10
+QR_CACHE_CONTROL = "public, max-age=604800, immutable"
+_UTM_VALUE_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
-    Used by the store and product templates to give a "scan to order" code that
-    deep-links to a product on a phone. Pure Python (segno), no native deps, so
-    it works in the slim Docker image and prints cleanly on a scan-to-order card.
-    """
-    if not url:
-        return Markup("")
+
+def _clean_http_url(raw):
+    """Return a trimmed http(s) URL, or "" for empty/invalid input."""
+    value = str(raw or "").strip()
+    if not value:
+        return ""
+    try:
+        parts = urlsplit(value)
+    except ValueError:
+        return ""
+    if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
+        return ""
+    return value
+
+
+def _setting_shopify_url(settings=None):
+    """The configured Shopify storefront URL, or "" when unset/invalid."""
+    settings = settings if settings is not None else db.get_settings()
+    raw = settings.get("shopify_url")
+    if raw is None:
+        raw = db.DEFAULT_SETTINGS.get("shopify_url", "")
+    return _clean_http_url(raw)
+
+
+def _truthy(value):
+    return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _store_enabled(settings=None):
+    settings = settings if settings is not None else db.get_settings()
+    return _truthy(settings.get("show_store", db.DEFAULT_SETTINGS.get("show_store", "0")))
+
+
+def _share_enabled(settings=None):
+    settings = settings if settings is not None else db.get_settings()
+    return _truthy(settings.get("share_qr_enabled", db.DEFAULT_SETTINGS.get("share_qr_enabled", "1")))
+
+
+def _share_destinations(settings=None):
+    """Available QR/share destinations: ['shopify'] and/or ['store']."""
+    settings = settings if settings is not None else db.get_settings()
+    if not _share_enabled(settings):
+        return []
+    out = []
+    if _setting_shopify_url(settings):
+        out.append("shopify")
+    if _store_enabled(settings):
+        out.append("store")
+    return out
+
+
+def _utm_value(name, default):
+    """Read and validate a campaign/medium query parameter."""
+    raw = (request.args.get(name) or default or "").strip()
+    if not _UTM_VALUE_RE.match(raw):
+        abort(400, "Invalid campaign parameter")
+    return raw
+
+
+def _with_utm(url, medium="link", campaign="shop"):
+    """Append/replace consistent UTM parameters on an http(s) URL."""
+    parts = urlsplit(url)
+    query = dict(parse_qsl(parts.query, keep_blank_values=True))
+    query.update({
+        "utm_source": "asa-oz.com",
+        "utm_medium": medium,
+        "utm_campaign": campaign,
+    })
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+
+
+@lru_cache(maxsize=128)
+def _qr_svg_bytes(url, label):
+    """Generate a cached SVG QR code with a 4-module quiet zone."""
     qr = segno.make(str(url), error="m")
-    svg = qr.svg_inline(scale=6, border=1, dark=dark, light=light)
-    # segno emits width/height but no viewBox, so CSS-scaling the SVG clips the
-    # modules. Inject a matching viewBox so the code scales to any box cleanly.
-    w, h = qr.symbol_size(scale=6, border=1)
-    svg = re.sub(r"<svg\b(?![^>]*viewBox)", f'<svg viewBox="0 0 {w} {h}"', svg, count=1)
-    return Markup(svg)
+    svg = qr.svg_inline(scale=QR_SVG_SCALE, border=QR_BORDER,
+                        dark=QR_DARK, light=QR_LIGHT)
+    w, h = qr.symbol_size(scale=QR_SVG_SCALE, border=QR_BORDER)
+    # segno emits width/height but no viewBox, so CSS-scaling the SVG would
+    # clip the modules. Inject a matching viewBox and accessible label.
+    svg = re.sub(r"<svg\b(?![^>]*viewBox)",
+                 f'<svg viewBox="0 0 {w} {h}"', svg, count=1)
+    label_attr = str(escape(label or "QR code"))
+    svg = re.sub(r"<svg\b", f'<svg role="img" aria-label="{label_attr}"',
+                 svg, count=1)
+    return svg
 
 
-# Templates call this to embed a QR code (returns trusted, generated SVG).
-app.jinja_env.globals["qr_svg"] = _qr_svg
+@lru_cache(maxsize=128)
+def _qr_png_bytes(url):
+    """Generate a cached PNG QR code with a 4-module quiet zone."""
+    qr = segno.make(str(url), error="m")
+    buf = io.BytesIO()
+    qr.save(buf, kind="png", scale=QR_PNG_SCALE, border=QR_BORDER,
+            dark=QR_DARK, light=QR_LIGHT)
+    return buf.getvalue()
+
+
+def _qr_response(url, ext, label, filename):
+    ext = (ext or "").lower()
+    if ext == "svg":
+        data = _qr_svg_bytes(url, label).encode("utf-8")
+        mimetype = "image/svg+xml"
+    elif ext == "png":
+        data = _qr_png_bytes(url)
+        mimetype = "image/png"
+    else:
+        abort(404)
+    resp = Response(data, mimetype=mimetype)
+    resp.headers["Cache-Control"] = QR_CACHE_CONTROL
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    if request.args.get("download") == "1":
+        safe_name = secure_filename(str(filename or "qr-code")) or "qr-code"
+        resp.headers["Content-Disposition"] = (
+            f'attachment; filename="{safe_name}.{ext}"'
+        )
+    return resp
 # Templates call this to render the CMS-managed Christmas deals modal.
 app.jinja_env.globals["christmas_config"] = lambda: _christmas_config()
 
@@ -521,10 +626,17 @@ def _flat_cms(page_name):
 @app.context_processor
 def inject_globals():
     request_path = request.path if request else "/"
+    settings_snapshot = _settings_snapshot()
+    share_destinations = _share_destinations(settings_snapshot)
     return {
         "base_url": BASE_URL,
         "today": _dt.now().strftime("%d %B %Y"),
-        "settings": _settings_snapshot(),
+        "settings": settings_snapshot,
+        "shopify_url": _setting_shopify_url(settings_snapshot),
+        "share_qr_enabled": _share_enabled(settings_snapshot),
+        "share_destinations": share_destinations,
+        "share_available": bool(share_destinations),
+        "onsite_store_available": _store_enabled(settings_snapshot),
         "cart_count": cart_count(),
         "cart_total": cart_total(),
         "cart_items": cart_contents(),
@@ -798,12 +910,65 @@ def sitemap():
 
 @app.route("/essentials")
 def essentials():
+    return render_template("essentials.html")
+
+
+@app.route("/go/<slug>")
+def go_redirect(slug):
+    """Stable, allowlisted outbound links used by share/QR codes.
+
+    Printed or shared QR codes point here, not at a changing storefront URL,
+    so the destination can move without reprinting. Only known slugs are
+    accepted — never an arbitrary URL from the query string.
+    """
+    if slug not in ("shopify", "store"):
+        abort(404)
     settings = db.get_settings()
-    return render_template(
-        "essentials.html",
-        shopify_url=settings.get("announcement_shopify_url") or db.DEFAULT_SETTINGS.get("announcement_shopify_url", ""),
-        etsy_url=settings.get("announcement_etsy_url") or db.DEFAULT_SETTINGS.get("announcement_etsy_url", ""),
-    )
+    if slug == "shopify":
+        target = _setting_shopify_url(settings)
+        if not target:
+            abort(404)
+    else:
+        if not _store_enabled(settings):
+            abort(404)
+        target = BASE_URL + url_for("store")
+    medium = _utm_value("utm_medium", "link")
+    campaign = _utm_value("utm_campaign", slug)
+    return redirect(_with_utm(target, medium, campaign), code=302)
+
+
+@app.route("/qr/<slug>.<ext>")
+def qr_image(slug, ext):
+    """Cached, allowlisted QR codes for the shop destinations."""
+    if slug not in ("shopify", "store"):
+        abort(404)
+    settings = db.get_settings()
+    if slug == "shopify" and not _setting_shopify_url(settings):
+        abort(404)
+    if slug == "store" and not _store_enabled(settings):
+        abort(404)
+    medium = _utm_value("utm_medium", "qr")
+    campaign = _utm_value("utm_campaign", slug)
+    url = BASE_URL + url_for("go_redirect", slug=slug,
+                             utm_medium=medium, utm_campaign=campaign)
+    label = ("QR code to shop on Shopify" if slug == "shopify"
+             else "QR code to open the Asa-OZ on-site store")
+    return _qr_response(url, ext, label, "asaoz-qr-%s" % slug)
+
+
+@app.route("/qr/product/<product_id>.<ext>")
+def qr_product_image(product_id, ext):
+    """Cached QR code for a single on-site product page."""
+    product = db.get_product(product_id)
+    if not product or _store_off():
+        abort(404)
+    medium = _utm_value("utm_medium", "qr")
+    campaign = _utm_value("utm_campaign", "product")
+    url = _with_utm(BASE_URL + url_for("product", product_id=product_id),
+                    medium, campaign)
+    return _qr_response(url, ext,
+                        "QR code for %s" % product.get("name", product_id),
+                        "asaoz-qr-product-%s" % product_id)
 
 
 @app.route("/store")
@@ -1135,7 +1300,7 @@ def journey_subscribe():
 # Cart and checkout are store surfaces: when the store is hidden they 404,
 # so nobody can order a shop that is not open yet.
 def _store_off():
-    return db.get_settings().get("show_store", "0") == "0"
+    return not _store_enabled()
 
 
 @app.route("/cart/drawer")
@@ -2382,23 +2547,24 @@ def _form_indexes(form, prefix):
 @csrf.require_csrf
 def admin_settings():
     if request.method == "POST":
-        boolean_keys = [k for k in db.DEFAULT_SETTINGS.keys()
-                        if k not in ("popup_image", "popup_delay",
-                                     "announcement_text", "announcement_shopify_url",
-                                     "announcement_etsy_url", "christmas_deals_config",
-                                     "social_instagram_url", "social_facebook_url",
-                                     "social_x_url", "social_tiktok_url",
-                                     "social_youtube_url", "social_linkedin_url")]
+        _current = db.get_settings()
+        text_keys = (
+            "popup_image", "popup_delay", "announcement_text", "shopify_url",
+            "christmas_deals_config", "social_instagram_url",
+            "social_facebook_url", "social_x_url", "social_tiktok_url",
+            "social_youtube_url", "social_linkedin_url",
+        )
+        boolean_keys = [k for k in db.DEFAULT_SETTINGS.keys() if k not in text_keys]
         mapping = {k: ("1" if k in request.form else "0") for k in boolean_keys}
         mapping["popup_image"] = (request.form.get("popup_image", "") or "").strip() \
             or db.DEFAULT_SETTINGS.get("popup_image", "")
         mapping["announcement_text"] = (request.form.get("announcement_text", "") or "").strip() \
             or db.DEFAULT_SETTINGS.get("announcement_text", "")
-        mapping["announcement_shopify_url"] = (request.form.get("announcement_shopify_url", "") or "").strip() \
-            or db.DEFAULT_SETTINGS.get("announcement_shopify_url", "")
-        mapping["announcement_etsy_url"] = (request.form.get("announcement_etsy_url", "") or "").strip() \
-            or db.DEFAULT_SETTINGS.get("announcement_etsy_url", "")
-        _current = db.get_settings()
+        shopify_raw = (request.form.get("shopify_url", "") or "").strip()
+        if shopify_raw and not _clean_http_url(shopify_raw):
+            flash("Shopify URL must start with http:// or https://; the previous value was kept.", "error")
+            shopify_raw = _current.get("shopify_url", db.DEFAULT_SETTINGS.get("shopify_url", ""))
+        mapping["shopify_url"] = shopify_raw
         for _key in ("social_instagram_url", "social_facebook_url", "social_x_url",
                      "social_tiktok_url", "social_youtube_url", "social_linkedin_url"):
             _raw = request.form.get(_key)

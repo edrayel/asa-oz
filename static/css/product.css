@@ -419,19 +419,37 @@
       display: flex;
       align-items: center;
       gap: 1rem;
-      margin-top: 1rem;
+      margin: 1rem 0 0;
       padding: 1rem 1.2rem;
       background: var(--cream);
       border: 1px solid rgba(111,90,63,0.22);
       border-radius: 16px;
     }
-    .product-qr-code { flex: none; line-height: 0; }
-    .product-qr-code svg { width: 92px; height: 92px; }
+    .product-qr-code {
+      flex: none;
+      width: 128px;
+      height: 128px;
+      display: block;
+      background: #fff;
+      padding: 0.3rem;
+      border-radius: 10px;
+    }
+    .product-qr-copy { min-width: 0; }
     .product-qr-hint {
       margin: 0;
       font-size: 0.85rem;
       line-height: 1.5;
       color: var(--ink);
+    }
+    .product-qr-downloads {
+      margin: 0.5rem 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .product-qr-downloads a {
+      color: var(--cafe-ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
     @media (max-width: 860px) {
       .product-detail { grid-template-columns: 1fr; gap: 1.6rem; }

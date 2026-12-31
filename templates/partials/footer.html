@@ -39,8 +39,8 @@
       <a href="{{ url_for('index') }}#testimonials">{{ cms_chrome.footer.testimonials }}</a>
       <a href="{{ url_for('account') if current_user else url_for('account_login') }}">{{ cms_chrome.footer.account if current_user else cms_chrome.footer.signin }}</a>
       <a href="{{ url_for('blog') }}">{{ cms_chrome.footer.blog }}</a>
-      {% if settings.get('announcement_shopify_url') %}<a href="{{ settings.get('announcement_shopify_url') }}" target="_blank" rel="noopener">{{ cms_chrome.footer.shopify }} &#8599;</a>{% endif %}
-      {% if settings.get('announcement_etsy_url') %}<a href="{{ settings.get('announcement_etsy_url') }}" target="_blank" rel="noopener">{{ cms_chrome.footer.etsy }} &#8599;</a>{% endif %}
+      {% if shopify_url %}<a href="{{ url_for('go_redirect', slug='shopify') }}" target="_blank" rel="noopener">{{ cms_chrome.footer.shopify }} &#8599;</a>{% endif %}
+      {% if share_available %}<a href="{{ url_for('essentials') }}#share">{{ cms_chrome.footer.share }}</a>{% endif %}
     </div>
   </div>
   <div class="footer-legal">

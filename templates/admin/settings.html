@@ -15,7 +15,7 @@
         ('show_signup','Hero email signup form','Show the email signup under the hero headline'),
         ('show_supporting','Supporting hero copy','Show the second hero paragraph'),
         ('show_faq_section','FAQ section','Show the short FAQ section'),
-        ('show_store','On-site store cart','Restore the on-site cart and checkout (off = /store redirects to the Essentials hub on Shopify/Etsy)'),
+        ('show_store','On-site store cart','Restore the on-site cart and checkout (off = /store redirects to the Essentials hub)'),
         ('show_testimonials','Testimonials','Show the testimonials section'),
         ('show_pricing','Membership pricing','Show the pricing table'),
         ('show_not_this','“What this is not” note','Show the disclaimer note in the hero'),
@@ -45,6 +45,40 @@
         <div class="control-label">Show prices<small>Show prices on the home teaser, store listings and product pages. Turn off to hide prices entirely</small></div>
         <input type="checkbox" name="show_prices" value="1" {% if settings.get('show_prices', '0') == '1' %}checked{% endif %} />
       </div>
+      <div class="control-row">
+        <div class="control-label">Shopify URL<small>Full https:// storefront URL. Used by the Shopify card, footer, announcement bar and share/QR links; empty hides the Shopify destination.</small></div>
+        <input type="text" name="shopify_url" value="{{ settings.get('shopify_url', '') }}" style="width:100%;max-width:420px;" inputmode="url" autocomplete="off" />
+      </div>
+      <div class="control-row">
+        <div class="control-label">Share &amp; QR codes<small>Show the share buttons and printable QR codes on the Essentials page. Works independently of the on-site cart; codes point to stable <code>/go/…</code> links.</small></div>
+        <input type="checkbox" name="share_qr_enabled" value="1" {% if settings.get('share_qr_enabled', '1') == '1' %}checked{% endif %} />
+      </div>
+      {% if shopify_url %}
+      <div class="control-row" style="align-items:flex-start;">
+        <div class="control-label">Shopify QR preview<small>Printed codes stay valid if the Shopify URL changes, because the code points at <code>/go/shopify</code>.</small></div>
+        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <img src="{{ url_for('qr_image', slug='shopify', ext='svg') }}" alt="QR code to open the Asa-OZ Shopify store" width="128" height="128" style="background:#fff;padding:6px;border-radius:10px;border:1px solid rgba(111,90,63,0.2);" />
+          <p style="margin:0; font-size:0.85rem; line-height:1.7;">
+            <a href="{{ url_for('qr_image', slug='shopify', ext='svg', download='1') }}">Download SVG</a><br />
+            <a href="{{ url_for('qr_image', slug='shopify', ext='png', download='1') }}">Download PNG</a><br />
+            <a href="{{ url_for('go_redirect', slug='shopify') }}" target="_blank" rel="noopener">Test link &#8599;</a>
+          </p>
+        </div>
+      </div>
+      {% endif %}
+      {% if onsite_store_available %}
+      <div class="control-row" style="align-items:flex-start;">
+        <div class="control-label">On-site store QR preview<small>Shown when the on-site cart is on; the code points at <code>/go/store</code>.</small></div>
+        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <img src="{{ url_for('qr_image', slug='store', ext='svg') }}" alt="QR code to open the on-site Asa-OZ store" width="128" height="128" style="background:#fff;padding:6px;border-radius:10px;border:1px solid rgba(111,90,63,0.2);" />
+          <p style="margin:0; font-size:0.85rem; line-height:1.7;">
+            <a href="{{ url_for('qr_image', slug='store', ext='svg', download='1') }}">Download SVG</a><br />
+            <a href="{{ url_for('qr_image', slug='store', ext='png', download='1') }}">Download PNG</a><br />
+            <a href="{{ url_for('go_redirect', slug='store') }}" target="_blank" rel="noopener">Test link &#8599;</a>
+          </p>
+        </div>
+      </div>
+      {% endif %}
     </div>
 
     <div class="card">
@@ -118,20 +152,12 @@
     <div class="card">
       <h2>Announcement bar</h2>
       <div class="control-row">
-        <div class="control-label">Show announcement bar<small>A dismissible strip above the header announcing the store is also on Shopify and Etsy</small></div>
+        <div class="control-label">Show announcement bar<small>A dismissible strip above the header announcing the store is on Shopify</small></div>
         <input type="checkbox" name="announcement_enabled" value="1" {% if settings.get('announcement_enabled', '0') == '1' %}checked{% endif %} />
       </div>
       <div class="control-row">
-        <div class="control-label">Announcement text<small>The sentence shown in the bar</small></div>
+        <div class="control-label">Announcement text<small>The sentence shown in the bar; the Shopify link comes from the Shopify URL above</small></div>
         <input type="text" name="announcement_text" value="{{ settings.get('announcement_text', '') }}" style="width:100%;max-width:520px;" />
-      </div>
-      <div class="control-row">
-        <div class="control-label">Shopify URL<small>Storefront link the bar points to</small></div>
-        <input type="text" name="announcement_shopify_url" value="{{ settings.get('announcement_shopify_url', '') }}" style="width:100%;max-width:420px;" />
-      </div>
-      <div class="control-row">
-        <div class="control-label">Etsy URL<small>Etsy shop link the bar points to</small></div>
-        <input type="text" name="announcement_etsy_url" value="{{ settings.get('announcement_etsy_url', '') }}" style="width:100%;max-width:420px;" />
       </div>
     </div>
 

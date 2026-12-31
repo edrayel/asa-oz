@@ -19,11 +19,18 @@
               <input type="hidden" name="id" value="{{ product.id }}" />
               <button type="submit" class="product-add-btn">{{ cms_store.add_to_cart }}</button>
             </form>
-            {% if product.type in ['virtual', 'digital', 'guide', 'download'] %}
-            <div class="product-qr">
-              <div class="product-qr-code">{{ qr_svg(base_url + url_for('product', product_id=product.id)) }}</div>
-              <p class="product-qr-hint">{{ cms_store.qr_hint | replace('{type}', product.type) }}</p>
-            </div>
+            {% if share_qr_enabled %}
+            <figure class="product-qr">
+              <img class="product-qr-code" src="{{ url_for('qr_product_image', product_id=product.id, ext='svg') }}" alt="{{ cms_store.qr_hint | replace('{type}', product.type) }}" width="128" height="128" loading="lazy" decoding="async" />
+              <figcaption class="product-qr-copy">
+                <p class="product-qr-hint">{{ cms_store.qr_hint | replace('{type}', product.type) }}</p>
+                <p class="product-qr-downloads">
+                  <a href="{{ url_for('qr_product_image', product_id=product.id, ext='svg', download='1') }}">SVG</a>
+                  <span aria-hidden="true">·</span>
+                  <a href="{{ url_for('qr_product_image', product_id=product.id, ext='png', download='1') }}">PNG</a>
+                </p>
+              </figcaption>
+            </figure>
             {% endif %}
           </div>
         </div>

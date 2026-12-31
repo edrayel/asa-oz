@@ -35,7 +35,7 @@ gunicorn --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 120 app:app
 | Deploy | VPS (`Dockerfile`, `docker-compose.yml`, Traefik, `asaoz_mcp/docker-compose.traefik.yml`) |
 | Mail | Zoho Mail over SMTP (`mailer.py`); optional Zoho/ZeptoMail REST path (`ZOHO_ACCESS_TOKEN`) |
 | Media | Local uploads under `UPLOAD_DIR`, Google Drive (browse/link/import + disk cache), Google Photos Picker import |
-| Payments | None — checkout records orders as enquiries; the on-site store is off by default (`show_store=0`), `/store` and `/product/<id>` 301 to `/essentials` with Shopify/Etsy links |
+| Payments | None — checkout records orders as enquiries; the on-site store is off by default (`show_store=0`), `/store` and `/product/<id>` 301 to `/essentials` with Shopify and on-site share/QR links |
 | Content | CMS (`cms.py`), stories/blog, dynamic pages, testimonials, listening room, redemption codes, Sudoku |
 | Automation | JSON REST API `/api/v1`, OpenAPI 3.0.3, MCP server `asaoz_mcp/`, outbound webhooks (`webhooks.py`) |
 | Protection | `nh3` sanitising, ALTCHA proof-of-work captcha, CSRF, five-role permissions, rate limits, content versioning |

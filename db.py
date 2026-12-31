@@ -251,10 +251,10 @@ DEFAULT_SETTINGS = {
     "show_signup": "1",
     "show_supporting": "1",
     "show_faq_section": "1",
-    # On-site store (cart/checkout). Off by default: the shop now runs on
-    # Shopify and Etsy, and /store and /product/<id> redirect to the
-    # /essentials hub. "1" restores the on-site cart pages. Applies to every
-    # fresh database.
+    # On-site store (cart/checkout). Off by default: the shop runs on Shopify
+    # alongside the on-site store, and /store and /product/<id> redirect to
+    # the /essentials hub until this is turned on. Applies to every fresh
+    # database.
     "show_store": "0",
     "simple_mode": "0",
     "show_not_this": "0",
@@ -287,15 +287,19 @@ DEFAULT_SETTINGS = {
     "popup_enabled": "0",
     "popup_image": "/images/social-posts/thanksgiving-post-asaoz-20261126.jpg",
     "popup_delay": "2",
+    # Shopify storefront destination. Used by the store hub, footer, share/QR
+    # destinations and the stable /go/shopify redirect. Must be an http(s) URL;
+    # an empty or invalid value hides the Shopify destination.
+    "shopify_url": "https://asaoz.myshopify.com",
+    # Share and QR controls are independent of the on-site store toggle, so the
+    # Shopify QR can be shown even when the on-site cart is off.
+    "share_qr_enabled": "1",
     # Site-wide announcement bar. Off by default: the top strip above the
     # flash-sale banner is retired unless re-enabled. "1" shows a dismissible
-    # strip above the header announcing the store is also on Shopify and Etsy.
-    # The text and the two storefront URLs are editable here (these are
-    # text/URL keys, not toggles).
+    # strip above the header announcing the store is on Shopify. The text is
+    # editable here; its storefront link comes from shopify_url.
     "announcement_enabled": "0",
-    "announcement_text": "The Asa-OZ™ store is now also on Shopify and Etsy.",
-    "announcement_shopify_url": "https://asaoz.myshopify.com",
-    "announcement_etsy_url": "https://www.etsy.com/shop/AsaOZTravelEssential",
+    "announcement_text": "The Asa-OZ™ store is now on Shopify.",
     # Social profile links, one per platform. Empty by default: the icon is
     # hidden until an admin sets a full http(s) URL. "#" or any non-http(s)
     # value also hides it. These are URL keys, not toggles.
@@ -564,6 +568,42 @@ def init_db():
     for key, value in DEFAULT_SETTINGS.items():
         conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", (key, value))
 
+    # Etsy is retired. Carry an existing Shopify announcement URL into the
+    # dedicated shopify_url setting, refresh the old default announcement copy
+    # if it was never edited, then drop the retired keys. An edited value is
+    # preserved so owner choices are never lost.
+    old_announcement_url = conn.execute(
+        "SELECT value FROM settings WHERE key = 'announcement_shopify_url'"
+    ).fetchone()
+    current_shopify = conn.execute(
+        "SELECT value FROM settings WHERE key = 'shopify_url'"
+    ).fetchone()
+    if old_announcement_url is not None and str(old_announcement_url["value"]).strip():
+        if current_shopify is None or str(current_shopify["value"]).strip() in (
+            "", DEFAULT_SETTINGS["shopify_url"]
+        ):
+            conn.execute(
+                "UPDATE settings SET value = ? WHERE key = 'shopify_url'",
+                (str(old_announcement_url["value"]).strip(),),
+            )
+    row = conn.execute(
+        "SELECT value FROM settings WHERE key = 'announcement_text'"
+    ).fetchone()
+    if row is not None and "etsy" in str(row["value"]).lower():
+        cleaned = str(row["value"])
+        for phrase in ("Shopify and Etsy", "Shopify & Etsy", "Shopify or Etsy"):
+            cleaned = cleaned.replace(phrase, "Shopify")
+        if "etsy" in cleaned.lower():
+            cleaned = DEFAULT_SETTINGS["announcement_text"]
+        conn.execute(
+            "UPDATE settings SET value = ? WHERE key = 'announcement_text'",
+            (cleaned,),
+        )
+    conn.execute(
+        "DELETE FROM settings WHERE key IN "
+        "('announcement_shopify_url', 'announcement_etsy_url')"
+    )
+
     # Retired settings: price_public duplicated show_prices, and price_free_first /
     # price_commitment were never wired to anything. Fold the price_public choice
     # into show_prices, then drop all three keys.
@@ -591,6 +631,127 @@ def init_db():
                 "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
                 "WHERE page = 'sitewide' AND section = 'site'",
                 (json.dumps(content),),
+            )
+
+    # Etsy retirement for stored CMS defaults: only replace rows still holding
+    # the previous default strings; edited copy is left alone. Retired Etsy
+    # fields are dropped from the store section.
+    etsy_cms_refreshes = [
+        ("store", "store", {
+            "hero_lede": (
+                "Merchandise, travel accessories, journals and keepsakes from the places we go. Our shop now runs on Shopify and Etsy — choose where to buy below.",
+                "Merchandise, travel accessories, journals and keepsakes from the places we go. Shop on Shopify or in our on-site store — choose where to buy below.",
+            ),
+            "essentials_note": (
+                "Our shop now runs on Shopify and Etsy, where you can pay securely and check out in the usual way. Choose where to browse:",
+                "Shop securely on Shopify or in our on-site store. Choose where to browse:",
+            ),
+            "essentials_footnote": (
+                "Both shops open in a new tab. Members: offers and member pricing are announced to Collective members by email and in the member area.",
+                "Shopify opens in a new tab. Members: offers and member pricing are announced to Collective members by email and in the member area.",
+            ),
+            "qr_hint": (
+                "Scan to open this {type} product on your phone and order in seconds.",
+                "Scan to open this {type} product on your phone.",
+            ),
+        }),
+        ("discover", "cta", {
+            "body": (
+                "Browse Essentials on Shopify and Etsy for digital products, or join the Collective for member pricing and exclusive content.",
+                "Browse Essentials on Shopify or in our on-site store, or join the Collective for member pricing and exclusive content.",
+            ),
+        }),
+        ("member", "redeem", {
+            "lede": (
+                "Enter the code from your Etsy purchase to unlock the members' lounge.",
+                "Enter the code from your Asa-OZ purchase to unlock the members' lounge.",
+            ),
+        }),
+    ]
+    for page, section, replacements in etsy_cms_refreshes:
+        row = conn.execute(
+            "SELECT content FROM page_sections WHERE page = ? AND section = ?",
+            (page, section),
+        ).fetchone()
+        if not row:
+            continue
+        content = json.loads(row["content"] or "{}")
+        changed = False
+        for field, (old, new) in replacements.items():
+            if content.get(field) == old:
+                content[field] = new
+                changed = True
+        if page == "store" and section == "store":
+            for retired in ("etsy_badge", "etsy_heading", "etsy_body", "etsy_button"):
+                if retired in content:
+                    del content[retired]
+                    changed = True
+        if changed:
+            conn.execute(
+                "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
+                "WHERE page = ? AND section = ?",
+                (json.dumps(content), page, section),
+            )
+    row = conn.execute(
+        "SELECT content FROM page_sections WHERE page = 'chrome' AND section = 'footer'"
+    ).fetchone()
+    if row:
+        content = json.loads(row["content"] or "{}")
+        if "etsy" in content:
+            del content["etsy"]
+            conn.execute(
+                "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
+                "WHERE page = 'chrome' AND section = 'footer'",
+                (json.dumps(content),),
+            )
+
+    # Legal and privacy copy stored in the database can still mention the
+    # retired Etsy storefront even when the template defaults are clean. Apply
+    # only the exact legacy sentences, leaving any custom wording intact.
+    etsy_text_replacements = [
+        (
+            "Pre-order and marketplace items follow the checkout terms of the "
+            "storefront where purchased (such as Shopify or Etsy).",
+            "Pre-order and marketplace items follow the checkout terms of the "
+            "storefront where purchased (such as Shopify or the on-site store).",
+        ),
+        (
+            "We also link to external storefronts on Shopify (asaoz.myshopify.com) "
+            "and Etsy (AsaOZTravelEssential); transactions and data collected "
+            "directly on those marketplaces are governed by their respective "
+            "privacy notices.",
+            "We also link to our Shopify store (asaoz.myshopify.com); transactions "
+            "and data collected directly on Shopify are governed by its privacy "
+            "notice.",
+        ),
+    ]
+
+    def _scrub_etsy(value):
+        if isinstance(value, str):
+            for old, new in etsy_text_replacements:
+                value = value.replace(old, new)
+            return value
+        if isinstance(value, list):
+            return [_scrub_etsy(item) for item in value]
+        if isinstance(value, dict):
+            return {k: _scrub_etsy(v) for k, v in value.items()}
+        return value
+
+    rows = conn.execute(
+        "SELECT page, section, content FROM page_sections "
+        "WHERE lower(content) LIKE '%etsy%'"
+    ).fetchall()
+    for page, section, raw in rows:
+        try:
+            content = json.loads(raw or "{}")
+        except (TypeError, ValueError):
+            continue
+        cleaned = _scrub_etsy(content)
+        if cleaned != content:
+            conn.execute(
+                "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
+                "WHERE page = ? AND section = ?",
+                (json.dumps(cleaned), page, section),
             )
     conn.commit()
 

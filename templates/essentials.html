@@ -16,18 +16,83 @@
             <span class="badge" style="background:var(--sage-deep); color:var(--paper);">{{ cms_store.shopify_badge }}</span>
             <h2 style="margin:1rem 0 0.5rem;">{{ cms_store.shopify_heading }}</h2>
             <p style="color:var(--muted); line-height:1.55;">{{ cms_store.shopify_body }}</p>
-            <p style="margin-top:1.25rem;"><a class="add-btn" style="display:inline-block; text-decoration:none;" href="{{ shopify_url }}" target="_blank" rel="noopener">{{ cms_store.shopify_button }} &#8599;</a></p>
+            <p style="margin-top:1.25rem;"><a class="add-btn" style="display:inline-block; text-decoration:none;" href="{{ url_for('go_redirect', slug='shopify') }}" target="_blank" rel="noopener">{{ cms_store.shopify_button }} &#8599;</a></p>
           </div>
           {% endif %}
-          {% if etsy_url %}
+          {% if onsite_store_available %}
           <div class="store-card reveal" style="padding:2rem;">
-            <span class="badge" style="background:var(--cafe); color:var(--paper);">{{ cms_store.etsy_badge }}</span>
-            <h2 style="margin:1rem 0 0.5rem;">{{ cms_store.etsy_heading }}</h2>
-            <p style="color:var(--muted); line-height:1.55;">{{ cms_store.etsy_body }}</p>
-            <p style="margin-top:1.25rem;"><a class="add-btn" style="display:inline-block; text-decoration:none;" href="{{ etsy_url }}" target="_blank" rel="noopener">{{ cms_store.etsy_button }} &#8599;</a></p>
+            <span class="badge" style="background:var(--cafe); color:var(--paper);">{{ cms_store.onsite_badge }}</span>
+            <h2 style="margin:1rem 0 0.5rem;">{{ cms_store.onsite_heading }}</h2>
+            <p style="color:var(--muted); line-height:1.55;">{{ cms_store.onsite_body }}</p>
+            <p style="margin-top:1.25rem;"><a class="add-btn" style="display:inline-block; text-decoration:none;" href="{{ url_for('store') }}">{{ cms_store.onsite_button }} &#8594;</a></p>
           </div>
           {% endif %}
         </div>
         <p class="reveal" style="text-align:center; color:var(--muted); max-width:640px; margin:2rem auto 0; padding:0 1.5rem;">{{ cms_store.essentials_footnote }}</p>
       </section>
+
+      {% if share_available %}
+      <section class="page-section essentials-share" id="share" aria-labelledby="shareHeading">
+        <div class="essentials-share-inner">
+          <h2 class="share-heading reveal" id="shareHeading">{{ cms_store.share_heading }}</h2>
+          <p class="share-lede reveal">{{ cms_store.share_body }}</p>
+          <div class="share-grid">
+            {% if 'shopify' in share_destinations %}
+            <article class="share-card reveal" aria-labelledby="shareShopifyHeading">
+              <div class="share-card-qr">
+                <img src="{{ url_for('qr_image', slug='shopify', ext='svg') }}" alt="{{ cms_store.share_shopify_alt }}" width="168" height="168" loading="lazy" decoding="async" />
+              </div>
+              <div class="share-card-body">
+                <h3 id="shareShopifyHeading">{{ cms_store.share_shopify_heading }}</h3>
+                <p class="share-card-copy">{{ cms_store.share_shopify_body }}</p>
+                <div class="share-actions">
+                  <a class="share-open" href="{{ url_for('go_redirect', slug='shopify') }}" target="_blank" rel="noopener">{{ cms_store.share_open_label }} &#8599;</a>
+                  <button type="button" class="shop-share"
+                          data-share-url="{{ base_url }}{{ url_for('go_redirect', slug='shopify') }}"
+                          data-share-title="Asa-OZ™ Shopify store"
+                          data-share-label="{{ cms_store.share_shopify_button }}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span>{{ cms_store.share_shopify_button }}</span>
+                    <span class="shop-share-done" aria-hidden="true">✓</span>
+                  </button>
+                </div>
+                <p class="share-downloads">
+                  <a href="{{ url_for('qr_image', slug='shopify', ext='svg', download='1') }}">Download SVG</a>
+                  <span aria-hidden="true">·</span>
+                  <a href="{{ url_for('qr_image', slug='shopify', ext='png', download='1') }}">PNG</a>
+                </p>
+              </div>
+            </article>
+            {% endif %}
+            {% if 'store' in share_destinations %}
+            <article class="share-card reveal" aria-labelledby="shareOnsiteHeading">
+              <div class="share-card-qr">
+                <img src="{{ url_for('qr_image', slug='store', ext='svg') }}" alt="{{ cms_store.share_onsite_alt }}" width="168" height="168" loading="lazy" decoding="async" />
+              </div>
+              <div class="share-card-body">
+                <h3 id="shareOnsiteHeading">{{ cms_store.share_onsite_heading }}</h3>
+                <p class="share-card-copy">{{ cms_store.share_onsite_body }}</p>
+                <div class="share-actions">
+                  <a class="share-open" href="{{ url_for('go_redirect', slug='store') }}" target="_blank" rel="noopener">{{ cms_store.share_open_label }} &#8599;</a>
+                  <button type="button" class="shop-share"
+                          data-share-url="{{ base_url }}{{ url_for('go_redirect', slug='store') }}"
+                          data-share-title="Asa-OZ™ on-site store"
+                          data-share-label="{{ cms_store.share_onsite_button }}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span>{{ cms_store.share_onsite_button }}</span>
+                    <span class="shop-share-done" aria-hidden="true">✓</span>
+                  </button>
+                </div>
+                <p class="share-downloads">
+                  <a href="{{ url_for('qr_image', slug='store', ext='svg', download='1') }}">Download SVG</a>
+                  <span aria-hidden="true">·</span>
+                  <a href="{{ url_for('qr_image', slug='store', ext='png', download='1') }}">PNG</a>
+                </p>
+              </div>
+            </article>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
 {% endblock %}

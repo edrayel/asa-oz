@@ -23,6 +23,7 @@ import os
 import re
 import tempfile
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 _TMP = tempfile.mkdtemp(prefix="asaoz-smoke-")
 os.environ["SECRET_KEY"] = "smoke-test-key-not-a-real-secret"
@@ -243,8 +244,8 @@ class PublicPagesRender(unittest.TestCase):
 
     def test_retired_store_redirects_to_the_essentials_hub(self):
         """With the on-site store off (the default), /store and product URLs
-        301 to /essentials, the hub links out to Shopify and Etsy, and no
-        flat /store link survives in the rendered navigation."""
+        301 to /essentials, the hub links out to Shopify and share/QR
+        controls, and no flat /store link survives in the rendered navigation."""
         client = flask_app.test_client()
         for path in ("/store", "/product/1"):
             with self.subTest(path=path):
@@ -254,10 +255,13 @@ class PublicPagesRender(unittest.TestCase):
         hub = client.get("/essentials")
         self.assertEqual(hub.status_code, 200)
         body = hub.get_data(as_text=True)
-        self.assertIn(database.DEFAULT_SETTINGS["announcement_shopify_url"], body)
-        self.assertIn(database.DEFAULT_SETTINGS["announcement_etsy_url"], body)
+        self.assertIn(database.DEFAULT_SETTINGS["shopify_url"], body)
+        self.assertIn("/go/shopify", body)
+        self.assertIn("/qr/shopify.svg", body)
         self.assertIn('href="/essentials"', body)
         self.assertNotIn('href="/store"', body)
+        self.assertNotIn("etsy.com", body.lower())
+        self.assertNotIn('id="scanModal"', body)
         # The header call button is the plain-English "Talk to us" request form.
         self.assertIn("Talk to us", body)
         self.assertNotIn("Book a discovery call", body)
@@ -439,6 +443,206 @@ class SocialLinksSettings(unittest.TestCase):
         self.assertEqual(labels.count("Instagram"), 3)
         self.assertNotIn("Facebook", labels)
         self.assertNotIn("X", labels)
+
+
+class ShareAndQr(unittest.TestCase):
+    """Shopify and on-site store share/QR behavior.
+
+    QR and share controls are configured from settings and are independent of
+    the legacy on-site cart toggle. Destinations are allowlisted; user input
+    never supplies a URL.
+    """
+
+    KEYS = ("show_store", "share_qr_enabled", "shopify_url")
+
+    def setUp(self):
+        flask_app.config["TESTING"] = True
+        self.client = flask_app.test_client()
+        current = database.get_settings()
+        self._all_saved = dict(current)
+        self.saved = {k: current.get(k, database.DEFAULT_SETTINGS.get(k, "")) for k in self.KEYS}
+        self.addCleanup(self._restore_settings)
+
+    def tearDown(self):
+        self._restore_settings()
+
+    def _restore_settings(self):
+        if getattr(self, "_restored", False):
+            return
+        self._restored = True
+        database.set_settings(self._all_saved)
+
+    def _set(self, **values):
+        merged = {k: values.get(k, self.saved[k]) for k in self.KEYS}
+        database.set_settings(merged)
+
+    def test_shopify_redirect_adds_utm_and_is_allowlisted(self):
+        self._set(show_store="0", share_qr_enabled="1",
+                  shopify_url="https://shop.example/store?ref=home")
+        response = self.client.get("/go/shopify")
+        self.assertEqual(response.status_code, 302)
+        parts = urlsplit(response.location)
+        self.assertEqual(parts.scheme, "https")
+        self.assertEqual(parts.netloc, "shop.example")
+        self.assertEqual(parts.path, "/store")
+        query = parse_qs(parts.query)
+        self.assertEqual(query.get("ref"), ["home"])
+        self.assertEqual(query.get("utm_source"), ["asa-oz.com"])
+        self.assertEqual(query.get("utm_medium"), ["link"])
+        self.assertEqual(query.get("utm_campaign"), ["shopify"])
+
+        custom = self.client.get("/go/shopify?utm_medium=qr&utm_campaign=poster")
+        self.assertEqual(custom.status_code, 302)
+        query = parse_qs(urlsplit(custom.location).query)
+        self.assertEqual(query.get("utm_medium"), ["qr"])
+        self.assertEqual(query.get("utm_campaign"), ["poster"])
+
+        for bad in ("/go/unknown", "/go/https://evil.example", "/go/../admin"):
+            with self.subTest(path=bad):
+                self.assertEqual(self.client.get(bad).status_code, 404)
+        self.assertEqual(self.client.get("/go/shopify?utm_medium=bad%20value").status_code, 400)
+
+    def test_empty_or_invalid_shopify_url_hides_destination(self):
+        self._set(show_store="0", share_qr_enabled="1", shopify_url="")
+        self.assertEqual(self.client.get("/go/shopify").status_code, 404)
+        self.assertEqual(self.client.get("/qr/shopify.svg").status_code, 404)
+        body = self.client.get("/essentials").get_data(as_text=True)
+        self.assertNotIn("/go/shopify", body)
+        self.assertNotIn("/qr/shopify.svg", body)
+
+        self._set(shopify_url="javascript:alert(1)")
+        self.assertEqual(self.client.get("/go/shopify").status_code, 404)
+        self.assertEqual(self.client.get("/qr/shopify.svg").status_code, 404)
+
+    def test_qr_endpoints_return_cached_accessible_images(self):
+        self._set(show_store="0", share_qr_enabled="1",
+                  shopify_url="https://asaoz.myshopify.com")
+        svg = self.client.get("/qr/shopify.svg")
+        self.assertEqual(svg.status_code, 200)
+        self.assertEqual(svg.mimetype, "image/svg+xml")
+        self.assertIn("immutable", svg.headers.get("Cache-Control", ""))
+        text = svg.get_data(as_text=True)
+        self.assertIn("<svg", text)
+        self.assertIn("viewBox=", text)
+        self.assertIn('role="img"', text)
+        self.assertIn('aria-label="QR code to shop on Shopify"', text)
+        self.assertIn('fill="#fff"', text)
+
+        png = self.client.get("/qr/shopify.png")
+        self.assertEqual(png.status_code, 200)
+        self.assertEqual(png.mimetype, "image/png")
+        self.assertTrue(png.data.startswith(b"\x89PNG\r\n\x1a\n"))
+
+        download = self.client.get("/qr/shopify.svg?download=1")
+        self.assertEqual(download.status_code, 200)
+        self.assertIn("attachment", download.headers.get("Content-Disposition", ""))
+        self.assertIn("asaoz-qr-shopify.svg", download.headers.get("Content-Disposition", ""))
+
+        for bad in ("/qr/shopify.gif", "/qr/nope.svg", "/qr/nope.png"):
+            with self.subTest(path=bad):
+                self.assertEqual(self.client.get(bad).status_code, 404)
+
+    def test_share_controls_work_without_onsite_store(self):
+        self._set(show_store="0", share_qr_enabled="1",
+                  shopify_url="https://asaoz.myshopify.com")
+        body = self.client.get("/essentials").get_data(as_text=True)
+        self.assertIn('id="share"', body)
+        self.assertIn("/qr/shopify.svg", body)
+        self.assertIn('class="shop-share"', body)
+        self.assertIn("data-share-url=", body)
+        self.assertNotIn("/qr/store.svg", body)
+        self.assertNotIn("Browse the on-site store", body)
+
+        self._set(share_qr_enabled="0")
+        body = self.client.get("/essentials").get_data(as_text=True)
+        self.assertNotIn('id="share"', body)
+        self.assertNotIn("/qr/shopify.svg", body)
+
+    def test_onsite_store_card_and_product_qr_when_enabled(self):
+        self._set(show_store="1", share_qr_enabled="1",
+                  shopify_url="https://asaoz.myshopify.com")
+        product_id = "share-test-product"
+        self.addCleanup(database.delete_product, product_id)
+        database.save_product({
+            "id": product_id,
+            "name": "Share Test Product",
+            "type": "physical",
+            "price": 12,
+            "desc": "A physical product used to exercise QR markup.",
+            "active": 1,
+            "offering": "essentials",
+        })
+
+        body = self.client.get("/essentials").get_data(as_text=True)
+        self.assertIn("/qr/store.svg", body)
+        self.assertIn("/go/store", body)
+        self.assertIn("On-site store", body)
+
+        store_redirect = self.client.get("/go/store")
+        self.assertEqual(store_redirect.status_code, 302)
+        self.assertIn("/store", store_redirect.location)
+        self.assertEqual(self.client.get("/qr/store.svg").status_code, 200)
+        self.assertEqual(self.client.get("/qr/store.png").status_code, 200)
+
+        # Product QR is no longer limited to digital/virtual product types.
+        page = self.client.get("/product/%s" % product_id)
+        self.assertEqual(page.status_code, 200)
+        html = page.get_data(as_text=True)
+        self.assertIn("/qr/product/%s.svg" % product_id, html)
+        product_svg = self.client.get("/qr/product/%s.svg" % product_id)
+        self.assertEqual(product_svg.status_code, 200)
+        self.assertIn("QR code for Share Test Product",
+                      product_svg.get_data(as_text=True))
+        self.assertEqual(self.client.get("/qr/product/%s.png" % product_id).status_code, 200)
+
+        self._set(show_store="0")
+        self.assertEqual(self.client.get("/go/store").status_code, 404)
+        self.assertEqual(self.client.get("/qr/store.svg").status_code, 404)
+        self.assertEqual(self.client.get("/qr/product/%s.svg" % product_id).status_code, 404)
+
+    def test_admin_settings_expose_share_preview_and_reject_bad_url(self):
+        sign_in(self.client)
+        page = self.client.get("/admin/settings")
+        self.assertEqual(page.status_code, 200)
+        html = page.get_data(as_text=True)
+        self.assertIn("Share &amp; QR codes", html)
+        self.assertIn("Shopify QR preview", html)
+        self.assertIn("/qr/shopify.svg", html)
+        self.assertIn("Download PNG", html)
+        self.assertNotIn("etsy", html.lower())
+
+        self._set(show_store="0", share_qr_enabled="1",
+                  shopify_url="https://asaoz.myshopify.com")
+        token = csrf_token(self.client, "/admin/settings")
+        saved = self.client.post("/admin/settings", data={
+            "_csrf": token,
+            "shopify_url": "https://new-shop.example/",
+            "share_qr_enabled": "1",
+            "show_store": "0",
+        })
+        self.assertEqual(saved.status_code, 302)
+        self.assertEqual(database.get_settings().get("shopify_url"),
+                         "https://new-shop.example/")
+
+        token = csrf_token(self.client, "/admin/settings")
+        saved = self.client.post("/admin/settings", data={
+            "_csrf": token,
+            "shopify_url": "javascript:alert(1)",
+            "share_qr_enabled": "1",
+            "show_store": "0",
+        })
+        self.assertEqual(saved.status_code, 302)
+        self.assertEqual(database.get_settings().get("shopify_url"),
+                         "https://new-shop.example/")
+
+    def test_no_etsy_remains_in_active_site_code_or_templates(self):
+        for key in database.DEFAULT_SETTINGS:
+            self.assertNotIn("etsy", key.lower())
+        for rel in ("templates/essentials.html", "templates/base.html",
+                    "templates/partials/footer.html", "templates/admin/settings.html"):
+            with open(os.path.join(os.path.dirname(TEMPLATE_ROOT), rel),
+                      encoding="utf-8") as fh:
+                self.assertNotIn("etsy", fh.read().lower(), rel)
 
 
 class TemplateIntegrity(unittest.TestCase):

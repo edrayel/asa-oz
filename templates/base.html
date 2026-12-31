@@ -28,7 +28,7 @@
     {% set _u = (settings.get(_k, '') or '')|trim %}
     {% if _u.startswith('http://') or _u.startswith('https://') %}{% set _ns.vals = _ns.vals + [_u] %}{% endif %}
   {% endfor %}
-  {% set same_as = (_ns.vals + [settings.get('announcement_shopify_url', ''), settings.get('announcement_etsy_url', '')]) | reject('equalto', '') | unique | list %}
+  {% set same_as = (_ns.vals + [shopify_url]) | reject('equalto', '') | unique | list %}
   <script type="application/ld+json">
   {{ {
     "@context": "https://schema.org",
@@ -116,8 +116,7 @@
   <aside class="announcement-bar" id="announcementBar" role="region" aria-label="Store announcement">
     <p class="announcement-text">{{ settings.get('announcement_text') }}</p>
     <nav class="announcement-links" aria-label="Also available on">
-      {% if settings.get('announcement_shopify_url') %}<a class="announcement-link" href="{{ settings.get('announcement_shopify_url') }}" target="_blank" rel="noopener">Shopify</a>{% endif %}
-      {% if settings.get('announcement_etsy_url') %}<a class="announcement-link" href="{{ settings.get('announcement_etsy_url') }}" target="_blank" rel="noopener">Etsy</a>{% endif %}
+      {% if shopify_url %}<a class="announcement-link" href="{{ url_for('go_redirect', slug='shopify') }}" target="_blank" rel="noopener">Shopify</a>{% endif %}
     </nav>
     <button class="announcement-close" id="announcementClose" type="button" aria-label="Dismiss announcement">&times;</button>
   </aside>
@@ -155,17 +154,6 @@
   </div>
 
   <button class="back-to-top" id="backToTop" aria-label="Back to top" type="button">&#8593;</button>
-
-  {% if settings.get('show_store', '0') == '1' %}
-  <aside class="scan-modal" id="scanModal" role="dialog" aria-label="Scan to order">
-    <button class="scan-modal-close" id="scanModalClose" type="button" aria-label="Dismiss scan to order">&times;</button>
-    <div class="scan-modal-code">{{ qr_svg(base_url + url_for('store')) }}</div>
-    <div class="scan-modal-copy">
-      <h2>Scan to order</h2>
-      <p>Point your camera at the code to open the store on your phone and check out in seconds. Digital downloads are delivered instantly.</p>
-    </div>
-  </aside>
-  {% endif %}
 
   {% if settings.get('show_store', '0') == '1' %}
   {% include "partials/cart_overlay.html" %}
@@ -230,8 +218,7 @@
       </div>
       <div class="xmas-cta-row">
         <a class="xmas-cta" href="{{ url_for('essentials') }}">Shop Essentials</a>
-        {% if settings.get('announcement_shopify_url') %}<a class="xmas-cta xmas-cta-outline" href="{{ settings.get('announcement_shopify_url') }}" target="_blank" rel="noopener">Shopify</a>{% endif %}
-        {% if settings.get('announcement_etsy_url') %}<a class="xmas-cta xmas-cta-outline" href="{{ settings.get('announcement_etsy_url') }}" target="_blank" rel="noopener">Etsy</a>{% endif %}
+        {% if shopify_url %}<a class="xmas-cta xmas-cta-outline" href="{{ url_for('go_redirect', slug='shopify') }}" target="_blank" rel="noopener">Shopify</a>{% endif %}
       </div>
     </div>
   </div>
@@ -241,22 +228,6 @@
 
   <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/autogrow.js') }}" defer></script>
-  {% if settings.get('show_store', '0') == '1' %}
-  <script>
-  (function(){
-    var modal = document.getElementById('scanModal');
-    if (!modal) return;
-    var dismissed = false;
-    try { dismissed = localStorage.getItem('asaoz_scan_dismissed') === '1'; } catch (e) {}
-    if (dismissed) { modal.parentNode.removeChild(modal); return; }
-    var btn = document.getElementById('scanModalClose');
-    if (btn) btn.addEventListener('click', function(){
-      modal.parentNode.removeChild(modal);
-      try { localStorage.setItem('asaoz_scan_dismissed', '1'); } catch (e) {}
-    });
-  })();
-  </script>
-  {% endif %}
   {% if settings.get('announcement_enabled', '0') == '1' and settings.get('announcement_text') %}
   <script>
   (function(){

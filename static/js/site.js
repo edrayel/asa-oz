@@ -360,7 +360,7 @@
 
   // ---- Story card share / copy link ----
   (function () {
-    var buttons = document.querySelectorAll('.blog-share');
+    var buttons = document.querySelectorAll('.blog-share, .shop-share');
     if (!buttons.length) return;
     var status = document.getElementById('shareStatus');
     var timers = new WeakMap();

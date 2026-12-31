@@ -898,7 +898,7 @@ html {
 .cookie-bar .ck-accept:hover { background: var(--sage-deep); }
 .cookie-bar.is-hidden { display: none; }
 
-/* ---------- Announcement Bar (store on Shopify & Etsy) ---------- */
+/* ---------- Announcement Bar (store on Shopify) ---------- */
 .announcement-bar {
   position: relative;
   z-index: 45;
@@ -1053,69 +1053,6 @@ html {
 @media (max-width: 560px) {
   .flash-countdown .fc-unit { min-width: 2rem; }
   .flash-countdown .fc-unit .n { font-size: 1.25rem; }
-}
-
-/* ---------- Scan-to-order floating modal (global, bottom-right) ---------- */
-.scan-modal {
-  position: fixed;
-  z-index: 41;
-  right: clamp(0.8rem, 3vw, 1.6rem);
-  bottom: clamp(0.8rem, 3vw, 1.6rem);
-  width: min(20rem, calc(100vw - 1.6rem));
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 1rem 1.1rem;
-  background: rgba(250, 245, 236, 0.97);
-  border: 1px solid rgba(111, 90, 63, 0.28);
-  border-radius: 18px;
-  box-shadow: 0 24px 60px -28px rgba(43, 33, 24, 0.5);
-  backdrop-filter: blur(12px);
-}
-.scan-modal .scan-modal-code {
-  flex: none;
-  line-height: 0;
-  background: #fff;
-  padding: 0.4rem;
-  border-radius: 12px;
-}
-.scan-modal .scan-modal-code svg {
-  display: block;
-  width: 92px;
-  height: 92px;
-}
-.scan-modal .scan-modal-copy { min-width: 0; }
-.scan-modal .scan-modal-copy h2 {
-  font-family: var(--font-head);
-  font-weight: 400;
-  font-size: 1.15rem;
-  color: var(--espresso);
-  margin-bottom: 0.3rem;
-}
-.scan-modal .scan-modal-copy p {
-  margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--ink);
-}
-.scan-modal .scan-modal-close {
-  position: absolute;
-  top: 0.35rem;
-  right: 0.45rem;
-  background: transparent;
-  border: none;
-  color: var(--ink);
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0.1rem 0.3rem;
-  opacity: 0.7;
-  transition: opacity 0.3s var(--ease);
-}
-.scan-modal .scan-modal-close:hover { opacity: 1; }
-@media (max-width: 480px) {
-  .scan-modal { width: auto; left: clamp(0.8rem, 3vw, 1.6rem); }
-  .scan-modal .scan-modal-copy { flex: 1; }
 }
 
 /* ---------- Booking Modal (global, used on all pages) ---------- */
