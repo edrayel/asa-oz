@@ -96,7 +96,7 @@
 
       {% if settings.get('simple_mode', '0') == '0' and blog_posts %}
       {% set posts = blog_posts %}
-      <section class="stories-band{% if posts | length == 1 %} stories-band--single{% endif %}" aria-label="Latest stories">
+      <section class="stories-band" aria-label="Latest stories">
         <h2 class="reveal">{{ cms.gallery.title }}</h2>
         {% if posts | length > 3 %}
         {# Four or more: a scrollable rail, so every story is reachable without
