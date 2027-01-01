@@ -407,6 +407,24 @@ class LandingPageMigration(unittest.TestCase):
             database.init_db()
             restored = database.get_page_sections("home")["hero"]["content"]["lede"]
             self.assertEqual(restored, application.cms.HOME_HERO_LEDE)
+
+            # The footer tagline refreshes from the previous default to the
+            # restored approved wording, while custom copy is left alone.
+            old_tagline = (
+                "Asa-OZ is a members-only club for adults aged 45 and over who are open "
+                "to exploring the world, reconnecting with their culture, and "
+                "rediscovering who they are with like-minded people who feel like old "
+                "friends."
+            )
+            database.save_page_section("sitewide", "site", {"tagline": old_tagline})
+            database.init_db()
+            site = database.get_page_sections("sitewide")["site"]["content"]
+            self.assertEqual(site["tagline"], application.cms.SITE_TAGLINE)
+            database.save_page_section("sitewide", "site",
+                                       {"tagline": "Custom footer wording."})
+            database.init_db()
+            site = database.get_page_sections("sitewide")["site"]["content"]
+            self.assertEqual(site["tagline"], "Custom footer wording.")
         finally:
             import shutil
             shutil.rmtree(tmp, ignore_errors=True)

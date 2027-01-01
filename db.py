@@ -615,17 +615,24 @@ def init_db():
         "('price_public', 'price_free_first', 'price_commitment')"
     )
 
-    # Copy refresh: the footer tagline was rewritten from a three-word line to a
-    # full sentence. Stored CMS content wins over the schema default, so the old
-    # text has to be replaced here too. Only a row still holding the previous
-    # default is touched, so a tagline the owner has edited is never lost.
-    old_tagline = "Culture, community and travel."
+    # Copy refresh: the footer tagline now carries the approved hero wording.
+    # Stored CMS content wins over the schema default, so replace only the
+    # known previous defaults; a tagline the owner has edited is preserved.
+    old_taglines = {
+        "Culture, community and travel.",
+        "Asa-OZ is a members-only club for adults aged 45 and over who are open to "
+        "exploring the world, reconnecting with their culture, and rediscovering who "
+        "they are with like-minded people who feel like old friends.",
+        "Asa-OZ™ is a members-only club for adults aged 45 and over who are open to "
+        "exploring the world, reconnecting with their culture, and rediscovering who "
+        "they are with like-minded people who feel like old friends.",
+    }
     row = conn.execute(
         "SELECT content FROM page_sections WHERE page = 'sitewide' AND section = 'site'"
     ).fetchone()
     if row:
         content = json.loads(row["content"] or "{}")
-        if content.get("tagline") == old_tagline:
+        if content.get("tagline") in old_taglines:
             content["tagline"] = cms.SITE_TAGLINE
             conn.execute(
                 "UPDATE page_sections SET content = ?, updated_at = datetime('now') "

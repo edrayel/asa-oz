@@ -25,12 +25,6 @@ keeps working with an empty database.
 
 # Owned here so the schema default and the db copy-refresh that replaces the
 # previous wording cannot drift apart.
-SITE_TAGLINE = (
-    "Asa-OZ™ is a members-only club for adults aged 45 and over who are open to "
-    "exploring the world, reconnecting with their culture, and rediscovering who "
-    "they are with like-minded people who feel like old friends."
-)
-
 HOME_HERO_LEDE = (
     "Asa-OZ™ is a members-only community and holistic ecosystem blending curated "
     "products, e-commerce, education, and heritage experiences for curious minds, "
@@ -39,6 +33,8 @@ HOME_HERO_LEDE = (
     "cultural identity, and reduce social isolation, it turns connection into lasting "
     "wellbeing."
 )
+# The footer tagline carries the same approved wording as the hero lede.
+SITE_TAGLINE = HOME_HERO_LEDE
 HOME_HERO_SUPPORTING = (
     "Hand-picked offers, group trips and heritage experiences — with people "
     "who feel like old friends."
