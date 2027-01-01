@@ -38,7 +38,11 @@
   if (soundBtn) {
     soundBtn.addEventListener('click', function () {
       video.muted = !video.muted;
-      if (!video.muted && video.paused) attemptPlay();
+      if (!video.muted) {
+        try { video.volume = 1; } catch (e) {}
+        if (video.paused) attemptPlay();
+      }
+      sync();
     });
   }
 

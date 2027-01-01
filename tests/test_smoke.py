@@ -371,6 +371,18 @@ class PublicPagesRender(unittest.TestCase):
         self.assertIn('href="/essentials"', html)
         self.assertNotIn('id="toolsGrid"', html)
 
+    def test_about_film_ships_with_an_audio_track(self):
+        """The sound control can only work if the film actually has audio."""
+        body = flask_app.test_client().get("/about").get_data(as_text=True)
+        self.assertIn('id="aboutFilm"', body)
+        self.assertIn('id="filmSound"', body)
+        path = os.path.join(os.path.dirname(TEMPLATE_ROOT), "images", "journeys",
+                            "about-asa-oz-short.mp4")
+        with open(path, "rb") as fh:
+            data = fh.read()
+        self.assertIn(b"mp4a", data)
+        self.assertIn(b"soun", data)
+
     def test_legal_pages_have_no_editor_directives(self):
         """Source-document instructions must never reach a visitor."""
         for endpoint in ("terms", "privacy", "policies"):
