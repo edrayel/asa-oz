@@ -163,9 +163,11 @@
       </section>
 
       {% if settings.get('show_faq_section', '1') != '0' %}<section class="faq" aria-label="Frequently asked questions">
-        <h2 class="reveal">{{ cms.faq.prompt_title }}</h2>
-        {% include "partials/faq_short.html" %}
-        <p class="faq-more reveal"><a href="{{ url_for('faq') }}">{{ cms.faq.more }} &rarr;</a></p>
+        <div class="faq-inner">
+          <h2 class="reveal">{{ cms.faq.prompt_title }}</h2>
+          {% include "partials/faq_short.html" %}
+          <p class="faq-more reveal"><a href="{{ url_for('faq') }}">{{ cms.faq.more }} &rarr;</a></p>
+        </div>
       </section>{% endif %}
 
       {% if cms.closing.active and cms.closing.title %}

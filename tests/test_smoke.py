@@ -297,6 +297,7 @@ class PublicPagesRender(unittest.TestCase):
         self.assertEqual(body.count('class="offering-card'), 4)
         # Homepage FAQ is capped at three questions and links to /faq.
         self.assertEqual(body.count('<details class="faq-item">'), 3)
+        self.assertIn('class="faq-inner"', body)
         self.assertIn('href="/faq"', body)
         # Closing CTA follows the FAQ.
         self.assertIn('class="closing-cta"', body)
