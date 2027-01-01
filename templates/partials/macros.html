@@ -51,3 +51,27 @@
   </button>
 </article>
 {% endmacro %}
+
+{# Shared photo marquee. One row, a 12-image unique budget and a fixed 12-slot
+   group repeated twice for the seamless loop (24 images total), so the home
+   hero ribbon and the about "What it feels like" ribbon stay light and share
+   the same Drive-backed image list from the home marquee CMS. #}
+{% macro photo_marquee(images, speed=1, root_class='hero-marquee', row_class='marquee-row', track_class='marquee-track', group_class='marquee-group') %}
+{% set unique = images[:12] if images else [] %}
+{% set count = unique | length %}
+{% if count %}
+<div class="{{ root_class }}" aria-hidden="true" style="--marquee-speed: {{ speed or '1' }};">
+  <div class="{{ row_class }}">
+    <div class="{{ track_class }}">
+      {% for group_idx in range(2) %}
+      <div class="{{ group_class }}">
+        {% for slot in range(12) %}
+          <img src="{{ unique[slot % count] }}" alt="" loading="lazy" decoding="async" />
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endmacro %}

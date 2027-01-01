@@ -21,12 +21,13 @@
   </div>
 </section>{% endif %}
 
-{# The teaser now points at the Essentials hub (Shopify / on-site store), so it is no
-   longer gated on the retired on-site cart (`show_store`). Hidden when
-   there are no products to show. #}
-{% if products %}
+{# Always render the section on the about page; product cards are optional so
+   the heading and Essentials link stay visible even before products exist.
+   The teaser points at the Essentials hub (Shopify / on-site store), so it is
+   not gated on the retired on-site cart (`show_store`). #}
 <section class="tools" aria-label="Things to take with you">
   <h2 class="reveal">{{ home_cms.storeteaser.heading }}</h2>
+  {% if products %}
   <div class="tools-grid" id="toolsGrid">
   {% for tool in products[:3] %}
     <div class="tool-item reveal">
@@ -36,6 +37,6 @@
     </div>
   {% endfor %}
   </div>
+  {% endif %}
   <p class="tools-cta reveal"><a href="{{ url_for('essentials') }}">{{ home_cms.tools_products.visit_store_label }}</a></p>
 </section>
-{% endif %}

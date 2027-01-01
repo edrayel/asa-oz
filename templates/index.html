@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/macros.html" import story_card with context %}
+{% from "partials/macros.html" import story_card, photo_marquee with context %}
 {% block title %}Asa-OZ™ | Explore. Experience. Connect.{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">{% endblock %}
 
@@ -44,26 +44,7 @@
           {% endif %}
         </div>
 
-        {% if marquee_images %}
-        {% set marquee_src = marquee_images[:12] %}
-        {% set marquee_count = marquee_src | length %}
-        {% set repeat_count = ((10 + marquee_count - 1) // marquee_count) if marquee_count else 1 %}
-        <div class="hero-marquee" aria-hidden="true" style="--marquee-speed: {{ cms.marquee.speed if cms.marquee.speed else '1' }};">
-          <div class="marquee-row">
-            <div class="marquee-track">
-              {% for group_idx in range(2) %}
-              <div class="marquee-group">
-                {% for rep in range(repeat_count) %}
-                  {% for url in marquee_src %}
-                    <img src="{{ url }}" alt="" loading="lazy" decoding="async" />
-                  {% endfor %}
-                {% endfor %}
-              </div>
-              {% endfor %}
-            </div>
-          </div>
-        </div>
-        {% endif %}
+        {{ photo_marquee(marquee_images, cms.marquee.speed if cms.marquee.speed else '1') }}
 
         <div class="wall-cta">
           <button class="wall-trigger" type="button" aria-label="{{ cms.gallery.wall_button }}">{{ cms.gallery.wall_button }}</button>

@@ -313,6 +313,64 @@ class PublicPagesRender(unittest.TestCase):
         ]
         self.assertEqual(positions, sorted(positions))
 
+    def test_about_moments_marquee_is_one_bounded_row(self):
+        """The About photo ribbon is one row with a capped DOM budget, lazy
+        images and the same shared marquee markup as the home page."""
+        body = flask_app.test_client().get("/about").get_data(as_text=True)
+        self.assertEqual(body.count('class="moments-marquee"'), 1)
+        self.assertEqual(body.count('class="moments-row"'), 1)
+        part = body[body.index('class="moments-marquee"'):body.index('class="moments-footnote')]
+        self.assertLessEqual(part.count("<img "), 24)
+        self.assertGreaterEqual(part.count("<img "), 10)
+        self.assertIn('loading="lazy"', part)
+        self.assertIn('decoding="async"', part)
+        self.assertNotIn('class="moments-row"', body[body.index('class="moments-footnote'):])
+
+    def test_about_moments_use_the_drive_backed_home_marquee(self):
+        """About reads the same Drive-backed home marquee list and caps it at
+        12 unique images, even if the CMS list is longer."""
+        original = application.db.get_page_sections
+        drive_urls = ["/media/drive/photo%d.jpeg" % i for i in range(15)]
+
+        def fake_sections(page):
+            sections = original(page)
+            if page == "home":
+                sections = dict(sections)
+                sections["marquee"] = {
+                    "content": {
+                        "rows": "1", "speed": "1",
+                        "images": [{"image": url} for url in drive_urls],
+                    },
+                    "active": 1,
+                }
+            return sections
+
+        application.db.get_page_sections = fake_sections
+        self.addCleanup(lambda: setattr(application.db, "get_page_sections", original))
+        body = flask_app.test_client().get("/about").get_data(as_text=True)
+        part = body[body.index('class="moments-marquee"'):body.index('class="moments-footnote')]
+        for url in drive_urls[:12]:
+            self.assertIn(url, part)
+        for url in drive_urls[12:]:
+            self.assertNotIn(url, part)
+
+    def test_about_things_to_take_with_you_is_always_rendered(self):
+        """The About section stays visible with its Essentials CTA even when
+        the product list is empty."""
+        body = flask_app.test_client().get("/about").get_data(as_text=True)
+        self.assertIn('class="tools"', body)
+        self.assertIn("Things to take with you", body)
+        self.assertIn('href="/essentials"', body)
+        with flask_app.test_request_context("/about"):
+            home_cms = application.cms.resolve(
+                "home", database.get_page_sections("home"))
+            html = flask_app.jinja_env.get_template("partials/learn_more.html").render(
+                products=[], home_cms=home_cms, settings={})
+        self.assertIn('class="tools"', html)
+        self.assertIn("Things to take with you", html)
+        self.assertIn('href="/essentials"', html)
+        self.assertNotIn('id="toolsGrid"', html)
+
     def test_legal_pages_have_no_editor_directives(self):
         """Source-document instructions must never reach a visitor."""
         for endpoint in ("terms", "privacy", "policies"):

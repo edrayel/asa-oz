@@ -232,35 +232,44 @@
     });
   })();
 
-  // ---- Hero marquee: pause the decorative animation off-screen or for reduced motion ----
+  // ---- Photo marquees: pause the decorative animation off-screen or for reduced motion ----
   (function () {
-    var marquee = document.querySelector('.hero-marquee');
-    if (!marquee) return;
+    var marquees = Array.prototype.slice.call(
+      document.querySelectorAll('.hero-marquee, .moments-marquee')
+    );
+    if (!marquees.length) return;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    function syncMotion() {
-      if (reduceMotion && reduceMotion.matches) {
-        marquee.classList.add('is-paused');
-        return true;
-      }
-      marquee.classList.remove('is-paused');
-      return false;
+    function isReduced() {
+      return !!(reduceMotion && reduceMotion.matches);
     }
-    if (syncMotion()) return;
-    if (reduceMotion && reduceMotion.addEventListener) {
-      reduceMotion.addEventListener('change', function () {
-        if (!syncMotion() && 'IntersectionObserver' in window) observe();
+    function pauseAll(paused) {
+      marquees.forEach(function (el) {
+        el.classList.toggle('is-paused', paused);
       });
     }
+    if (isReduced()) pauseAll(true);
     if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (isReduced()) return;
+        entry.target.classList.toggle('is-paused', !entry.isIntersecting);
+      });
+    }, { threshold: 0 });
     function observe() {
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (reduceMotion && reduceMotion.matches) return;
-          marquee.classList.toggle('is-paused', !entry.isIntersecting);
-        });
-      }, { threshold: 0 }).observe(marquee);
+      marquees.forEach(function (el) { io.observe(el); });
     }
-    observe();
+    if (!isReduced()) observe();
+    if (reduceMotion && reduceMotion.addEventListener) {
+      reduceMotion.addEventListener('change', function () {
+        if (isReduced()) {
+          io.disconnect();
+          pauseAll(true);
+        } else {
+          pauseAll(false);
+          observe();
+        }
+      });
+    }
   })();
 
   // ---- Cookie consent (GDPR / Google Consent Mode v2) ----

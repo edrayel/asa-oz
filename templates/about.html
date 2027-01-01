@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/macros.html" import photo_marquee with context %}
 {% block title %}About | Asa-OZ™{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">{% endblock %}
 {% block main %}
@@ -89,35 +90,8 @@
           {% for p in cms.feels.paragraphs %}<p>{{ p }}</p>{% endfor %}
         </div>
 
-        {% set moments = marquee_images[:12] %}
-        {% set moments_count = moments | length %}
-        {% set moments_repeat = 1 if moments_count == 0 else ((18 + moments_count - 1) // moments_count) %}
-
         <section class="moments-band" aria-label="Photos from real Asa-OZ™ trips">
-          <div class="moments-marquee" aria-hidden="true" style="--marquee-speed: {{ cms.feels.speed or '1' }};">
-            {% for row_idx in range(2) %}
-            <div class="moments-row">
-              <div class="moments-track">
-                {% for group_idx in range(2) %}
-                <div class="moments-group">
-                  {% for rep in range(moments_repeat) %}
-                    {% if row_idx % 2 %}
-                      {% for url in moments | reverse %}
-                      <img src="{{ url }}" alt="" loading="lazy" decoding="async" />
-                      {% endfor %}
-                    {% else %}
-                      {% for url in moments %}
-                      <img src="{{ url }}" alt="" loading="lazy" decoding="async" />
-                      {% endfor %}
-                    {% endif %}
-                  {% endfor %}
-                </div>
-                {% endfor %}
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-
+          {{ photo_marquee(marquee_images, cms.feels.speed or '1', root_class='moments-marquee', row_class='moments-row', track_class='moments-track', group_class='moments-group') }}
           <p class="moments-footnote reveal">{{ cms.feels.proof_footnote | safe }}</p>
         </section>
 
@@ -173,7 +147,7 @@
         </div>
         {% endif %}
 
-        <div class="learn-more reveal">
+        <div class="learn-more">
           {% include "partials/learn_more.html" %}
         </div>
 
