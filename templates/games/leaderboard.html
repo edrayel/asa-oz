@@ -11,7 +11,7 @@
     {% if rows %}
     <ol>
       {% for row in rows %}
-      <li><strong>{{ row['player_name'] }}</strong> — {{ row['score'] }} points, {{ row['seconds'] }}s, {{ row['created_at'] }}</li>
+      <li><strong>{{ row['player_name'] }}</strong>: {{ row['score'] }} points, {{ row['seconds'] }}s, {{ row['created_at'] }}</li>
       {% endfor %}
     </ol>
     {% else %}

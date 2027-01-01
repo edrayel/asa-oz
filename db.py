@@ -647,7 +647,7 @@ def init_db():
         ("store", "store", {
             "hero_lede": (
                 "Merchandise, travel accessories, journals and keepsakes from the places we go. Our shop now runs on Shopify and Etsy — choose where to buy below.",
-                "Merchandise, travel accessories, journals and keepsakes from the places we go. Shop on Shopify or in our on-site store — choose where to buy below.",
+                "Merchandise, travel accessories, journals and keepsakes from the places we go. Shop on Shopify or in our on-site store: choose where to buy below.",
             ),
             "essentials_note": (
                 "Our shop now runs on Shopify and Etsy, where you can pay securely and check out in the usual way. Choose where to browse:",

@@ -14,7 +14,7 @@
       <li>Run <code>python authorize_google.py --scopes photos</code> once and approve access.</li>
       <li>Point <code>GOOGLE_PHOTOS_CREDENTIALS</code> at the token file it writes and restart the app.</li>
     </ol>
-    <p class="sub" style="margin-top:0.8rem;">The old Library API scopes (<code>photoslibrary.readonly</code> and friends) were removed on 1&nbsp;April&nbsp;2025, so browsing the whole library server-side is no longer possible — the Picker API is the only supported route.</p>
+    <p class="sub" style="margin-top:0.8rem;">The old Library API scopes (<code>photoslibrary.readonly</code> and friends) were removed on 1&nbsp;April&nbsp;2025, so browsing the whole library server-side is no longer possible. The Picker API is the only supported route.</p>
     <div class="form-row" style="margin-top:1rem;">
       <label><code>GOOGLE_PHOTOS_CREDENTIALS</code></label>
       <input readonly value="path to the token file written by authorize_google.py" />
@@ -49,7 +49,7 @@
     </div>
     <p class="sub"><strong>Step 2.</strong> Once you have tapped <em>Done</em> in Google Photos, this page will list what you picked and offer an import.</p>
     {% else %}
-    <p class="sub">Google Photos reported {{ items | length }} picked item(s). Importing copies the bytes into the media library — picking again later will not re-import the same photo.</p>
+    <p class="sub">Google Photos reported {{ items | length }} picked item(s). Importing copies the bytes into the media library. Picking again later will not re-import the same photo.</p>
     <div class="file-grid">
       {% for item in items %}
       {% set media = item.mediaFile or {} %}

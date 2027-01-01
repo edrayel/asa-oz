@@ -35,7 +35,7 @@
     {% if leaderboard %}
     <ol>
       {% for row in leaderboard %}
-      <li><strong>{{ row['player_name'] }}</strong> — {{ row['score'] }} points, {{ row['seconds'] }}s</li>
+      <li><strong>{{ row['player_name'] }}</strong>: {{ row['score'] }} points, {{ row['seconds'] }}s</li>
       {% endfor %}
     </ol>
     {% else %}

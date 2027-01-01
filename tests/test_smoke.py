@@ -375,6 +375,15 @@ class PublicPagesRender(unittest.TestCase):
         self.assertNotIn("Things to take with you", body)
         self.assertNotIn('id="toolsGrid"', body)
 
+    def test_public_pages_use_no_em_dashes(self):
+        """House style: no em dashes in rendered public copy."""
+        client = flask_app.test_client()
+        for path in ("/", "/about", "/faq", "/collective", "/experiences",
+                     "/discover", "/essentials", "/terms", "/privacy",
+                     "/policies", "/contact"):
+            body = client.get(path).get_data(as_text=True)
+            self.assertNotIn("—", body, path)
+
     def test_about_aligns_with_home_lede_and_four_divisions(self):
         """About follows the Home lede direction (ecosystem, Home audience
         descriptors, no age gate, no unverified accessibility/buddy claims)

@@ -23,7 +23,7 @@
         <tr><th>Created</th><td>{{ target.created_at }}</td></tr>
         <tr><th>Last sign-in</th><td>{{ target.last_login_at or 'Never' }}</td></tr>
         <tr><th>Email confirmed</th>
-          <td>{% if target.email_verified_at %}Yes — {{ target.email_verified_at }}{% else %}Not yet{% endif %}</td></tr>
+          <td>{% if target.email_verified_at %}Yes: {{ target.email_verified_at }}{% else %}Not yet{% endif %}</td></tr>
         {% if target.invite_expires_at %}<tr><th>Invitation expires</th><td>{{ target.invite_expires_at }}</td></tr>{% endif %}
       </tbody>
     </table>

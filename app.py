@@ -1125,7 +1125,7 @@ def waitlist():
         webhooks.send("waitlist.created", {"email": email,
                                            "source": request.form.get("source", "")})
         return render_template("partials/waitlist_result.html")
-    return render_template("partials/waitlist_result.html", problem="You're already on the list — we'll be in touch.")
+    return render_template("partials/waitlist_result.html", problem="You're already on the list. We'll be in touch.")
 
 
 @app.route("/booking", methods=["POST"])
@@ -1994,7 +1994,7 @@ def admin_drive_link():
         size = int(meta.get("size") or 0)
         db.add_file(path=rel, name=name, kind=kind, size=size, mime=mime,
                     source="drive", drive_id=file_id)
-        flash("Linked “%s” — streamed from Drive at /media/drive/…" % name)
+        flash("Linked “%s”, streamed from Drive at /media/drive/…" % name)
     except (drive.DriveError, ValueError) as exc:
         flash("Link failed: %s" % exc, "error")
     return redirect(back)
@@ -2089,7 +2089,7 @@ def admin_photos_session():
         # create_session only guarantees a picker URI; a response without an id
         # would be unusable, so it is treated as a failure rather than stored.
         app.logger.warning("photos: create_session returned no session id")
-        flash("Google Photos returned a session without an id — try again.", "error")
+        flash("Google Photos returned a session without an id. Try again.", "error")
         return redirect(url_for("admin_photos"))
     session[PHOTOS_SESSION_KEY] = new_id
     return redirect(url_for("admin_photos"))
@@ -2114,12 +2114,12 @@ def admin_photos_import():
         abort(404)
     session_id = session.get(PHOTOS_SESSION_KEY)
     if not session_id:
-        flash("No Google Photos session is open — start one first.", "error")
+        flash("No Google Photos session is open. Start one first.", "error")
         return redirect(url_for("admin_photos"))
     try:
         live = photos.get_session(session_id)
         if not live.get("mediaItemsSet"):
-            flash("Nothing picked yet — finish selecting in Google Photos, then check again.", "error")
+            flash("Nothing picked yet. Finish selecting in Google Photos, then check again.", "error")
             return redirect(url_for("admin_photos"))
         items = photos.all_media_items(session_id)
     except photos.PhotosError as exc:
@@ -2396,7 +2396,7 @@ def admin_page(page):
                 db.save_page_section(page, section_key, {}, active=False)
             else:
                 db.save_page_section(page, section_key, content, active=active)
-            flash("Saved %s — %s." % (schema["label"], section["label"]))
+            flash("Saved %s: %s." % (schema["label"], section["label"]))
             return redirect(url_for("admin_page", page=page))
     media = [{"name": f["name"], "url": _media_url(f["path"])}
              for f in db.list_files() if f["kind"] == "image"]
@@ -2810,7 +2810,7 @@ def admin_navigation():
         else:
             ok, safe_url = _safe_navigation_url(request.form.get("url", ""))
             if not ok:
-                flash("Invalid URL — must start with / or use http(s)/mailto.", "error")
+                flash("Invalid URL: must start with / or use http(s)/mailto.", "error")
             else:
                 db.save_navigation_item(
                     None if request.form.get("id") == "new" else int(request.form.get("id", 0) or 0),
@@ -3064,7 +3064,7 @@ def account_testimonial():
             abort(400, "CSRF token missing or invalid")
         quote = (request.form.get("quote") or "").strip()
         if len(quote) < 10:
-            flash("Tell us a little more — a sentence or two.", "error")
+            flash("Tell us a little more: a sentence or two.", "error")
             return render_template("account/testimonial.html", user=user, quote=quote)
         db.add_testimonial(user["id"], user["full_name"] or user["username"], quote,
                            request.form.get("role") or "Community member")
@@ -3233,7 +3233,7 @@ def admin_user_new():
         flash("Username must be 3-32 characters: letters, digits, dot, dash or underscore.", "error")
         return redirect(url_for("admin_users"))
     if "@" not in email or "." not in email.split("@")[-1]:
-        flash("A valid email address is required — the invitation is sent there.", "error")
+        flash("A valid email address is required. The invitation is sent there.", "error")
         return redirect(url_for("admin_users"))
     if not roles.is_role(role):
         flash("Unknown role.", "error")

@@ -9,17 +9,17 @@
     <p class="sub">Browse a Google Drive folder, then <strong>import</strong> files (bytes are saved into the media library) or <strong>link</strong> them (bytes are streamed live to the frontend through <code>/media/drive/…</code>).</p>
     <ol style="padding-left:1.1rem;margin:0;color:var(--cafe-ink);font-size:0.92rem;">
       <li>Enable the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> in your Cloud project.</li>
-      <li>Run <code>python authorize_google.py --scopes drive</code> once and approve access — it writes a refresh token outside the repo.</li>
+      <li>Run <code>python authorize_google.py --scopes drive</code> once and approve access. It writes a refresh token outside the repo.</li>
       <li>Point <code>GOOGLE_DRIVE_CREDENTIALS</code> at that token file and restart the app.</li>
       <li>Set <code>GOOGLE_DRIVE_FOLDER_ID</code> if you want a specific folder rather than My Drive.</li>
     </ol>
-    <p class="sub" style="margin-top:0.8rem;">Alternatively, create a service account, share the target folder with its email, and point <code>GOOGLE_DRIVE_CREDENTIALS</code> at its JSON key. A bare OAuth <em>client</em> file (the <code>client_secret_*.json</code> from the console) is not enough on its own — it carries no refresh token.</p>
+    <p class="sub" style="margin-top:0.8rem;">Alternatively, create a service account, share the target folder with its email, and point <code>GOOGLE_DRIVE_CREDENTIALS</code> at its JSON key. A bare OAuth <em>client</em> file (the <code>client_secret_*.json</code> from the console) is not enough on its own. It carries no refresh token.</p>
     <div class="form-row" style="margin-top:1rem;">
       <label><code>GOOGLE_DRIVE_CREDENTIALS</code></label>
       <input readonly value="path to the authorize_google.py token file, the JSON itself, or a service-account key" />
     </div>
     <div class="form-row">
-      <label><code>GOOGLE_DRIVE_FOLDER_ID</code> <small style="text-transform:none;letter-spacing:0;">(optional — defaults to My Drive)</small></label>
+      <label><code>GOOGLE_DRIVE_FOLDER_ID</code> <small style="text-transform:none;letter-spacing:0;">(optional, defaults to My Drive)</small></label>
       <input readonly value="e.g. 1AbCdEfGhIjKlMnOpQrStUvWxYz" />
     </div>
   </div>

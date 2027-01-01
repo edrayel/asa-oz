@@ -36,7 +36,7 @@ HOME_HERO_LEDE = (
 # The footer tagline carries the same approved wording as the hero lede.
 SITE_TAGLINE = HOME_HERO_LEDE
 HOME_HERO_SUPPORTING = (
-    "Hand-picked offers, group trips and heritage experiences — with people "
+    "Hand-picked offers, group trips and heritage experiences, with people "
     "who feel like old friends."
 )
 HOME_SIGNUP_NOTE = "No spam. Unsubscribe any time."
@@ -482,7 +482,7 @@ PAGES = {
                 "label": "Feedback form",
                 "fields": [
                     _lt("title", "Heading", default="Help us improve this site"),
-                    _lt("lede", "Lede", default="Spotted something that could be better, or have an idea? Tell us — we read every message. No email needed: this is anonymous feedback."),
+                    _lt("lede", "Lede", default="Spotted something that could be better, or have an idea? Tell us: we read every message. No email needed: this is anonymous feedback."),
                     _lt("submit", "Submit label", default="Send feedback"),
                     _lt("topic_label", "Topic label", default="Topic"),
                     _lt("topic_placeholder", "Topic placeholder", default="Select a topic..."),
@@ -507,7 +507,7 @@ PAGES = {
                 "label": "What you get (homepage offering cards)",
                 "fields": [
                     _lt("title", "Section heading", default="What you get"),
-                    _lt("lede", "Intro text", default="Choose the path that fits where you are right now — or dip into all four."),
+                    _lt("lede", "Intro text", default="Choose the path that fits where you are right now, or dip into all four."),
                     {
                         "key": "items",
                         "label": "Offerings",
@@ -552,7 +552,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="About Asa-OZ™"),
                     _lt("title", "Headline", default="Culture, community and the journeys between."),
-                    _ta("lede", "Intro paragraph", default="Asa-OZ™ is a members-only community and holistic ecosystem for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. We blend curated products, e-commerce, education, and heritage experiences to restore belonging, strengthen cultural identity, and reduce social isolation — through hand-picked offers, unhurried local staycations, international group trips, shared meals, music and stories. Rooted in Ireland and travelling further afield, it is a space to rediscover who you are, with people who feel like old friends."),
+                    _ta("lede", "Intro paragraph", default="Asa-OZ™ is a members-only community and holistic ecosystem for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. We blend curated products, e-commerce, education, and heritage experiences to restore belonging, strengthen cultural identity, and reduce social isolation through hand-picked offers, unhurried local staycations, international group trips, shared meals, music and stories. Rooted in Ireland and travelling further afield, it is a space to rediscover who you are, with people who feel like old friends."),
                 ],
             },
             {
@@ -565,7 +565,7 @@ PAGES = {
                         "label": "Paragraphs",
                         "type": "listlines",
                         "default": [
-                            "Asa-OZ™ is for curious minds, seasoned travellers, solo explorers, empty nesters and diaspora members who are ready for a new chapter of connection. Hosts and fellow members make introductions, every group trip has its own WhatsApp group, and international trips get a pre-trip video call, so nobody has to walk into a room — or a trip — full of strangers alone.",
+                            "Asa-OZ™ is for curious minds, seasoned travellers, solo explorers, empty nesters and diaspora members who are ready for a new chapter of connection. Hosts and fellow members make introductions, every group trip has its own WhatsApp group, and international trips get a pre-trip video call, so nobody has to walk into a room or a trip full of strangers alone.",
                             "Travel changes when you have people to share it with. Most of us keep a list of places we mean to see and never quite get there, because going alone is harder than it sounds.",
                             "It also changes when you go looking for where you came from. Many of us reach midlife feeling displaced from our own culture, and unsure what the next chapter is meant to look like.",
                             "Asa-OZ™ exists to close both gaps. It is a club that brings culture, community and travel together, so there is always somewhere to go, someone to go with, and room to rediscover who you are.",
@@ -578,7 +578,7 @@ PAGES = {
                 "label": "What Asa-OZ™ is",
                 "fields": [
                     _lt("heading", "Heading", default="What Asa-OZ™ is"),
-                    _lt("intro", "Intro", default="Asa-OZ™ brings people together around six things, lived out through its four divisions — Collective, Experiences, Essentials and Discover:"),
+                    _lt("intro", "Intro", default="Asa-OZ™ brings people together around six things, lived out through its four divisions: Collective, Experiences, Essentials and Discover:"),
                     {
                         "key": "pillars",
                         "label": "Values",
@@ -647,7 +647,7 @@ PAGES = {
                         "label": "Paragraphs",
                         "type": "listlines",
                         "default": [
-                            "Curious minds, seasoned travellers, solo explorers and empty nesters who believe life’s most meaningful moments are still ahead — anyone who wants to see more of the world with good company. Whether you travel solo, are between trips, love food and music, or simply want a group to go with, there is a place for you here.",
+                            "Curious minds, seasoned travellers, solo explorers and empty nesters who believe life’s most meaningful moments are still ahead, anyone who wants to see more of the world with good company. Whether you travel solo, are between trips, love food and music, or simply want a group to go with, there is a place for you here.",
                             "You can join on your own. Many do.",
                         ],
                     },
@@ -710,7 +710,7 @@ PAGES = {
                 "hint": "The four division cards on About reuse the Home page \u201cWhat you get\u201d items, so names, taglines and order stay in sync. Edit them on the Home page.",
                 "fields": [
                     _lt("heading", "Section heading", default="The four divisions of Asa-OZ™"),
-                    _lt("lede", "Intro text", default="Asa-OZ™ is built around four interconnected offerings. Each serves a different part of the journey — and together they form a complete cultural travel ecosystem."),
+                    _lt("lede", "Intro text", default="Asa-OZ™ is built around four interconnected offerings. Each serves a different part of the journey, and together they form a complete cultural travel ecosystem."),
                 ],
             },
             {
@@ -718,7 +718,7 @@ PAGES = {
                 "label": "End call to action",
                 "fields": [
                     _lt("line", "Line", default="Ready to see where we are going next?"),
-                    _lt("join_label", "Join button", default="Become a member — from €20 a year"),
+                    _lt("join_label", "Join button", default="Become a member (from €20 a year)"),
                     _lt("contact_label", "Contact button", default="Contact us"),
                 ],
             },
@@ -1010,13 +1010,13 @@ PAGES = {
                 "label": "Store copy",
                 "fields": [
                     _lt("hero_title", "Store hero title", default="AsaOZ™ Essentials"),
-                    _ta("hero_lede", "Store hero lede", default="Merchandise, travel accessories, journals and keepsakes from the places we go. Shop on Shopify or in our on-site store — choose where to buy below."),
+                    _ta("hero_lede", "Store hero lede", default="Merchandise, travel accessories, journals and keepsakes from the places we go. Shop on Shopify or in our on-site store: choose where to buy below."),
                     _lt("similar_title", "“You may also like” title (product pages)", default="You may also like"),
                     _lt("essentials_eyebrow", "Essentials eyebrow", default="AsaOZ™ Essentials"),
                     _ta("essentials_note", "Essentials note", default="Shop securely on Shopify or in our on-site store. Choose where to browse:"),
                     _lt("shopify_badge", "Shopify card badge", default="Primary shop"),
                     _lt("shopify_heading", "Shopify card heading", default="Shop on Shopify"),
-                    _ta("shopify_body", "Shopify card body", default="Physical merchandise, print-on-demand and bundles — journals, travel accessories and keepsakes — with secure checkout and delivery."),
+                    _ta("shopify_body", "Shopify card body", default="Physical merchandise, print-on-demand and bundles, journals, travel accessories and keepsakes, with secure checkout and delivery."),
                     _lt("shopify_button", "Shopify card button", default="Shop on Shopify"),
                     _lt("onsite_badge", "On-site store card badge", default="On-site store"),
                     _lt("onsite_heading", "On-site store card heading", default="Shop on asa-oz.com"),
@@ -1060,7 +1060,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="AsaOZ™ Collective"),
                     _lt("title", "Headline", default="A membership community for cultural travel"),
-                    _rt("lede", "Intro paragraph", default="A members' club for curious minds, seasoned travellers, solo explorers and empty nesters to explore the world, reconnect with culture, and rediscover who you are — with people who feel like old friends."),
+                    _rt("lede", "Intro paragraph", default="A members' club for curious minds, seasoned travellers, solo explorers and empty nesters to explore the world, reconnect with culture, and rediscover who you are, with people who feel like old friends."),
                 ],
             },
             {
@@ -1099,7 +1099,7 @@ PAGES = {
                         },
                         "default": [
                             {"title": "Monthly member offers", "body": "Curated deals on stays, food, markets and cultural events, sent straight to your inbox."},
-                            {"title": "Group trips with a WhatsApp group", "body": "Set dates, a video call before you fly, and people to travel with — many members travel solo."},
+                            {"title": "Group trips with a WhatsApp group", "body": "Set dates, a video call before you fly, and people to travel with. Many members travel solo."},
                             {"title": "Ireland meetups & culture nights", "body": "Regular gatherings to meet the community, share food, music and stories."},
                             {"title": "Private members group", "body": "A space for conversation, trip planning and connection between journeys."},
                         ],
@@ -1111,7 +1111,7 @@ PAGES = {
                 "label": "Call to action",
                 "fields": [
                     _lt("heading", "Heading", default="Ready to join the Collective?"),
-                    _rt("body", "Body", default="Membership is €20 a year. Create your account and confirm your email, and we'll send the payment details plus a welcome message explaining member offers, the community, and group trips. It's a yearly membership — just let us know if you'd like to cancel."),
+                    _rt("body", "Body", default="Membership is €20 a year. Create your account and confirm your email, and we'll send the payment details plus a welcome message explaining member offers, the community, and group trips. It's a yearly membership. Just let us know if you'd like to cancel."),
                     _lt("button_label", "Button label", default="Join the Collective"),
                     _lt("button_url", "Button URL", default="/account/signup"),
                 ],
@@ -1128,7 +1128,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="AsaOZ™ Experiences"),
                     _lt("title", "Headline", default="Cultural hosting and adventures"),
-                    _rt("lede", "Intro paragraph", default="AsaOZ™ Experiences are culture-first trips and hosted adventures — cities, markets, food, music and history, with free time built in. Some are guided, some are more independent, and every experience is described clearly before you register your interest."),
+                    _rt("lede", "Intro paragraph", default="AsaOZ™ Experiences are culture-first trips and hosted adventures: cities, markets, food, music and history, with free time built in. Some are guided, some are more independent, and every experience is described clearly before you register your interest."),
                 ],
             },
             {
@@ -1136,7 +1136,7 @@ PAGES = {
                 "label": "What Experiences are",
                 "fields": [
                     _lt("heading", "Heading", default="What Experiences are"),
-                    _rt("body", "Body", default="Experiences are not travel packages. We do not sell flights, accommodation or transport. Instead, we host the cultural programme — the meals, the music, the markets, the storytelling, the guided walks — and you book your own travel to join us. Register your interest via the booking form and we will be in touch with dates, details and next steps."),
+                    _rt("body", "Body", default="Experiences are not travel packages. We do not sell flights, accommodation or transport. Instead, we host the cultural programme: the meals, the music, the markets, the storytelling, and the guided walks. And you book your own travel to join us. Register your interest via the booking form and we will be in touch with dates, details and next steps."),
                     {
                         "key": "pillars",
                         "label": "Pillars",
@@ -1148,7 +1148,7 @@ PAGES = {
                         "default": [
                             {"name": "Culture-first", "body": "Cities, markets, food, music and history with free time built in."},
                             {"name": "Hosted, not packaged", "body": "We host the cultural programme; you book your own flights and stays."},
-                            {"name": "Enquiry-based", "body": "Register interest via the booking form — no capacity tracking, no commitment until you book."},
+                            {"name": "Enquiry-based", "body": "Register interest via the booking form: no capacity tracking, no commitment until you book."},
                         ],
                     },
                 ],
@@ -1166,7 +1166,7 @@ PAGES = {
                             "body": {"label": "Body", "type": "textarea"},
                         },
                         "default": [
-                            {"title": "Nigeria cultural immersion", "body": "Markets, music, food and storytelling in Lagos, Abuja and beyond — with local hosts who know the rhythm of the place."},
+                            {"title": "Nigeria cultural immersion", "body": "Markets, music, food and storytelling in Lagos, Abuja and beyond, with local hosts who know the rhythm of the place."},
                             {"title": "Ireland heritage walks", "body": "Guided walks through landscapes and stories that connect you to the land and its people."},
                             {"title": "West Africa adventures", "body": "Multi-country journeys through Ghana, Senegal, Ivory Coast and more, hosted by cultural guides."},
                             {"title": "Register your interest", "body": "Use the booking form to tell us what you are looking for. We will follow up with dates and details."},
@@ -1196,7 +1196,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="AsaOZ™ Discover"),
                     _lt("title", "Headline", default="E-books, digital products and workshops"),
-                    _rt("lede", "Intro paragraph", default="AsaOZ™ Discover brings you digital guides, e-books, printable journals and online workshops — created from the trips, stories and cultural knowledge we gather on the road. Download instantly, learn at your own pace, and take the journey with you wherever you go."),
+                    _rt("lede", "Intro paragraph", default="AsaOZ™ Discover brings you digital guides, e-books, printable journals and online workshops, created from the trips, stories and cultural knowledge we gather on the road. Download instantly, learn at your own pace, and take the journey with you wherever you go."),
                 ],
             },
             {
@@ -1204,7 +1204,7 @@ PAGES = {
                 "label": "What Discover is",
                 "fields": [
                     _lt("heading", "Heading", default="What Discover is"),
-                    _rt("body", "Body", default="Discover is the digital arm of Asa-OZ™: travel guides, cultural e-books, printable journals, recipe collections and online workshops. These are products you can buy once and keep forever — no subscription, no expiry. Some are free for members, others are available to everyone."),
+                    _rt("body", "Body", default="Discover is the digital arm of Asa-OZ™: travel guides, cultural e-books, printable journals, recipe collections and online workshops. These are products you can buy once and keep forever: no subscription, no expiry. Some are free for members, others are available to everyone."),
                     {
                         "key": "pillars",
                         "label": "Pillars",
@@ -1215,7 +1215,7 @@ PAGES = {
                         },
                         "default": [
                             {"name": "E-books & guides", "body": "Cultural travel guides, city companions and heritage deep-dives."},
-                            {"name": "Printable journals", "body": "Guided journals for the trips you take — maps, notes, sketches and reflection prompts."},
+                            {"name": "Printable journals", "body": "Guided journals for the trips you take: maps, notes, sketches and reflection prompts."},
                             {"name": "Workshops", "body": "Online sessions on cultural cooking, storytelling, travel writing and more."},
                         ],
                     },
@@ -1467,7 +1467,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="Waitlist"),
                     _lt("heading", "Heading", default="Be first to know"),
-                    _ta("copy", "Copy", default="New trips, member offers and the shop itself. Leave your email and we will write when there is something worth your time — nothing else."),
+                    _ta("copy", "Copy", default="New trips, member offers and the shop itself. Leave your email and we will write when there is something worth your time, nothing else."),
                     _lt("button", "Button label", default="Join the waitlist"),
                     _lt("email_label", "Email label (screen reader)", default="Email address"),
                     _lt("email_placeholder", "Email placeholder", default="you@example.com"),
@@ -1530,7 +1530,7 @@ PAGES = {
                     _lt("login_email_label", "Sign-in email label", default="Email or username"),
                     _lt("login_password_label", "Sign-in password label", default="Password"),
                     _lt("login_button", "Sign-in button", default="Sign in"),
-                    _lt("login_alt", "Sign-in footer", default="No account yet? Create one — it takes a minute."),
+                    _lt("login_alt", "Sign-in footer", default="No account yet? Create one. It takes a minute."),
                     _lt("signup_eyebrow", "Sign-up eyebrow", default="Members"),
                     _lt("signup_heading", "Sign-up heading", default="Create your account"),
                     _ta("signup_lede", "Sign-up lede", default="Share a story, add a testimonial, leave feedback and keep your orders in one place."),
@@ -1585,7 +1585,7 @@ PAGES = {
                     _lt("no_orders", "No orders", default="No orders yet."),
                     _lt("pending_note", "Pending note", default="Payment is still open for this order."),
                     _lt("cancelled_note", "Cancelled note", default="This order was cancelled."),
-                    _lt("enquiry_note", "Enquiry note", default="This is an enquiry, not a payment — we will be in touch by email."),
+                    _lt("enquiry_note", "Enquiry note", default="This is an enquiry, not a payment. We will be in touch by email."),
                     _lt("col_item", "Item column", default="Item"),
                     _lt("col_qty", "Qty column", default="Qty"),
                     _lt("col_price", "Price column", default="Price"),
@@ -1632,7 +1632,7 @@ PAGES = {
                 "label": "Testimonial",
                 "fields": [
                     _lt("heading", "Heading", default="Add a testimonial"),
-                    _rt("lede", "Lede", default="Tell us what the club has meant for you. We read every one before it goes on the site, and we will ask before we publish it. We publish it under your name once your email address is confirmed — so confirm it if you would like it to appear."),
+                    _rt("lede", "Lede", default="Tell us what the club has meant for you. We read every one before it goes on the site, and we will ask before we publish it. We publish it under your name once your email address is confirmed, so confirm it if you would like it to appear."),
                     _lt("role_placeholder", "Role placeholder", default="Community member"),
                     _lt("send", "Send button", default="Send it"),
                     _lt("quote_label", "Quote label", default="Your words"),
