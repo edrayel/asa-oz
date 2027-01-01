@@ -1365,14 +1365,6 @@
       margin: 0;
       text-align: center;
     }
-    .learn-more .expect-item .num {
-      font-family: var(--font-head);
-      font-style: italic;
-      font-size: 0.9rem;
-      color: var(--cafe-ink);
-      display: block;
-      margin-bottom: 0.5rem;
-    }
     .learn-more .expect-media {
       width: min(136px, 48vw);
       aspect-ratio: 1;

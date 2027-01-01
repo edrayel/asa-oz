@@ -23,7 +23,6 @@
   <div class="expect-grid">
     {% for item in home_cms.expect.entries %}
     <div class="expect-item reveal">
-      <span class="num">0{{ loop.index }}</span>
       <div class="expect-media">{% if marquee_images %}<img src="{{ marquee_images[(loop.index0 + 4) % marquee_images|length] }}" alt="" loading="lazy" decoding="async" />{% endif %}</div>
       <h3>{{ item.title }}</h3>
       <p>{{ item.body }}</p>

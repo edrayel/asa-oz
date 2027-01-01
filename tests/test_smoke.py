@@ -418,6 +418,7 @@ class PublicPagesRender(unittest.TestCase):
         self.assertIn("/images/about-not/not-a-tour-operator", body)
         self.assertIn('class="step how-card', body)
         self.assertIn('class="expect-media"', body)
+        self.assertNotIn('class="num"', body)
         # About title weights match the Home hero headline weight (600).
         with open(os.path.join(os.path.dirname(TEMPLATE_ROOT), "static/css/about.css")) as fh:
             css = fh.read()
