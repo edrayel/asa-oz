@@ -690,16 +690,24 @@ PAGES = {
             },
             {
                 "key": "not",
-                "label": "What Asa-OZ™ is not",
+                "label": "What Asa-OZ™ is not (circle image cards)",
+                "hint": "Four circle-image cards telling what Asa-OZ is not. Images live in images/about-not/.",
                 "fields": [
                     _lt("heading", "Heading", default="What Asa-OZ™ is not"),
                     {
-                        "key": "paragraphs",
-                        "label": "Paragraphs",
-                        "type": "listlines",
+                        "key": "items",
+                        "label": "Cards",
+                        "type": "list",
+                        "item": {
+                            "image": {"label": "Image (URL or media library)", "type": "image", "default": ""},
+                            "title": {"label": "Title", "type": "text"},
+                            "body": {"label": "Body", "type": "textarea"},
+                        },
                         "default": [
-                            "Asa-OZ™ is a members' club. It is not a tour operator, a travel agency or a booking site.",
-                            "We do not sell travel packages. All members book their own tickets, and Asa-OZ™ brings the offers, the community and the hosting that make a trip worth taking.",
+                            {"title": "Not a tour operator", "body": "We bring the offers, the group and the culture. You travel on your own terms.", "image": "/images/about-not/not-a-tour-operator.jpg"},
+                            {"title": "Not a booking site", "body": "All members book their own tickets directly with the hotel, airline or travel provider.", "image": "/images/about-not/not-a-booking-site.jpg"},
+                            {"title": "Not a package holiday", "body": "No packaged itinerary. Trips are hosted cultural experiences shaped around people and place.", "image": "/images/about-not/not-a-package-holiday.jpg"},
+                            {"title": "Not therapy or counselling", "body": "A space for identity, belonging and renewal, with people who feel like old friends.", "image": "/images/about-not/not-therapy.jpg"},
                         ],
                     },
                 ],
@@ -709,7 +717,7 @@ PAGES = {
                 "label": "Four divisions intro (cards come from the Home page offerings)",
                 "hint": "The four division cards on About reuse the Home page \u201cWhat you get\u201d items, so names, taglines and order stay in sync. Edit them on the Home page.",
                 "fields": [
-                    _lt("heading", "Section heading", default="The four divisions of Asa-OZ™"),
+                    _lt("heading", "Section heading", default="The four divisions"),
                     _lt("lede", "Intro text", default="Asa-OZ™ is built around four interconnected offerings. Each serves a different part of the journey, and together they form a complete cultural travel ecosystem."),
                 ],
             },

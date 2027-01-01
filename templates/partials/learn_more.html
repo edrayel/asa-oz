@@ -4,9 +4,15 @@
 <section class="how-it-works" aria-label="How Asa-OZ™ works">
   <h2 class="reveal">{{ home_cms.how.title }}</h2>
   {% if home_cms.how.lede %}<p class="how-lede reveal">{{ home_cms.how.lede }}</p>{% endif %}
-  <div class="steps">
+  <div class="how-grid">
     {% for step in home_cms.how.steps %}
-    <div class="step reveal"><h3>{{ step.title }}</h3><p>{{ step.body }}</p></div>
+    <article class="step how-card reveal">
+      <div class="how-media">
+        {% if marquee_images %}<img src="{{ marquee_images[loop.index0 % marquee_images|length] }}" alt="" loading="lazy" decoding="async" />{% endif %}
+        <span class="how-num" aria-hidden="true">0{{ loop.index }}</span>
+      </div>
+      <div class="how-body"><h3>{{ step.title }}</h3><p>{{ step.body }}</p></div>
+    </article>
     {% endfor %}
   </div>
   {% if home_cms.how.note %}<p class="how-note reveal">{{ home_cms.how.note }}</p>{% endif %}
@@ -16,7 +22,12 @@
   <h2 class="reveal">{{ home_cms.expect.title }}</h2>
   <div class="expect-grid">
     {% for item in home_cms.expect.entries %}
-    <div class="expect-item reveal"><span class="num">0{{ loop.index }}</span><h3>{{ item.title }}</h3><p>{{ item.body }}</p></div>
+    <div class="expect-item reveal">
+      <span class="num">0{{ loop.index }}</span>
+      <div class="expect-media">{% if marquee_images %}<img src="{{ marquee_images[(loop.index0 + 4) % marquee_images|length] }}" alt="" loading="lazy" decoding="async" />{% endif %}</div>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.body }}</p>
+    </div>
     {% endfor %}
   </div>
 </section>{% endif %}

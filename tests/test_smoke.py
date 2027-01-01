@@ -391,7 +391,7 @@ class PublicPagesRender(unittest.TestCase):
         body = flask_app.test_client().get("/about").get_data(as_text=True)
         self.assertIn("holistic ecosystem", body)
         self.assertIn("curious minds, seasoned travellers, solo explorers", body)
-        self.assertIn("The four divisions of Asa-OZ", body)
+        self.assertIn("The four divisions", body)
         self.assertEqual(body.count('class="division-card"'), 4)
         for name in ("Collective", "Experiences", "Essentials", "Discover"):
             self.assertIn(name, body[body.index('aboutDivisionsTitle'):])
@@ -405,10 +405,19 @@ class PublicPagesRender(unittest.TestCase):
         self.assertIn('href="/account/signup"', body)
         # Bold left editorial hero and centred Why column (no card containers).
         self.assertIn('class="store-hero about-hero"', body)
-        self.assertIn('class="about-hero-points', body)
-        self.assertIn("Restore belonging", body)
+        self.assertNotIn("about-hero-points", body)
         self.assertIn('class="page-section why-section"', body)
         self.assertIn('class="page-block why-block', body)
+        # Founder portrait and the image-led sections.
+        self.assertIn('class="founder-photo"', body)
+        self.assertIn("10.59.58", body)
+        self.assertEqual(body.count('class="not-card'), 4)
+        for title in ("Not a tour operator", "Not a booking site",
+                      "Not a package holiday", "Not therapy or counselling"):
+            self.assertIn(title, body)
+        self.assertIn("/images/about-not/not-a-tour-operator", body)
+        self.assertIn('class="step how-card', body)
+        self.assertIn('class="expect-media"', body)
         # About title weights match the Home hero headline weight (600).
         with open(os.path.join(os.path.dirname(TEMPLATE_ROOT), "static/css/about.css")) as fh:
             css = fh.read()

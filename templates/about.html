@@ -7,7 +7,6 @@
         <p class="eyebrow reveal">{{ cms.hero.eyebrow }}</p>
         <h1 class="reveal">{{ cms.hero.title }}</h1>
         <p class="lede reveal">{{ cms.hero.lede | safe }}</p>
-        <p class="about-hero-points reveal">Restore belonging · Strengthen cultural identity · Reduce social isolation</p>
       </section>
 
       {% with name='about-top', slot_id='5678901234' %}{% include "partials/ads.html" %}{% endwith %}
@@ -148,7 +147,15 @@
 
         <div class="page-block reveal">
           <h2>{{ cms.not.heading }}</h2>
-          {% for p in cms.not.paragraphs %}<p>{{ p }}</p>{% endfor %}
+          <div class="not-grid">
+            {% for item in cms.not['items'] %}
+            <div class="not-card reveal">
+              <div class="not-media">{% if item.image %}<img src="{{ item.image }}" alt="{{ item.title }}" loading="lazy" decoding="async" />{% endif %}</div>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.body }}</p>
+            </div>
+            {% endfor %}
+          </div>
         </div>
 
         <div class="learn-more">
