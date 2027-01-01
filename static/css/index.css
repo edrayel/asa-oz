@@ -518,9 +518,9 @@
     }
     .hero .lede {
       margin: 0 auto;
-      font-size: clamp(1.04rem, 1.4vw, 1.26rem);
+      font-size: clamp(1rem, 1.3vw, 1.16rem);
       line-height: 1.6;
-      max-width: 48rem;
+      max-width: 64rem;
       color: var(--ink);
       font-weight: 400;
     }

@@ -32,8 +32,12 @@ SITE_TAGLINE = (
 )
 
 HOME_HERO_LEDE = (
-    "A members-only club for adults 45 and over who want to travel, reconnect "
-    "with their culture and find their people."
+    "Asa-OZ™ is a members-only community and holistic ecosystem blending curated "
+    "products, e-commerce, education, and heritage experiences for curious minds, "
+    "seasoned travellers, solo explorers, and empty nesters who believe life’s most "
+    "meaningful moments are still ahead. Built to restore belonging, strengthen "
+    "cultural identity, and reduce social isolation, it turns connection into lasting "
+    "wellbeing."
 )
 HOME_HERO_SUPPORTING = (
     "Hand-picked offers, group trips and heritage experiences — with people "

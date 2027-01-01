@@ -285,7 +285,8 @@ class PublicPagesRender(unittest.TestCase):
         """The landing page leads with a compact hero, then what you get,
         a compact FAQ (three questions) and a closing CTA."""
         body = flask_app.test_client().get("/").get_data(as_text=True)
-        # Hero: single-row marquee ribbon with a reduced image budget.
+        # Hero: approved long lede copy and a single-row marquee ribbon.
+        self.assertIn("Asa-OZ™ is a members-only community and holistic ecosystem", body)
         self.assertEqual(body.count('class="marquee-row"'), 1)
         marquee_part = body[body.index('class="hero-marquee"'):body.index('class="wall-cta"')]
         self.assertLessEqual(marquee_part.count("<img "), 24)
@@ -396,6 +397,16 @@ class LandingPageMigration(unittest.TestCase):
                              application.cms.HOME_FAQ_MORE)
             self.assertEqual(sections["marquee"]["content"]["rows"], "1")
             self.assertEqual(database.get_settings()["show_supporting"], "0")
+
+            # The short temporary hero lede is rolled back to the approved copy.
+            sections["hero"]["content"]["lede"] = (
+                "A members-only club for adults 45 and over who want to travel, "
+                "reconnect with their culture and find their people."
+            )
+            database.save_page_section("home", "hero", sections["hero"]["content"])
+            database.init_db()
+            restored = database.get_page_sections("home")["hero"]["content"]["lede"]
+            self.assertEqual(restored, application.cms.HOME_HERO_LEDE)
         finally:
             import shutil
             shutil.rmtree(tmp, ignore_errors=True)

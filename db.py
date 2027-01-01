@@ -705,13 +705,13 @@ def init_db():
                 (json.dumps(content),),
             )
 
-    # Landing page refresh. Production still carries the long legacy hero
-    # copy and the three-row marquee. Replace only exact legacy strings so an
-    # owner-edited hero is preserved, and lock the now single-row marquee.
-    legacy_hero_ledes = {
-        "Asa-OZ is a members-only community and holistic ecosystem blending curated products, e-commerce, education, and heritage experiences for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. Built to restore belonging, strengthen cultural identity, and reduce social isolation, it turns connection into lasting wellbeing.",
-        "Asa-OZ™ is a members-only community and holistic ecosystem blending curated products, e-commerce, education, and heritage experiences for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. Built to restore belonging, strengthen cultural identity, and reduce social isolation, it turns connection into lasting wellbeing.",
-    }
+    # Landing page refresh. Keep the approved long lede, restore it for sites
+    # that briefly carried the short variant, and replace only exact legacy
+    # strings so an owner-edited hero is preserved.
+    short_hero_lede = (
+        "A members-only club for adults 45 and over who want to travel, reconnect "
+        "with their culture and find their people."
+    )
     legacy_hero_supporting = {
         "More than just a travel brand, we help you uncover extraordinary journeys, access exclusive opportunities, and find everything you need to travel with confidence, comfort, and purpose.",
     }
@@ -721,22 +721,21 @@ def init_db():
     if row:
         content = json.loads(row["content"] or "{}")
         changed = False
-        legacy_hero = False
-        if content.get("lede") in legacy_hero_ledes:
+        legacy_hero_supporting_changed = False
+        if content.get("lede") == short_hero_lede:
             content["lede"] = cms.HOME_HERO_LEDE
             changed = True
-            legacy_hero = True
         if content.get("supporting") in legacy_hero_supporting:
             content["supporting"] = cms.HOME_HERO_SUPPORTING
             changed = True
-            legacy_hero = True
+            legacy_hero_supporting_changed = True
         if changed:
             conn.execute(
                 "UPDATE page_sections SET content = ?, updated_at = datetime('now') "
                 "WHERE page = 'home' AND section = 'hero'",
                 (json.dumps(content),),
             )
-        if legacy_hero:
+        if legacy_hero_supporting_changed:
             conn.execute(
                 "UPDATE settings SET value = '0' "
                 "WHERE key = 'show_supporting' AND value = '1'"
