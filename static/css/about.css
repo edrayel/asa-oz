@@ -275,6 +275,7 @@
       flex: none;
     }
     .about-hero h1 {
+      font-weight: 600;
       font-size: clamp(2.9rem, 7vw, 5.1rem);
       line-height: 1.02;
       letter-spacing: -0.02em;
@@ -1505,4 +1506,12 @@
       color: var(--muted);
       font-size: 0.9rem;
       line-height: 1.55;
+    }
+
+    /* About section titles: weight matched to the Home hero headline (600). */
+    .page-section--cont .page-block h2,
+    .why-block h2,
+    .film-band .film-copy h2,
+    .learn-more h2 {
+      font-weight: 600;
     }

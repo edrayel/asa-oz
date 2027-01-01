@@ -409,6 +409,11 @@ class PublicPagesRender(unittest.TestCase):
         self.assertIn("Restore belonging", body)
         self.assertIn('class="page-section why-section"', body)
         self.assertIn('class="page-block why-block', body)
+        # About title weights match the Home hero headline weight (600).
+        with open(os.path.join(os.path.dirname(TEMPLATE_ROOT), "static/css/about.css")) as fh:
+            css = fh.read()
+        self.assertIn(".about-hero h1 {\n      font-weight: 600;", css)
+        self.assertIn(".page-section--cont .page-block h2,", css)
 
     def test_about_film_ships_with_an_audio_track(self):
         """The sound control can only work if the film actually has audio."""
