@@ -412,7 +412,7 @@ class ChromeCopy(unittest.TestCase):
 
     def test_header_and_footer_copy_is_cms_managed(self):
         html = self.client.get("/").get_data(as_text=True)
-        self.assertIn("Join the club", html)
+        self.assertIn("Get member offers by email", html)
         self.assertIn("Site design by", html)
         self.assertIn("Membership community for cultural travel", html)
 

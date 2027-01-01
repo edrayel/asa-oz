@@ -84,6 +84,24 @@
       </section>
       {% endif %}
 
+      {% if home_cms.offerings and home_cms.offerings['items'] %}
+      <section class="page-section" aria-labelledby="aboutDivisionsTitle">
+        <div class="page-block reveal">
+          <h2 id="aboutDivisionsTitle">{{ cms.divisions.heading }}</h2>
+          {% if cms.divisions.lede %}<p>{{ cms.divisions.lede }}</p>{% endif %}
+          <div class="divisions-grid">
+            {% for item in home_cms.offerings['items'] %}
+            <a href="{{ item.url }}" class="division-card">
+              {% if item.image %}<img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy" decoding="async" />{% endif %}
+              <h3>{{ item.name }}</h3>
+              <p>{{ item.tagline }}</p>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
       <section class="page-section page-section--cont">
         <div class="page-block reveal">
           <h2>{{ cms.feels.heading }}</h2>
@@ -132,28 +150,13 @@
           {% for p in cms.not.paragraphs %}<p>{{ p }}</p>{% endfor %}
         </div>
 
-        {% if cms_about.divisions and cms_about.divisions.items %}
-        <div class="page-block page-block--top reveal">
-          <h2>{{ cms_about.divisions.heading }}</h2>
-          {% if cms_about.divisions.lede %}<p>{{ cms_about.divisions.lede }}</p>{% endif %}
-          <div class="divisions-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; margin-top:1rem;">
-            {% for item in cms_about.divisions.items %}
-            <a href="{{ item.url }}" class="division-card reveal" style="text-decoration:none; color:inherit; display:block; background:var(--paper); border-radius:var(--radius-lg); padding:1.5rem; border:1px solid var(--cream); transition:transform .2s ease, box-shadow .2s ease;">
-              <h3 style="margin:0 0 0.5rem; font-size:1.15rem;">{{ item.name }}</h3>
-              <p style="margin:0; color:var(--muted); font-size:0.9rem;">{{ item.tagline }}</p>
-            </a>
-            {% endfor %}
-          </div>
-        </div>
-        {% endif %}
-
         <div class="learn-more">
           {% include "partials/learn_more.html" %}
         </div>
 
         <div class="page-cta reveal">
           <p>{{ cms.cta.line }}</p>
-          <a href="{{ url_for('index') }}#signup" class="page-btn">{{ cms.cta.join_label }}</a>
+          <a href="{{ url_for('account_signup') }}" class="page-btn">{{ cms.cta.join_label }}</a>
           <a href="{{ url_for('contact') }}" class="page-btn page-btn-ghost">{{ cms.cta.contact_label }}</a>
         </div>
       </section>

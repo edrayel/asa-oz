@@ -273,9 +273,9 @@ class PublicPagesRender(unittest.TestCase):
         later = [nav.index('href="%s"' % p) for p in ("/blog", "/faq", "/contact")]
         self.assertLess(positions[-1], explore_pos)
         self.assertLess(explore_pos, later[0])
-        # Hero leads with the Collective; the Flash Sale banner is off.
+        # Hero leads with membership exploration; the Flash Sale banner is off.
         home = client.get("/").get_data(as_text=True)
-        self.assertIn("Join the Collective", home)
+        self.assertIn("Explore membership", home)
         self.assertNotIn('id="flashBanner"', home)
         sitemap = client.get("/sitemap.xml").get_data(as_text=True)
         for path in ("/collective", "/experiences", "/essentials", "/discover", "/blog"):
@@ -374,6 +374,26 @@ class PublicPagesRender(unittest.TestCase):
         self.assertNotIn('class="tools"', body)
         self.assertNotIn("Things to take with you", body)
         self.assertNotIn('id="toolsGrid"', body)
+
+    def test_about_aligns_with_home_lede_and_four_divisions(self):
+        """About follows the Home lede direction (ecosystem, Home audience
+        descriptors, no age gate, no unverified accessibility/buddy claims)
+        and renders the four divisions single-sourced from Home offerings."""
+        body = flask_app.test_client().get("/about").get_data(as_text=True)
+        self.assertIn("holistic ecosystem", body)
+        self.assertIn("curious minds, seasoned travellers, solo explorers", body)
+        self.assertIn("The four divisions of Asa-OZ", body)
+        self.assertEqual(body.count('class="division-card"'), 4)
+        for name in ("Collective", "Experiences", "Essentials", "Discover"):
+            self.assertIn(name, body[body.index('aboutDivisionsTitle'):])
+        self.assertNotIn("fully accessible", body)
+        self.assertNotIn("Buddy system", body)
+        self.assertNotIn("pre-trip integration", body)
+        self.assertNotIn("aged 45 and over", body)
+        self.assertNotIn("adults over 45", body)
+        self.assertIn("almost 30 years", body)
+        self.assertIn("Become a member", body)
+        self.assertIn('href="/account/signup"', body)
 
     def test_about_film_ships_with_an_audio_track(self):
         """The sound control can only work if the film actually has audio."""

@@ -177,7 +177,7 @@ PAGES = {
                     _rt("supporting", "Supporting copy (optional)", default=HOME_HERO_SUPPORTING),
                     _lt("not_this_title", "“What this is not” title", default="What this is not."),
                     _rt("not_this_body", "“What this is not” body", default="Asa-OZ™ is a members' travel club, not a tour operator. We bring the offers, the group and the culture. You book your own tickets and travel on your own terms."),
-                    _lt("cta_label", "Primary button label", default="Join the Collective"),
+                    _lt("cta_label", "Primary button label", default="Explore membership"),
                     _lt("cta_url", "Primary button URL", default="/collective"),
                 ],
             },
@@ -380,9 +380,9 @@ PAGES = {
                         "key": "credentials",
                         "label": "Credentials (one per line)",
                         "type": "listlines",
-                        "default": ["25+ years cultural travel", "Cultural Guide", "Community Builder"],
+                        "default": ["Almost 30 years of travel between Ireland, Nigeria and further afield", "Cultural Guide", "Community Builder"],
                     },
-                    _rt("quote1", "Opening quote", default="My name is Ifeoma Adaora. For more than 25 years I have travelled between Ireland and Nigeria, and I have seen what travel does for people: it opens doors, builds friendships and changes how you see your own life."),
+                    _rt("quote1", "Opening quote", default="My name is Ifeoma Adaora. For almost 30 years I have travelled between Ireland, Nigeria and further afield, and I have seen what travel does for people: it opens doors, builds friendships and changes how you see your own life."),
                     _rt("quote2", "Second quote", default="I find the offers, plan the trips and travel with the group, so nobody has to work out who to go with."),
                     _lt("signature", "Signature line", default="Come for the trip. Stay for the people."),
                     _vid("video", "Featured video", hint="Paste a YouTube or Vimeo URL to embed a video."),
@@ -404,7 +404,7 @@ PAGES = {
                             "a": {"label": "Answer", "type": "textarea"},
                         },
                         "default": [
-                            {"q": "What is Asa-OZ™?", "a": "A members' club for adults aged 45 and over who want to travel, reconnect with their culture and rebuild a sense of belonging. Members receive hand-picked offers and group trips, and book directly with the hotel, airline or travel provider."},
+                            {"q": "What is Asa-OZ™?", "a": "A members' club for curious minds, seasoned travellers, solo explorers and empty nesters who want to travel, reconnect with their culture and rebuild a sense of belonging. Members receive hand-picked offers and group trips, and book directly with the hotel, airline or travel provider."},
                             {"q": "How does it work?", "a": "Join as a member and offers arrive by email, or sign in to browse them on the site. You choose what you love and book directly with the provider. Regular Members get current offers in their welcome email; Group Trip Members start receiving offers with the next Group Trip email."},
                             {"q": "How much does it cost?", "a": "Regular Membership is €20 a year, Group Trip Membership is €30, and both together are €45."},
                             {"q": "Can I come on a group trip on my own?", "a": "Yes, and many of our members do. Solo travellers are the heart of the club, and every trip has a WhatsApp group so you can meet everyone before you fly."},
@@ -419,7 +419,7 @@ PAGES = {
                 "fields": [
                     _lt("title", "Heading", default="Ready to find your people?"),
                     _ta("lede", "Text", default="Join Asa-OZ™ for member offers, group trips and a community that feels like home."),
-                    _lt("button_label", "Button label", default="Join the Collective"),
+                    _lt("button_label", "Button label", default="Explore membership"),
                     _lt("button_url", "Button URL", default="/collective"),
                 ],
             },
@@ -428,7 +428,7 @@ PAGES = {
                 "label": "Membership plans",
                 "fields": [
                     _lt("title", "Heading", default="Membership"),
-                    _lt("lede", "Lede", default="Two memberships, one small yearly fee. Join the club and start receiving member offers."),
+                    _lt("lede", "Lede", default="Two memberships, one small yearly fee. Explore membership and start receiving member offers."),
                     _lt("cta_label", "Button label", default="Join now"),
                     {
                         "key": "cards",
@@ -552,7 +552,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="About Asa-OZ™"),
                     _lt("title", "Headline", default="Culture, community and the journeys between."),
-                    _ta("lede", "Intro paragraph", default="Asa-OZ™ is a members' club for adults aged 45 and over, built around travel, cultural identity and genuine belonging. Join for hand-picked offers and group trips, and travel with a crowd that feels like home."),
+                    _ta("lede", "Intro paragraph", default="Asa-OZ™ is a members-only community and holistic ecosystem for curious minds, seasoned travellers, solo explorers, and empty nesters who believe life’s most meaningful moments are still ahead. We blend curated products, e-commerce, education, and heritage experiences to restore belonging, strengthen cultural identity, and reduce social isolation — through hand-picked offers, unhurried local staycations, international group trips, shared meals, music and stories. Rooted in Ireland and travelling further afield, it is a space to rediscover who you are, with people who feel like old friends."),
                 ],
             },
             {
@@ -565,6 +565,7 @@ PAGES = {
                         "label": "Paragraphs",
                         "type": "listlines",
                         "default": [
+                            "Asa-OZ™ is for curious minds, seasoned travellers, solo explorers, empty nesters and diaspora members who are ready for a new chapter of connection. Hosts and fellow members make introductions, and group trips begin with a WhatsApp group and a pre-trip call, so nobody has to walk into a room — or a trip — full of strangers alone.",
                             "Travel changes when you have people to share it with. Most of us keep a list of places we mean to see and never quite get there, because going alone is harder than it sounds.",
                             "It also changes when you go looking for where you came from. Many of us reach midlife feeling displaced from our own culture, and unsure what the next chapter is meant to look like.",
                             "Asa-OZ™ exists to close both gaps. It is a club that brings culture, community and travel together, so there is always somewhere to go, someone to go with, and room to rediscover who you are.",
@@ -577,7 +578,7 @@ PAGES = {
                 "label": "What Asa-OZ™ is",
                 "fields": [
                     _lt("heading", "Heading", default="What Asa-OZ™ is"),
-                    _lt("intro", "Intro", default="Asa-OZ™ brings people together around six things:"),
+                    _lt("intro", "Intro", default="Asa-OZ™ brings people together around six things, lived out through its four divisions — Collective, Experiences, Essentials and Discover:"),
                     {
                         "key": "pillars",
                         "label": "Values",
@@ -633,7 +634,7 @@ PAGES = {
                          [("1.4", "Calm (slower)"), ("1", "Normal"), ("0.65", "Lively (faster)")],
                          default="1.4",
                          hint="How fast the photo rows scroll on this section."),
-                    _rt("proof_footnote", "Marquee footnote", default="No renderings, no stock shots. Just meals, markets and conversations from real Asa-OZ™ trips."),
+                    _rt("proof_footnote", "Marquee footnote", default="Real meals, markets and conversations from Asa-OZ™ trips, with temporary placeholder or stock imagery used only where live event media is still being added."),
                 ],
             },
             {
@@ -646,7 +647,7 @@ PAGES = {
                         "label": "Paragraphs",
                         "type": "listlines",
                         "default": [
-                            "Anyone who wants to see more of the world with good company. Whether you travel solo, are between trips, love food and music, or simply want a group to go with, there is a place for you here.",
+                            "Curious minds, seasoned travellers, solo explorers and empty nesters who believe life’s most meaningful moments are still ahead — anyone who wants to see more of the world with good company. Whether you travel solo, are between trips, love food and music, or simply want a group to go with, there is a place for you here.",
                             "You can join on your own. Many do.",
                         ],
                     },
@@ -664,7 +665,7 @@ PAGES = {
                         "type": "listlines",
                         "default": [
                             "My name is Ifeoma Adaora, and for almost 30 years I have travelled between Ireland, Nigeria and further afield. I have learned that the kind of travel that matters is not the kind that rushes from one attraction to the next, but the kind that slows you down and roots you in a place and its people.",
-                            "Along the way I met a lot of adults over 45 who wanted to see more of the world but had nobody to go with, many of them after years of looking after everyone else. I met women who had lost touch with their own culture, and with the parts of themselves they set aside to get through life. Asa-OZ™ is what I built for them: a club that finds the offers, plans the trips and brings the group together, so nobody has to work out who to travel with, and nobody has to do the rediscovering alone.",
+                            "Along the way I met a lot of adults who wanted to see more of the world but had nobody to go with, many of them after years of looking after everyone else. I met women who had lost touch with their own culture, and with the parts of themselves they set aside to get through life. Asa-OZ™ is what I built for them: a club that finds the offers, plans the trips and brings the group together, so nobody has to work out who to travel with, and nobody has to do the rediscovering alone.",
                         ],
                     },
                     _lt("story_label", "Read-more label", default="Read the full story"),
@@ -705,26 +706,11 @@ PAGES = {
             },
             {
                 "key": "divisions",
-                "label": "Four divisions (AsaOZ™ Collective, Experiences, Essentials, Discover)",
+                "label": "Four divisions intro (cards come from the Home page offerings)",
+                "hint": "The four division cards on About reuse the Home page \u201cWhat you get\u201d items, so names, taglines and order stay in sync. Edit them on the Home page.",
                 "fields": [
                     _lt("heading", "Section heading", default="The four divisions of Asa-OZ™"),
                     _lt("lede", "Intro text", default="Asa-OZ™ is built around four interconnected offerings. Each serves a different part of the journey — and together they form a complete cultural travel ecosystem."),
-                    {
-                        "key": "items",
-                        "label": "Divisions",
-                        "type": "list",
-                        "item": {
-                            "name": {"label": "Name", "type": "text"},
-                            "tagline": {"label": "Tagline", "type": "text"},
-                            "url": {"label": "URL", "type": "text"},
-                        },
-                        "default": [
-                            {"name": "AsaOZ™ Collective", "tagline": "Membership community for cultural travel — offers, group trips and belonging", "url": "/collective"},
-                            {"name": "AsaOZ™ Experiences", "tagline": "Cultural hosting and adventures — hosted trips, not packaged tours", "url": "/experiences"},
-                            {"name": "AsaOZ™ Essentials", "tagline": "Merchandise, journals and travel accessories — take a piece of the trip home", "url": "/essentials"},
-                            {"name": "AsaOZ™ Discover", "tagline": "E-books, digital products and workshops — learn and explore from anywhere", "url": "/discover"},
-                        ],
-                    },
                 ],
             },
             {
@@ -732,7 +718,7 @@ PAGES = {
                 "label": "End call to action",
                 "fields": [
                     _lt("line", "Line", default="Ready to see where we are going next?"),
-                    _lt("join_label", "Join button", default="Join the club"),
+                    _lt("join_label", "Join button", default="Become a member — from €20 a year"),
                     _lt("contact_label", "Contact button", default="Contact us"),
                 ],
             },
@@ -765,7 +751,7 @@ PAGES = {
                             "a": {"label": "Answer", "type": "textarea"},
                         },
                         "default": [
-                            {"group": "Getting started", "q": "What is Asa-OZ™?", "a": "Asa-OZ™ is a members' club for adults aged 45 and over who want to travel, reconnect with their culture and rebuild a sense of belonging. Members receive hand-picked offers and group trips, and book directly with the hotel, airline or travel provider."},
+                            {"group": "Getting started", "q": "What is Asa-OZ™?", "a": "Asa-OZ™ is a members' club for curious minds, seasoned travellers, solo explorers and empty nesters who want to travel, reconnect with their culture and rebuild a sense of belonging. Members receive hand-picked offers and group trips, and book directly with the hotel, airline or travel provider."},
                             {"group": "Getting started", "q": "What happens when I join?", "a": "You'll get an order confirmation email straight away, then a separate Asa-OZ™ welcome email. The welcome email explains how the club works, how to access member offers, which membership you have, and how to join our community."},
                             {"group": "Getting started", "q": "How does it work?", "a": "Offers are sent to members by email, or you can sign in to browse them on our website. You choose the offers you love and book directly with the provider. Regular Members receive current offers through their welcome email. Group Trip Members start receiving offers with the next Group Trip email, which includes any group trips with availability at the time."},
                             {"group": "Getting started", "q": "Do I need to sign in to see offers?", "a": "No. Everything is emailed to you. Signing in is optional, and it is simply a place to browse current offers in one spot."},
@@ -787,7 +773,7 @@ PAGES = {
                             {"group": "Group trips", "q": "Can I cancel a group trip?", "a": "Yes. Check the cancellation terms of whoever you booked with. Their deposit and fare rules decide what you get back."},
                             {"group": "About Asa-OZ™", "q": "Do you sell travel packages?", "a": "No. Asa-OZ™ is not a travel-booking site. All members book their own tickets and pay the hotel, airline or travel provider directly. We bring you the offers and the community."},
                             {"group": "About Asa-OZ™", "q": "What kind of trips are they?", "a": "Culture-first trips: cities, markets, food, music and history, with free time built in. Some are guided, some are more independent, and every trip is described clearly before you book."},
-                            {"group": "About Asa-OZ™", "q": "Is there an age limit?", "a": "Asa-OZ™ is for adults aged 45 and over. There is no upper age limit, and group trips are adult experiences rather than family holidays."},
+                            {"group": "About Asa-OZ™", "q": "Is there an age limit?", "a": "No. Asa-OZ™ is for adults who want to travel, reconnect with their culture and belong. There is no upper age limit, and group trips are adult experiences rather than family holidays."},
                             {"group": "About Asa-OZ™", "q": "Where do you travel?", "a": "Ireland, Nigeria, West Africa and beyond. Destinations and dates are shared with Group Trip Members as each trip is confirmed."},
                             {"group": "About Asa-OZ™", "q": "Can I join from anywhere?", "a": "Yes. Member offers and the community are open internationally. Some group trips start in Ireland, and you are welcome to join us there."},
                         ],
@@ -800,7 +786,7 @@ PAGES = {
                 "fields": [
                     _lt("line", "Line", default="Still have a question? We read every message."),
                     _lt("contact_label", "Contact button", default="Contact us"),
-                    _lt("join_label", "Join button", default="Join the club"),
+                    _lt("join_label", "Join button", default="Get member offers by email"),
                 ],
             },
         ],
@@ -1074,7 +1060,7 @@ PAGES = {
                 "fields": [
                     _lt("eyebrow", "Eyebrow", default="AsaOZ™ Collective"),
                     _lt("title", "Headline", default="A membership community for cultural travel"),
-                    _rt("lede", "Intro paragraph", default="A members' club for adults 45+ to explore the world, reconnect with culture, and rediscover who you are — with people who feel like old friends."),
+                    _rt("lede", "Intro paragraph", default="A members' club for curious minds, seasoned travellers, solo explorers and empty nesters to explore the world, reconnect with culture, and rediscover who you are — with people who feel like old friends."),
                 ],
             },
             {
@@ -1459,7 +1445,7 @@ PAGES = {
                     _lt("about", "About link", default="About"),
                     _lt("faq", "FAQ link", default="FAQ"),
                     _lt("contact", "Contact link", default="Contact"),
-                    _lt("join", "Join the club link", default="Join the club"),
+                    _lt("join", "Email signup link", default="Get member offers by email"),
                     _lt("testimonials", "Read testimonials link", default="Read testimonials"),
                     _lt("account", "My account link", default="My account"),
                     _lt("signin", "Member sign in link", default="Member sign in"),

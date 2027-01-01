@@ -1372,3 +1372,46 @@
       .coll-photo-offset { transform: none; }
     }
   
+    /* Four divisions (single-sourced from the Home offerings). */
+    .divisions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+    .division-card {
+      display: block;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(111, 90, 63, 0.16);
+      border-radius: 16px;
+      padding-bottom: 1rem;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease);
+    }
+    .division-card:hover,
+    .division-card:focus-visible {
+      transform: translateY(-3px);
+      background: #fff;
+      box-shadow: 0 16px 34px -24px rgba(43, 33, 24, 0.35);
+    }
+    .division-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s var(--ease);
+    }
+    .division-card:hover img,
+    .division-card:focus-visible img { transform: scale(1.04); }
+    .division-card h3 {
+      font-size: 1.05rem;
+      margin: 0.9rem 1.1rem 0.35rem;
+    }
+    .division-card p {
+      margin: 0 1.1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
