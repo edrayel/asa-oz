@@ -837,7 +837,8 @@
 
     /* ---------- Why Asa-OZ exists (centred balanced column, no container) ---------- */
     .why-block {
-      max-width: min(880px, 100%);
+      /* Same left and right edges as the hero section above (full page measure). */
+      max-width: none;
       margin: 0 auto;
     }
     .why-block h2 {
