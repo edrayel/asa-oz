@@ -403,6 +403,12 @@ class PublicPagesRender(unittest.TestCase):
         self.assertIn("almost 30 years", body)
         self.assertIn("Become a member", body)
         self.assertIn('href="/account/signup"', body)
+        # Bold left editorial hero and centred Why column (no card containers).
+        self.assertIn('class="store-hero about-hero"', body)
+        self.assertIn('class="about-hero-points', body)
+        self.assertIn("Restore belonging", body)
+        self.assertIn('class="page-section why-section"', body)
+        self.assertIn('class="page-block why-block', body)
 
     def test_about_film_ships_with_an_audio_track(self):
         """The sound control can only work if the film actually has audio."""

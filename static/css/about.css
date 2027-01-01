@@ -253,6 +253,56 @@
        margin-right: auto;
        color: var(--ink);
      }
+
+    /* ---------- About hero (bold left editorial, no container) ---------- */
+    .about-hero {
+      max-width: var(--content-measure);
+      text-align: left;
+      padding: clamp(2.8rem, 7vh, 4.5rem) 0 clamp(1.8rem, 4vh, 2.8rem);
+    }
+    .about-hero .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin: 0;
+    }
+    .about-hero .eyebrow::before {
+      content: "";
+      width: 2.6rem;
+      height: 1px;
+      background: var(--cafe-ink);
+      opacity: 0.7;
+      flex: none;
+    }
+    .about-hero h1 {
+      font-size: clamp(2.9rem, 7vw, 5.1rem);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      max-width: 14ch;
+      margin: 1.3rem 0 0;
+      text-align: left;
+    }
+    .about-hero .lede {
+      max-width: 58ch;
+      margin: 1.5rem 0 0;
+      font-size: clamp(1.02rem, 1.5vw, 1.15rem);
+      line-height: 1.7;
+      color: var(--muted);
+      text-align: left;
+    }
+    .about-hero-points {
+      margin: 1.7rem 0 0;
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sage-deep);
+    }
+    @media (max-width: 560px) {
+      .about-hero h1 { font-size: clamp(2.4rem, 11vw, 3rem); }
+      .about-hero-points { font-size: 0.7rem; line-height: 1.7; }
+    }
     .store-filters {
       position: relative;
       z-index: 2;
@@ -795,6 +845,47 @@
       padding-left: 1.2rem;
       margin: 0.6rem 0;
       max-width: 62ch;
+    }
+
+    /* ---------- Why Asa-OZ exists (centred balanced column, no container) ---------- */
+    .why-block {
+      max-width: 65ch;
+      margin: 0 auto;
+    }
+    .why-block h2 {
+      text-align: center;
+      font-size: clamp(2rem, 3.6vw, 2.9rem);
+      line-height: 1.12;
+      margin-bottom: 0;
+    }
+    .why-block h2::after {
+      content: "";
+      display: block;
+      width: 56px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--sage-deep);
+      margin: 1.15rem auto 0;
+    }
+    .why-block p {
+      text-align: left;
+      max-width: 65ch;
+      margin: 1.1rem auto 0;
+    }
+    .why-block p:first-of-type {
+      margin-top: 1.6rem;
+      font-size: 1.13rem;
+      line-height: 1.65;
+      color: var(--espresso);
+    }
+    .why-block p:last-of-type {
+      font-family: var(--font-head);
+      font-size: 1.08rem;
+      line-height: 1.6;
+      color: var(--espresso);
+      border-top: 1px solid rgba(111, 90, 63, 0.18);
+      padding-top: 1.2rem;
+      margin-top: 1.5rem;
     }
     .founder {
       display: grid;

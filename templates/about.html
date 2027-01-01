@@ -3,16 +3,17 @@
 {% block title %}About | Asa-OZ™{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">{% endblock %}
 {% block main %}
-      <section class="store-hero">
+      <section class="store-hero about-hero">
         <p class="eyebrow reveal">{{ cms.hero.eyebrow }}</p>
         <h1 class="reveal">{{ cms.hero.title }}</h1>
         <p class="lede reveal">{{ cms.hero.lede | safe }}</p>
+        <p class="about-hero-points reveal">Restore belonging · Strengthen cultural identity · Reduce social isolation</p>
       </section>
 
       {% with name='about-top', slot_id='5678901234' %}{% include "partials/ads.html" %}{% endwith %}
 
-      <section class="page-section">
-        <div class="page-block reveal">
+      <section class="page-section why-section">
+        <div class="page-block why-block reveal">
           <h2>{{ cms.why.heading }}</h2>
           {% for p in cms.why.paragraphs %}<p>{{ p }}</p>{% endfor %}
         </div>
