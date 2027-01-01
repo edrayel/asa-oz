@@ -565,7 +565,7 @@ PAGES = {
                         "label": "Paragraphs",
                         "type": "listlines",
                         "default": [
-                            "Asa-OZ™ is for curious minds, seasoned travellers, solo explorers, empty nesters and diaspora members who are ready for a new chapter of connection. Hosts and fellow members make introductions, and group trips begin with a WhatsApp group and a pre-trip call, so nobody has to walk into a room — or a trip — full of strangers alone.",
+                            "Asa-OZ™ is for curious minds, seasoned travellers, solo explorers, empty nesters and diaspora members who are ready for a new chapter of connection. Hosts and fellow members make introductions, every group trip has its own WhatsApp group, and international trips get a pre-trip video call, so nobody has to walk into a room — or a trip — full of strangers alone.",
                             "Travel changes when you have people to share it with. Most of us keep a list of places we mean to see and never quite get there, because going alone is harder than it sounds.",
                             "It also changes when you go looking for where you came from. Many of us reach midlife feeling displaced from our own culture, and unsure what the next chapter is meant to look like.",
                             "Asa-OZ™ exists to close both gaps. It is a club that brings culture, community and travel together, so there is always somewhere to go, someone to go with, and room to rediscover who you are.",
