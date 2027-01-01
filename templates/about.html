@@ -3,18 +3,29 @@
 {% block title %}About | Asa-OZ™{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">{% endblock %}
 {% block main %}
-      <section class="store-hero">
+      <section class="store-hero about-hero">
         <p class="eyebrow reveal">{{ cms.hero.eyebrow }}</p>
         <h1 class="reveal">{{ cms.hero.title }}</h1>
         <p class="lede reveal">{{ cms.hero.lede | safe }}</p>
+        <ul class="about-hero-points reveal" aria-label="What Asa-OZ stands for">
+          <li>Restore belonging</li>
+          <li>Strengthen cultural identity</li>
+          <li>Reduce social isolation</li>
+        </ul>
       </section>
 
       {% with name='about-top', slot_id='5678901234' %}{% include "partials/ads.html" %}{% endwith %}
 
-      <section class="page-section">
-        <div class="page-block reveal">
-          <h2>{{ cms.why.heading }}</h2>
-          {% for p in cms.why.paragraphs %}<p>{{ p }}</p>{% endfor %}
+      <section class="page-section why-section">
+        <div class="why-grid">
+          <div class="why-intro reveal">
+            <p class="why-kicker">Why we exist</p>
+            <h2>{{ cms.why.heading }}</h2>
+            <span class="why-rule" aria-hidden="true"></span>
+          </div>
+          <div class="why-copy reveal">
+            {% for p in cms.why.paragraphs %}<p{% if loop.first %} class="why-lead"{% elif loop.last %} class="why-closing"{% endif %}>{{ p }}</p>{% endfor %}
+          </div>
         </div>
       </section>
 
