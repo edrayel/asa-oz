@@ -201,8 +201,8 @@
        position: relative;
        display: flex;
        flex-direction: column;
-       gap: 0.45rem;
-       padding: 1.25rem 1.3rem 1.3rem;
+       padding: 0;
+       overflow: hidden;
        color: inherit;
        text-decoration: none;
        background: rgba(255, 255, 255, 0.55);
@@ -216,14 +216,31 @@
        background: #fff;
        box-shadow: 0 16px 34px -24px rgba(43, 33, 24, 0.35);
      }
-     .offering-card img {
-       width: 100%;
-       height: 132px;
-       object-fit: cover;
-       border-radius: 10px;
-       margin-bottom: 0.7rem;
+     .offering-media {
+       position: relative;
+       aspect-ratio: 4 / 3;
+       overflow: hidden;
+       background: rgba(111, 90, 63, 0.08);
      }
-     .offering-card h3 {
+     .offering-media img {
+       width: 100%;
+       height: 100%;
+       display: block;
+       object-fit: cover;
+       object-position: center;
+       transition: transform 0.45s var(--ease);
+     }
+     .offering-card:hover .offering-media img,
+     .offering-card:focus-visible .offering-media img {
+       transform: scale(1.04);
+     }
+     .offering-body {
+       display: flex;
+       flex-direction: column;
+       gap: 0.35rem;
+       padding: 1rem 1.15rem 1.15rem;
+     }
+     .offering-body h3 {
        font-family: var(--font-head);
        font-weight: 500;
        font-size: 1.08rem;
@@ -231,18 +248,11 @@
        color: var(--espresso);
        margin: 0;
      }
-     .offering-card p {
+     .offering-body p {
        color: var(--muted);
        font-size: 0.88rem;
        line-height: 1.55;
        margin: 0;
-     }
-     .offering-card .offering-arrow {
-       margin-top: auto;
-       padding-top: 0.75rem;
-       color: var(--sage-deep);
-       font-size: 0.9rem;
-       line-height: 1;
      }
      @media (max-width: 860px) {
        .offerings-grid-section .offerings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -252,10 +262,10 @@
        .offerings-grid-section .offerings-grid-header { margin-bottom: 1.15rem; }
        .offerings-grid-section h2 { font-size: 1.55rem; }
        .offerings-grid-section .offerings-grid { gap: 0.85rem; }
-       .offering-card { padding: 1rem 1rem 1.05rem; border-radius: 14px; gap: 0.4rem; }
-       .offering-card img { height: 116px; margin-bottom: 0.55rem; }
-       .offering-card h3 { font-size: 1rem; }
-       .offering-card p { font-size: 0.82rem; line-height: 1.5; }
+       .offering-card { border-radius: 14px; }
+       .offering-body { padding: 0.85rem 0.9rem 1rem; gap: 0.3rem; }
+       .offering-body h3 { font-size: 1rem; }
+       .offering-body p { font-size: 0.82rem; line-height: 1.5; }
      }
 
      /* ---------- Wall of Moments easter egg ---------- */

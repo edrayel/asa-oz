@@ -295,6 +295,17 @@ class PublicPagesRender(unittest.TestCase):
         self.assertIn('class="offerings-grid-section"', body)
         self.assertIn("What you get", body)
         self.assertEqual(body.count('class="offering-card'), 4)
+        offering_part = body[body.index('class="offerings-grid-section"'):
+                             body.index('class="stories-band')]
+        self.assertEqual(offering_part.count('class="offering-media"'), 4)
+        self.assertEqual(offering_part.count('class="offering-body"'), 4)
+        self.assertEqual(offering_part.count("<img "), 4)
+        self.assertNotIn("offering-arrow", offering_part)
+        self.assertNotIn("&#8594;", offering_part)
+        for card in offering_part.split('class="offering-card')[1:]:
+            self.assertLess(card.index('class="offering-media"'),
+                            card.index('class="offering-body"'),
+                            "card text must sit below the image")
         # Homepage FAQ is capped at three questions and links to /faq.
         self.assertEqual(body.count('<details class="faq-item">'), 3)
         self.assertIn('class="faq-inner"', body)
@@ -354,22 +365,15 @@ class PublicPagesRender(unittest.TestCase):
         for url in drive_urls[12:]:
             self.assertNotIn(url, part)
 
-    def test_about_things_to_take_with_you_is_always_rendered(self):
-        """The About section stays visible with its Essentials CTA even when
-        the product list is empty."""
+    def test_about_omits_things_to_take_with_you(self):
+        """The About page keeps How it works and What to expect, but not the
+        Things to take with you store teaser."""
         body = flask_app.test_client().get("/about").get_data(as_text=True)
-        self.assertIn('class="tools"', body)
-        self.assertIn("Things to take with you", body)
-        self.assertIn('href="/essentials"', body)
-        with flask_app.test_request_context("/about"):
-            home_cms = application.cms.resolve(
-                "home", database.get_page_sections("home"))
-            html = flask_app.jinja_env.get_template("partials/learn_more.html").render(
-                products=[], home_cms=home_cms, settings={})
-        self.assertIn('class="tools"', html)
-        self.assertIn("Things to take with you", html)
-        self.assertIn('href="/essentials"', html)
-        self.assertNotIn('id="toolsGrid"', html)
+        self.assertIn('class="how-it-works"', body)
+        self.assertIn('class="expect"', body)
+        self.assertNotIn('class="tools"', body)
+        self.assertNotIn("Things to take with you", body)
+        self.assertNotIn('id="toolsGrid"', body)
 
     def test_about_film_ships_with_an_audio_track(self):
         """The sound control can only work if the film actually has audio."""

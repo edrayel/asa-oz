@@ -61,10 +61,13 @@
         <div class="offerings-grid">
           {% for item in offering_items %}
           <a href="{{ item.url }}" class="offering-card reveal">
-            {% if item.image %}<img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy" />{% endif %}
-            <h3>{{ item.name }}</h3>
-            <p>{{ item.tagline }}</p>
-            <span class="offering-arrow" aria-hidden="true">&#8594;</span>
+            <div class="offering-media">
+              {% if item.image %}<img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy" decoding="async" />{% endif %}
+            </div>
+            <div class="offering-body">
+              <h3>{{ item.name }}</h3>
+              <p>{{ item.tagline }}</p>
+            </div>
           </a>
           {% endfor %}
         </div>

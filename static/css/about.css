@@ -1147,9 +1147,9 @@
     }
 
     /* ---------- The longer story (moved from the landing page) ----------
-       How it works, What to expect, Things to take with you. Same card
-       language as home, retuned for the 760px about measure: 2-column
-       grids that collapse to 1 column on phones. */
+       How it works, What to expect. Same card language as home, retuned
+       for the 760px about measure: 2-column grids that collapse to 1
+       column on phones. */
     .learn-more { margin-top: clamp(2.5rem, 7vh, 4.5rem); }
     .learn-more section { padding: clamp(2rem, 5vh, 3.2rem) 0; border-top: 1px solid rgba(111, 90, 63, 0.18); }
     .learn-more section:first-child { border-top: none; padding-top: 0; }
@@ -1181,8 +1181,8 @@
       grid-template-columns: repeat(2, 1fr);
       gap: clamp(1.2rem, 3vw, 2rem);
     }
-    /* Only "What to expect" keeps its card numbers; How it works and Things to
-       take with you lead with the title instead. */
+    /* Only "What to expect" keeps its card numbers; How it works leads with
+       the title instead. */
     .learn-more .expect-item .num {
       font-family: var(--font-head);
       font-style: italic;
@@ -1192,8 +1192,7 @@
       margin-bottom: 0.6rem;
     }
     .learn-more .step h3,
-    .learn-more .expect-item h3,
-    .learn-more .tool-item h3 {
+    .learn-more .expect-item h3 {
       font-family: var(--font-head);
       font-weight: 400;
       font-size: clamp(1.1rem, 1.6vw, 1.35rem);
@@ -1201,54 +1200,14 @@
       margin-bottom: 0.4rem;
     }
     .learn-more .step p,
-    .learn-more .expect-item p,
-    .learn-more .tool-item p {
+    .learn-more .expect-item p {
       font-size: 0.9rem;
       color: var(--ink);
       line-height: 1.6;
     }
-    .learn-more .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: clamp(1rem, 2.5vw, 1.6rem);
-    }
-    .learn-more .tool-item {
-      padding: 1.3rem 1.1rem;
-      border: 1px solid rgba(111, 90, 63, 0.16);
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.45);
-    }
-    .learn-more .tool-item .tool-price {
-      font-family: var(--font-head);
-      font-style: italic;
-      font-size: 0.92rem;
-      color: var(--cafe-ink);
-      margin-top: 0.6rem;
-    }
-    .learn-more .tools-cta { text-align: center; margin-top: 1.4rem; }
-    .learn-more .tools-cta a {
-      display: inline-block;
-      font-family: var(--font-ui);
-      font-weight: 500;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--espresso);
-      border: 1px solid rgba(111, 90, 63, 0.3);
-      padding: 0.7rem 1.4rem;
-      border-radius: 100px;
-      line-height: 1;
-      transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s var(--ease);
-    }
-    .learn-more .tools-cta a:hover {
-      background: var(--espresso);
-      color: var(--paper);
-      border-color: var(--espresso);
-    }
     @media (max-width: 560px) {
       .learn-more .steps,
-      .learn-more .expect-grid,
-      .learn-more .tools-grid { grid-template-columns: 1fr; }
+      .learn-more .expect-grid { grid-template-columns: 1fr; }
     }
 
     /* ---------- Collective: editorial What section + photo pillars ---------- */
